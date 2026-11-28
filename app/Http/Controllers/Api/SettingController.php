@@ -39,11 +39,14 @@ class SettingController extends Controller
             'delivery_base_km' => (float)Setting::get('delivery_base_km', 2.0),
             'delivery_base_fee' => (float)Setting::get('delivery_base_fee', 20.0),
             'delivery_per_km_fee' => (float)Setting::get('delivery_per_km_fee', 10.0),
+            'enable_free_delivery' => Setting::get('enable_free_delivery', '1') === '1',
             'free_delivery_min_order' => (float)Setting::get('free_delivery_min_order', 499.0),
             'delivery_slots' => $deliverySlots,
             'is_store_closed' => Setting::get('is_store_closed', '0') === '1',
+            'store_closure_type' => Setting::get('store_closure_type', 'immediate'),
             'store_closed_reason' => Setting::get('store_closed_reason', 'Closed for Market Holiday (માર્કેટ રજા હોવાથી સ્ટોર બંધ છે)'),
             'store_reopen_date' => Setting::get('store_reopen_date', 'Next Morning Slot (7:30 AM)'),
+            'allow_advance_orders' => Setting::get('allow_advance_orders', '0') === '1',
             'otp_mode' => Setting::get('otp_mode', env('OTP_MODE', 'demo')), // 'demo' or 'msg91'
             'msg91_auth_key' => Setting::get('msg91_auth_key', env('MSG91_AUTH_KEY', '')),
             'msg91_template_id' => Setting::get('msg91_template_id', env('MSG91_TEMPLATE_ID', '')),
@@ -77,10 +80,13 @@ class SettingController extends Controller
             'delivery_base_km' => 'nullable|numeric|min:0',
             'delivery_base_fee' => 'nullable|numeric|min:0',
             'delivery_per_km_fee' => 'nullable|numeric|min:0',
+            'enable_free_delivery' => 'nullable|boolean',
             'free_delivery_min_order' => 'nullable|numeric|min:0',
             'is_store_closed' => 'nullable|boolean',
+            'store_closure_type' => 'nullable|string|in:immediate,tomorrow_only,holiday_advance',
             'store_closed_reason' => 'nullable|string',
             'store_reopen_date' => 'nullable|string',
+            'allow_advance_orders' => 'nullable|boolean',
             'delivery_slots' => 'nullable|array',
             'delivery_slots.*.name' => 'required_with:delivery_slots|string',
             'delivery_slots.*.cutoff' => 'nullable|string',
@@ -102,12 +108,19 @@ class SettingController extends Controller
         if (isset($validated['delivery_base_km'])) Setting::set('delivery_base_km', (string)$validated['delivery_base_km']);
         if (isset($validated['delivery_base_fee'])) Setting::set('delivery_base_fee', (string)$validated['delivery_base_fee']);
         if (isset($validated['delivery_per_km_fee'])) Setting::set('delivery_per_km_fee', (string)$validated['delivery_per_km_fee']);
+        if (array_key_exists('enable_free_delivery', $validated)) {
+            Setting::set('enable_free_delivery', $validated['enable_free_delivery'] ? '1' : '0');
+        }
         if (isset($validated['free_delivery_min_order'])) Setting::set('free_delivery_min_order', (string)$validated['free_delivery_min_order']);
         if (array_key_exists('is_store_closed', $validated)) {
             Setting::set('is_store_closed', $validated['is_store_closed'] ? '1' : '0');
         }
+        if (isset($validated['store_closure_type'])) Setting::set('store_closure_type', $validated['store_closure_type']);
         if (isset($validated['store_closed_reason'])) Setting::set('store_closed_reason', $validated['store_closed_reason']);
         if (isset($validated['store_reopen_date'])) Setting::set('store_reopen_date', $validated['store_reopen_date']);
+        if (array_key_exists('allow_advance_orders', $validated)) {
+            Setting::set('allow_advance_orders', $validated['allow_advance_orders'] ? '1' : '0');
+        }
         if (isset($validated['delivery_slots'])) {
             Setting::set('delivery_slots', json_encode($validated['delivery_slots']));
         }

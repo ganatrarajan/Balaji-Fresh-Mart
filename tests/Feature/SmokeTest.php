@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\DatabaseSeeder;
 
@@ -226,5 +227,207 @@ class SmokeTest extends TestCase
 
         $res->assertStatus(200);
         $res->assertJson(['success' => true]);
+    }
+
+    public function test_free_delivery_toggle_and_settings()
+    {
+        $admin = User::where('role', 'admin')->first();
+        $token = $admin->createToken('test_admin')->plainTextToken;
+
+        // 1. Disable Free Delivery
+        $res = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/admin/settings', [
+                'enable_free_delivery' => false,
+                'free_delivery_min_order' => 599.0
+            ]);
+        $res->assertStatus(200);
+
+        $settings = $this->getJson('/api/settings');
+        $this->assertFalse($settings->json('enable_free_delivery'));
+        $this->assertEquals(599.0, $settings->json('free_delivery_min_order'));
+
+        // 2. Re-enable Free Delivery
+        $res2 = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/admin/settings', [
+                'enable_free_delivery' => true,
+                'free_delivery_min_order' => 499.0
+            ]);
+        $res2->assertStatus(200);
+
+        $settings2 = $this->getJson('/api/settings');
+        $this->assertTrue($settings2->json('enable_free_delivery'));
+    }
+
+    public function test_store_closure_modes_and_order_validation()
+    {
+        $admin = User::where('role', 'admin')->first();
+        $token = $admin->createToken('test_admin')->plainTextToken;
+
+        // 1. Set Tomorrow Closed
+        $closeTomorrow = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/admin/settings', [
+                'is_store_closed' => true,
+                'store_closure_type' => 'tomorrow_only',
+                'store_closed_reason' => 'Market Holiday Tomorrow',
+                'allow_advance_orders' => true,
+                'store_reopen_date' => 'Day After Tomorrow'
+            ]);
+        $closeTomorrow->assertStatus(200);
+
+        // Attempt order for tomorrow should be rejected
+        $orderReject = $this->postJson('/api/orders', [
+            'customer_name' => 'Kiran Vala',
+            'phone' => '9876543210',
+            'address' => 'Gundavadi Main Road',
+            'slot' => 'Tomorrow (29 Nov) - Morning Slot (7:30 AM - 10:00 AM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $orderReject->assertStatus(422);
+        $this->assertStringContainsString('closed for tomorrow', strtolower($orderReject->json('message')));
+
+        // Order for Day After Tomorrow should succeed
+        $orderSuccess = $this->postJson('/api/orders', [
+            'customer_name' => 'Kiran Vala',
+            'phone' => '9876543210',
+            'address' => 'Gundavadi Main Road',
+            'slot' => 'Day After Tomorrow (30 Nov) - Morning Slot (7:30 AM - 10:00 AM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $orderSuccess->assertStatus(200);
+        $this->assertTrue($orderSuccess->json('success'));
+
+        // 2. Set Immediate Close (No advance orders)
+        $closeImmediate = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/admin/settings', [
+                'is_store_closed' => true,
+                'store_closure_type' => 'immediate',
+                'allow_advance_orders' => false
+            ]);
+        $closeImmediate->assertStatus(200);
+
+        $orderBlockImmediate = $this->postJson('/api/orders', [
+            'customer_name' => 'Kiran Vala',
+            'phone' => '9876543210',
+            'address' => 'Gundavadi Main Road',
+            'slot' => 'Instant (25-35 Mins)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $orderBlockImmediate->assertStatus(422);
+        $this->assertStringContainsString('temporarily closed', strtolower($orderBlockImmediate->json('message')));
+
+        // 3. Reopen store
+        $reopen = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/admin/settings', [
+                'is_store_closed' => false
+            ]);
+        $reopen->assertStatus(200);
+    }
+
+    public function test_customer_order_edit_and_cancel_with_slot_cutoff(): void
+    {
+        $customer = User::firstOrCreate(
+            ['phone' => '9898012345'],
+            [
+                'name' => 'Dipak Bhai',
+                'password' => bcrypt('password123'),
+                'role' => 'customer'
+            ]
+        );
+        $customerToken = $customer->createToken('test')->plainTextToken;
+
+        // 1. Create an order with a future slot (Tomorrow Evening) -> cutoff not passed
+        $orderFuture = Order::create([
+            'order_code' => 'BFM-' . strtoupper(uniqid()),
+            'user_id' => $customer->id,
+            'customer_name' => 'Dipak Bhai',
+            'phone' => '9898012345',
+            'address' => 'Gundavadi Main Road, Rajkot',
+            'slot' => 'Tomorrow (29 Nov) - Evening Slot (4:30 PM - 7:00 PM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery',
+            'status' => 'Pending'
+        ]);
+
+        // Customer edits order items before cutoff -> Should Succeed (200)
+        $editResponse = $this->withHeader('Authorization', 'Bearer ' . $customerToken)
+            ->putJson("/api/orders/{$orderFuture->id}", [
+                'items' => [
+                    ['id' => 1, 'name' => 'Tomato', 'qty' => 2, 'price' => 30, 'unit' => '500 g'],
+                    ['id' => 2, 'name' => 'Bataka', 'qty' => 1, 'price' => 25, 'unit' => '1 kg']
+                ],
+                'subtotal' => 85,
+                'delivery_fee' => 20,
+                'total_amount' => 105,
+                'address' => 'Gundavadi Main Road, Opp Temple, Rajkot',
+                'slot' => 'Tomorrow (29 Nov) - Evening Slot (4:30 PM - 7:00 PM)'
+            ]);
+        $editResponse->assertStatus(200);
+        $this->assertTrue($editResponse->json('success'));
+        $this->assertEquals(105, $orderFuture->fresh()->total_amount);
+        $this->assertEquals(2, count($orderFuture->fresh()->items));
+
+        // 2. Customer cancels order before cutoff -> Should Succeed (200)
+        $cancelResponse = $this->withHeader('Authorization', 'Bearer ' . $customerToken)
+            ->deleteJson("/api/orders/{$orderFuture->id}");
+        $cancelResponse->assertStatus(200);
+        $this->assertTrue($cancelResponse->json('success'));
+        $this->assertEquals('Cancelled', $orderFuture->fresh()->status);
+
+        // 3. Test Cutoff Passed: Order created in past or slot already passed
+        $orderExpired = Order::create([
+            'order_code' => 'BFM-' . strtoupper(uniqid()),
+            'user_id' => $customer->id,
+            'customer_name' => 'Dipak Bhai',
+            'phone' => '9898012345',
+            'address' => 'Gundavadi Main Road, Rajkot',
+            'slot' => 'Today - Morning Slot (7:30 AM - 10:00 AM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery',
+            'status' => 'Pending',
+            'created_at' => now('Asia/Kolkata')->subDays(2) // 2 days ago
+        ]);
+
+        // Attempting to edit after cutoff passed -> Should return 422 with Contact Chandreshbhai message
+        $editBlocked = $this->withHeader('Authorization', 'Bearer ' . $customerToken)
+            ->putJson("/api/orders/{$orderExpired->id}", [
+                'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 3, 'price' => 30, 'unit' => '500 g']],
+                'subtotal' => 90,
+                'total_amount' => 110
+            ]);
+        $editBlocked->assertStatus(422);
+        $this->assertStringContainsString('cutoff time', strtolower($editBlocked->json('message')));
+        $this->assertStringContainsString('chandreshbhai', strtolower($editBlocked->json('message')));
+
+        // Attempting to cancel after cutoff passed -> Should return 422
+        $cancelBlocked = $this->withHeader('Authorization', 'Bearer ' . $customerToken)
+            ->deleteJson("/api/orders/{$orderExpired->id}");
+        $cancelBlocked->assertStatus(422);
+        $this->assertStringContainsString('cutoff time has passed', strtolower($cancelBlocked->json('message')));
+
+        // 4. Verify my-orders API attaches is_cutoff_passed flag
+        $myOrders = $this->withHeader('Authorization', 'Bearer ' . $customerToken)
+            ->getJson('/api/orders/my-orders');
+        $myOrders->assertStatus(200);
+        $ordersList = $myOrders->json('orders');
+        $this->assertNotEmpty($ordersList);
+        $this->assertArrayHasKey('is_cutoff_passed', $ordersList[0]);
     }
 }

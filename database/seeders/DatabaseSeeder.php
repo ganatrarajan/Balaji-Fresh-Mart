@@ -105,6 +105,7 @@ class DatabaseSeeder extends Seeder
                     ['unit' => '500 g', 'price' => 16, 'original_price' => 22],
                     ['unit' => '1 kg', 'price' => 30, 'original_price' => 40],
                     ['unit' => '2 kg', 'price' => 58, 'original_price' => 80],
+                    ['unit' => '5 kg', 'price' => 135, 'original_price' => 180],
                 ],
             ],
             [
@@ -123,6 +124,7 @@ class DatabaseSeeder extends Seeder
                     ['unit' => '500 g', 'price' => 22, 'original_price' => 30],
                     ['unit' => '1 kg', 'price' => 42, 'original_price' => 55],
                     ['unit' => '2 kg', 'price' => 80, 'original_price' => 110],
+                    ['unit' => '5 kg', 'price' => 190, 'original_price' => 260],
                 ],
             ],
             [

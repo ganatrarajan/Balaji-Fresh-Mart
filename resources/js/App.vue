@@ -486,11 +486,11 @@
 
               <!-- Row 2: Status Filter, Slot Filter & Search Bar -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100">
-                <div>
+                <div class="min-w-0">
                   <select 
                     v-model="adminFilterStatus" 
                     @change="fetchAdminOrders" 
-                    class="w-full px-2.5 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500"
+                    class="w-full max-w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500 truncate"
                   >
                     <option value="all">All Statuses (Pending, Packed, Delivered...)</option>
                     <option value="Pending">Pending Orders Only</option>
@@ -501,11 +501,11 @@
                   </select>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                   <select 
                     v-model="adminSelectedSlotFilter" 
                     @change="fetchAdminOrders" 
-                    class="w-full px-2.5 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500"
+                    class="w-full max-w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500 truncate"
                   >
                     <option value="all">All Delivery Slots</option>
                     <option v-for="s in storeSettings.delivery_slots" :key="s.name" :value="s.name">
@@ -842,11 +842,11 @@
                   <p class="text-[11px] text-slate-500">Configure prices, 500g / 1kg weight tiers, and stock status</p>
                 </div>
 
-                <div class="flex items-center gap-2">
-                  <label class="text-xs font-bold text-slate-600">Filter:</label>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                  <label class="text-xs font-bold text-slate-600 shrink-0">Filter:</label>
                   <select 
                     v-model="adminSelectedCategoryFilter" 
-                    class="px-2.5 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500"
+                    class="w-full sm:w-auto max-w-full px-2.5 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500 truncate"
                   >
                     <option value="all">All Categories ({{ adminProductsList.length }})</option>
                     <option v-for="cat in adminCategoriesList" :key="cat.slug" :value="cat.slug">
@@ -1073,54 +1073,156 @@
           <!-- TAB 5: DYNAMIC DELIVERY TIME SLOTS & PER-KM DISTANCE CHARGING -->
           <div v-if="adminTab === 'settings'" class="max-w-2xl mx-auto space-y-5">
             
-            <!-- SECTION 0: STORE OPERATING STATUS (OPEN / TEMPORARILY CLOSED) -->
-            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-amber-300 shadow-2xs space-y-4">
+            <!-- SECTION 0: STORE OPERATING STATUS & ADVANCE HOLIDAY (દુકાન ચાલુ / રજા & એડવાન્સ હોલિડે) -->
+            <div 
+              class="bg-white rounded-3xl p-5 sm:p-7 border-2 shadow-2xs space-y-4"
+              :class="settingsForm.is_store_closed ? 'border-amber-400 bg-amber-50/20' : 'border-emerald-300'"
+            >
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-base font-extrabold text-slate-800">Store Operating Status (દુકાન ચાલુ / રજા)</h3>
                     <span 
-                      :class="settingsForm.is_store_closed ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'"
-                      class="text-[10px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wider"
+                      v-if="!settingsForm.is_store_closed"
+                      class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-emerald-300 bg-emerald-100 text-emerald-800 uppercase tracking-wider"
                     >
-                      {{ settingsForm.is_store_closed ? '🛑 Temporarily Closed (રજા છે)' : '✅ Open for Orders (ચાલુ છે)' }}
+                      ✅ Open for Orders (સામાન્ય રીતે ચાલુ)
+                    </span>
+                    <span 
+                      v-else-if="settingsForm.store_closure_type === 'tomorrow_only'"
+                      class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-amber-300 bg-amber-100 text-amber-900 uppercase tracking-wider"
+                    >
+                      📅 Tomorrow Closed (આવતીકાલે રજા - આજે ચાલુ)
+                    </span>
+                    <span 
+                      v-else-if="settingsForm.store_closure_type === 'holiday_advance'"
+                      class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-rose-300 bg-rose-100 text-rose-800 uppercase tracking-wider"
+                    >
+                      🏖️ Holiday / Next 2+ Days Closed (આવતા દિવસોમાં રજા)
+                    </span>
+                    <span 
+                      v-else
+                      class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-rose-300 bg-rose-100 text-rose-800 uppercase tracking-wider"
+                    >
+                      🛑 Immediate Pause (હમણાં બંધ)
                     </span>
                   </div>
                   <p class="text-xs text-slate-500 mt-1">
-                    If tomorrow or coming days the market is closed or on holiday, set it here. The website will display the closed notice and pause checkouts.
+                    Control store open hours, market holidays, or advance closure (e.g. tomorrow closed or closed for next 2 days).
                   </p>
                 </div>
 
-                <!-- Toggle Button -->
+                <!-- Reopen Store Quick Button (if closed) -->
                 <button 
+                  v-if="settingsForm.is_store_closed"
                   type="button" 
-                  @click="settingsForm.is_store_closed = !settingsForm.is_store_closed"
-                  :class="settingsForm.is_store_closed ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'"
-                  class="px-4 py-2.5 rounded-xl text-xs font-black shadow-xs cursor-pointer shrink-0 transition-all flex items-center justify-center gap-1.5"
+                  @click="settingsForm.is_store_closed = false; settingsForm.store_closure_type = 'immediate'"
+                  class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-xs cursor-pointer shrink-0 transition-all flex items-center justify-center gap-1.5 self-start sm:self-auto"
                 >
-                  <span>{{ settingsForm.is_store_closed ? '✓ Set Store as OPEN' : '🛑 Set as CLOSED / HOLIDAY' }}</span>
+                  <span>✓ Reopen Store (દુકાન ચાલુ કરો)</span>
                 </button>
               </div>
 
-              <!-- Holiday Reason & Reopening Inputs -->
-              <div v-if="settingsForm.is_store_closed" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200">
-                <div>
-                  <label class="block text-xs font-bold text-rose-900 mb-1">Closed Reason (ગ્રાહકને દેખાશે) *</label>
-                  <input 
-                    v-model="settingsForm.store_closed_reason" 
-                    type="text" 
-                    placeholder="e.g. Market Holiday / આવતીકાલે રજા રહેશે" 
-                    class="w-full px-3 py-2 text-xs bg-white border border-rose-300 rounded-xl outline-hidden font-bold"
-                  />
+              <!-- 4 Clean Operating Mode Options -->
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
+                <!-- Option 1: Open Normally -->
+                <button 
+                  type="button"
+                  @click="settingsForm.is_store_closed = false"
+                  :class="!settingsForm.is_store_closed ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400 font-extrabold' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold'"
+                  class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-base">🟢</span>
+                    <span v-if="!settingsForm.is_store_closed" class="text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full font-black">ACTIVE</span>
+                  </div>
+                  <div class="text-xs font-bold leading-tight">Open as Usual</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Today & tomorrow delivery slots open</div>
+                </button>
+
+                <!-- Option 2: Tomorrow Closed Only -->
+                <button 
+                  type="button"
+                  @click="settingsForm.is_store_closed = true; settingsForm.store_closure_type = 'tomorrow_only'; if (!settingsForm.store_closed_reason || settingsForm.store_closed_reason.includes('માર્કેટ')) settingsForm.store_closed_reason = 'Tomorrow Market Holiday (આવતીકાલે માર્કેટ રજા હોવાથી બંધ રહેશે)'; settingsForm.allow_advance_orders = true;"
+                  :class="settingsForm.is_store_closed && settingsForm.store_closure_type === 'tomorrow_only' ? 'border-amber-500 bg-amber-50 text-amber-950 ring-2 ring-amber-400 font-extrabold' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold'"
+                  class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-base">📅</span>
+                    <span v-if="settingsForm.is_store_closed && settingsForm.store_closure_type === 'tomorrow_only'" class="text-[9px] bg-amber-600 text-white px-1.5 py-0.5 rounded-full font-black">ACTIVE</span>
+                  </div>
+                  <div class="text-xs font-bold leading-tight">Tomorrow Closed</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Open today, skips tomorrow, books next day</div>
+                </button>
+
+                <!-- Option 3: Next 2+ Days Holiday -->
+                <button 
+                  type="button"
+                  @click="settingsForm.is_store_closed = true; settingsForm.store_closure_type = 'holiday_advance'; if (!settingsForm.store_closed_reason || settingsForm.store_closed_reason.includes('Tomorrow')) settingsForm.store_closed_reason = 'Market Holiday (માર્કેટ રજા હોવાથી આગામી દિવસોમાં બંધ રહેશે)'; settingsForm.allow_advance_orders = true;"
+                  :class="settingsForm.is_store_closed && settingsForm.store_closure_type === 'holiday_advance' ? 'border-rose-500 bg-rose-50 text-rose-950 ring-2 ring-rose-400 font-extrabold' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold'"
+                  class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-base">🏖️</span>
+                    <span v-if="settingsForm.is_store_closed && settingsForm.store_closure_type === 'holiday_advance'" class="text-[9px] bg-rose-600 text-white px-1.5 py-0.5 rounded-full font-black">ACTIVE</span>
+                  </div>
+                  <div class="text-xs font-bold leading-tight">Next 2+ Days Holiday</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Closed until date / accept advance orders</div>
+                </button>
+
+                <!-- Option 4: Immediate Pause -->
+                <button 
+                  type="button"
+                  @click="settingsForm.is_store_closed = true; settingsForm.store_closure_type = 'immediate'; settingsForm.allow_advance_orders = false;"
+                  :class="settingsForm.is_store_closed && settingsForm.store_closure_type === 'immediate' ? 'border-red-600 bg-red-50 text-red-950 ring-2 ring-red-400 font-extrabold' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold'"
+                  class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-base">🛑</span>
+                    <span v-if="settingsForm.is_store_closed && settingsForm.store_closure_type === 'immediate'" class="text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded-full font-black">ACTIVE</span>
+                  </div>
+                  <div class="text-xs font-bold leading-tight">Immediate Pause</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Pause all checkouts immediately</div>
+                </button>
+              </div>
+
+              <!-- Holiday Reason & Reopening Inputs (Shown whenever any closure mode is chosen) -->
+              <div v-if="settingsForm.is_store_closed" class="pt-3 pb-2 px-4 bg-white rounded-2xl border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-800 mb-1">
+                      Closed Reason (ગ્રાહકને વેબસાઈટ પર દેખાશે) *
+                    </label>
+                    <input 
+                      v-model="settingsForm.store_closed_reason" 
+                      type="text" 
+                      placeholder="e.g. Market Holiday / આવતીકાલે માર્કેટ રજા હોવાથી બંધ રહેશે" 
+                      class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl outline-hidden font-bold text-slate-800 focus:bg-white focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-800 mb-1">
+                      Reopening Date / Next Slot (ક્યારે ફરી ખુલશે?) *
+                    </label>
+                    <input 
+                      v-model="settingsForm.store_reopen_date" 
+                      type="text" 
+                      placeholder="e.g. Day After Tomorrow (7:30 AM) / 30 Nov / Monday" 
+                      class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl outline-hidden font-bold text-slate-800 focus:bg-white focus:border-emerald-500"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-bold text-rose-900 mb-1">Reopening Date / Next Slot (ક્યારે ખુલશે?) *</label>
-                  <input 
-                    v-model="settingsForm.store_reopen_date" 
-                    type="text" 
-                    placeholder="e.g. Monday Morning Slot (7:30 AM)" 
-                    class="w-full px-3 py-2 text-xs bg-white border border-rose-300 rounded-xl outline-hidden font-bold"
-                  />
+
+                <!-- Advance Booking Option for Holiday / Next 2 days -->
+                <div v-if="settingsForm.store_closure_type !== 'immediate'" class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-slate-800 block">Accept Advance Orders for Reopening Day? (ખુલ્યા પછીના દિવસ માટે એડવાન્સ ઓર્ડર લેવા?)</span>
+                    <span class="text-[11px] text-slate-500">Customers can order now, and items will be packed & delivered on the reopening date.</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" v-model="settingsForm.allow_advance_orders" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                  </label>
                 </div>
               </div>
             </div>
@@ -1129,68 +1231,120 @@
             <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-2xs space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <h3 class="text-base font-extrabold text-slate-800">Delivery Time Slots & Cutoff Timings</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Control daily slots, cutoff hours (e.g. 6:30 PM last order time for today), and automatic advance booking for tomorrow.</p>
+                  <h3 class="text-base font-extrabold text-slate-800">Delivery Time Slots & Cutoff Timings (ડિલિવરી સ્લોટ અને કટઓફ સમય)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Control daily slots, morning/evening cutoff hours, and automatic order edit/cancel lockout rules.</p>
                 </div>
                 <button 
                   @click="addNewDeliverySlot" 
-                  class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer self-start sm:self-auto"
+                  class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer self-start sm:self-auto flex items-center gap-1 shadow-2xs"
                 >
-                  + Add Slot
+                  <span>+</span>
+                  <span>Add New Slot</span>
                 </button>
+              </div>
+
+              <!-- Clear Visual Guide: Setting Morning Slot & Customer Edit Rules -->
+              <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 sm:p-4 text-xs space-y-2.5">
+                <div class="flex items-center gap-2 text-blue-900 font-extrabold text-xs sm:text-sm">
+                  <span>💡</span>
+                  <span>How Slot Cutoffs & Customer Order Edit/Cancel Work (સ્લોટ કટઓફ અને ગ્રાહક ફેરફાર નિયમો)</span>
+                </div>
+                <p class="text-blue-800 leading-relaxed text-[11px] sm:text-xs">
+                  Each delivery slot has its own individual <strong>Cutoff Closing Time</strong>. Customers can place, edit items/quantities, or cancel orders in <em>My Orders</em> <strong>ONLY BEFORE</strong> this closing time:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div class="bg-white/95 p-3 rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                    <span class="font-black text-slate-800 flex items-center gap-1.5">
+                      <span>🌅</span> Morning Slot Closing (સવારનો કટઓફ સમય):
+                    </span>
+                    <p class="text-slate-600 leading-normal">
+                      Set cutoff to e.g. <strong class="text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded font-black">07:00 (7:00 AM)</strong>. Morning slot orders & customer self-edit/cancel options lock at 7:00 AM sharp.
+                    </p>
+                  </div>
+                  <div class="bg-white/95 p-3 rounded-xl border border-blue-100 space-y-1 shadow-2xs">
+                    <span class="font-black text-slate-800 flex items-center gap-1.5">
+                      <span>🌇</span> Evening Slot Closing (સાંજનો કટઓફ સમય):
+                    </span>
+                    <p class="text-slate-600 leading-normal">
+                      Set cutoff to e.g. <strong class="text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded font-black">18:30 (6:30 PM)</strong>. Evening orders & customer edits lock at 6:30 PM, after which tomorrow's slots open automatically.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] text-amber-900 bg-amber-50/90 border border-amber-200 p-2.5 rounded-xl">
+                  <span class="text-base shrink-0">🔒</span>
+                  <span><strong>After Slot Cutoff Passes:</strong> Customer edit & delete buttons are automatically locked on the website, displaying: <em>"Cutoff closing time has passed. Please contact Chandreshbhai at +91 {{ settingsForm.support_phone || '9876543210' }} to edit or cancel this order."</em></span>
+                </div>
               </div>
 
               <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl flex items-center justify-between text-xs">
                 <div>
-                  <span class="font-bold text-emerald-950 block">Same-Day Orders Cutoff (સાંજના ઓર્ડર માટે છેલ્લો સમય):</span>
+                  <span class="font-bold text-emerald-950 block">Same-Day Orders Global Cutoff (સાંજના ઓર્ડર માટે છેલ્લો સમય):</span>
                   <span class="text-[11px] text-emerald-700">After this time, customers are automatically shown advance delivery slots for Tomorrow.</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <input 
                     v-model="settingsForm.same_day_cutoff_time" 
                     type="time" 
-                    class="px-2.5 py-1 text-xs font-bold bg-white border border-emerald-300 rounded-xl outline-hidden text-emerald-900"
+                    class="px-2.5 py-1 text-xs font-bold bg-white border border-emerald-300 rounded-xl outline-hidden text-emerald-900 cursor-pointer"
                   />
                 </div>
               </div>
 
-              <div class="space-y-2 pt-1">
+              <!-- List of Individual Slots with Dedicated Cutoff Time Pickers -->
+              <div class="space-y-2.5 pt-1">
                 <div 
                   v-for="(slot, sIdx) in settingsForm.delivery_slots" 
                   :key="sIdx"
-                  class="p-2.5 sm:p-3 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2"
+                  class="p-3 sm:p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5"
                 >
-                  <input 
-                    v-model="slot.name" 
-                    type="text" 
-                    placeholder="Slot Name (e.g. Evening Slot 4:30 PM - 7:00 PM)" 
-                    class="flex-1 px-3 py-1.5 text-xs font-bold bg-white border border-slate-200 rounded-xl outline-hidden focus:border-emerald-500"
-                  />
-                  <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                    <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-slate-200">
-                      <span class="text-[10px] text-slate-500 font-bold">Cutoff:</span>
-                      <input 
-                        v-model="slot.cutoff" 
-                        type="time" 
-                        class="text-xs font-bold outline-hidden w-20 text-slate-700"
-                        title="Cutoff Time for this slot"
-                      />
+                  <div class="flex-1 min-w-0">
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Slot Label / Description (સ્લોટ નામ)</label>
+                    <input 
+                      v-model="slot.name" 
+                      type="text" 
+                      placeholder="Slot Name (e.g. Morning Slot 7:30 AM - 10:00 AM)" 
+                      class="w-full px-3 py-1.5 text-xs font-bold bg-white border border-slate-200 rounded-xl outline-hidden focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div class="flex items-center gap-2 shrink-0 self-end md:self-center flex-wrap">
+                    <!-- Individual Cutoff Time Input -->
+                    <div>
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Closing Cutoff Time</label>
+                      <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 font-bold">⏰</span>
+                        <input 
+                          v-model="slot.cutoff" 
+                          type="time" 
+                          class="text-xs font-black outline-hidden text-emerald-900 cursor-pointer w-22"
+                          title="Individual Cutoff Time for this slot"
+                        />
+                      </div>
                     </div>
-                    <button 
-                      type="button" 
-                      @click="slot.active = !slot.active"
-                      :class="slot.active ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'"
-                      class="px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer"
-                    >
-                      {{ slot.active ? 'Active' : 'Inactive' }}
-                    </button>
-                    <button 
-                      type="button" 
-                      @click="removeDeliverySlot(sIdx)"
-                      class="text-rose-500 hover:text-rose-700 text-xs font-bold p-1 cursor-pointer"
-                    >
-                      ✕
-                    </button>
+
+                    <!-- Active / Inactive Toggle -->
+                    <div class="self-end">
+                      <button 
+                        type="button" 
+                        @click="slot.active = !slot.active"
+                        :class="slot.active ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all shadow-2xs"
+                      >
+                        {{ slot.active ? 'Active' : 'Inactive' }}
+                      </button>
+                    </div>
+
+                    <!-- Remove Slot -->
+                    <div class="self-end">
+                      <button 
+                        type="button" 
+                        @click="removeDeliverySlot(sIdx)"
+                        class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer transition-all"
+                        title="Delete slot"
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1215,15 +1369,33 @@
                     />
                   </div>
 
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Free Delivery Minimum Order (₹) *</label>
-                    <input 
-                      v-model.number="settingsForm.free_delivery_min_order" 
-                      type="number" 
-                      required 
-                      placeholder="499" 
-                      class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-bold text-emerald-700"
-                    />
+                  <!-- Free Delivery Offer Switch -->
+                  <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="text-xs font-bold text-slate-800">Offer Free Delivery Scheme?</label>
+                      <button 
+                        type="button" 
+                        @click="settingsForm.enable_free_delivery = !settingsForm.enable_free_delivery"
+                        :class="settingsForm.enable_free_delivery ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700'"
+                        class="px-2.5 py-1 rounded-xl text-[11px] font-black shadow-2xs cursor-pointer shrink-0 transition-colors"
+                      >
+                        {{ settingsForm.enable_free_delivery ? '✓ Active' : '✕ Disabled' }}
+                      </button>
+                    </div>
+                    
+                    <div v-if="settingsForm.enable_free_delivery" class="mt-2">
+                      <label class="block text-[11px] font-bold text-emerald-950 mb-1">Min Order for Free Delivery (₹) *</label>
+                      <input 
+                        v-model.number="settingsForm.free_delivery_min_order" 
+                        type="number" 
+                        required 
+                        placeholder="499" 
+                        class="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:border-emerald-500 outline-hidden font-bold text-emerald-700"
+                      />
+                    </div>
+                    <div v-else class="mt-1 text-[10px] text-rose-700 font-semibold">
+                      ✕ Distance delivery fee applies on every order.
+                    </div>
                   </div>
                 </div>
 
@@ -1281,8 +1453,10 @@
                     />
                   </div>
                 </div>
-                <p class="text-[10px] text-slate-400">
-                  Formula: First {{ settingsForm.delivery_base_km }} km = ₹{{ settingsForm.delivery_base_fee }}. Each additional km = +₹{{ settingsForm.delivery_per_km_fee }}/km. Orders above ₹{{ settingsForm.free_delivery_min_order }} get FREE delivery!
+                <p class="text-[10px] text-slate-500">
+                  Formula: First {{ settingsForm.delivery_base_km }} km = ₹{{ settingsForm.delivery_base_fee }}. Each additional km = +₹{{ settingsForm.delivery_per_km_fee }}/km.
+                  <span v-if="settingsForm.enable_free_delivery" class="text-emerald-700 font-bold"> Orders above ₹{{ settingsForm.free_delivery_min_order }} get FREE delivery!</span>
+                  <span v-else class="text-rose-700 font-bold"> (Free delivery is disabled — per-KM delivery fee charged on all orders).</span>
                 </p>
 
                 <!-- Support Numbers -->
@@ -1453,19 +1627,30 @@
     <div v-else class="flex-1 flex flex-col pb-36 md:pb-28">
       
       <!-- STORE TEMPORARILY CLOSED ALERT BANNER -->
-      <div v-if="storeSettings.is_store_closed" class="bg-rose-600 text-white px-3 sm:px-6 py-2.5 shadow-md">
+      <div 
+        v-if="storeSettings.is_store_closed" 
+        class="text-white px-3 sm:px-6 py-2.5 shadow-md"
+        :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'bg-amber-600' : 'bg-rose-600'"
+      >
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="flex items-center gap-2 text-center sm:text-left flex-wrap justify-center sm:justify-start">
-            <span class="bg-white text-rose-800 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-              🛑 STORE CLOSED (રજા છે)
+            <span 
+              class="bg-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider"
+              :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'text-amber-800' : 'text-rose-800'"
+            >
+              {{ storeSettings.store_closure_type === 'tomorrow_only' ? '📅 TOMORROW CLOSED (કાલે રજા)' : (storeSettings.store_closure_type === 'holiday_advance' ? '🏖️ MARKET HOLIDAY (રજા છે)' : '🛑 STORE CLOSED (રજા છે)') }}
             </span>
             <span class="font-bold">
               {{ storeSettings.store_closed_reason || 'Market Holiday / આવતીકાલે રજા રહેશે' }}
             </span>
           </div>
-          <div class="flex items-center gap-2 bg-rose-800/90 px-3 py-1 rounded-xl text-xs font-bold shrink-0">
-            <span>⏰ Orders Resume:</span>
+          <div 
+            class="flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-bold shrink-0"
+            :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'bg-amber-800/80' : 'bg-rose-800/90'"
+          >
+            <span>⏰ {{ storeSettings.store_closure_type === 'tomorrow_only' ? 'Deliveries Resume:' : 'Orders Resume:' }}</span>
             <span class="text-amber-200 font-black">{{ storeSettings.store_reopen_date || 'Next delivery window' }}</span>
+            <span v-if="storeSettings.allow_advance_orders" class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md ml-1 font-extrabold">Advance Booking Open ✓</span>
           </div>
         </div>
       </div>
@@ -1500,36 +1685,36 @@
         </div>
       </div>
 
-      <!-- Modern Customer Navbar (Clean, Sleek & Spacious) -->
+      <!-- Modern Customer Navbar (Responsive, Clean & No Cutoff) -->
       <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6">
-          <div class="flex items-center justify-between h-14 sm:h-16 gap-3">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6">
+          <div class="flex items-center justify-between h-13 sm:h-16 gap-1.5 sm:gap-3">
             
             <!-- Brand Logo -->
-            <div class="flex items-center gap-2 cursor-pointer select-none shrink-0" @click="resetFilters">
-              <div class="w-9 h-9 sm:w-10 sm:h-10 bg-linear-to-tr from-emerald-600 to-green-500 rounded-2xl flex items-center justify-center text-white text-xl shadow-xs shadow-emerald-200">
+            <div class="flex items-center gap-1.5 sm:gap-2 cursor-pointer select-none shrink-0" @click="resetFilters">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-linear-to-tr from-emerald-600 to-green-500 rounded-xl sm:rounded-2xl flex items-center justify-center text-white text-lg sm:text-xl shadow-xs shadow-emerald-200 shrink-0">
                 🥦
               </div>
               <div>
                 <div class="flex items-center gap-1">
-                  <span class="font-black text-base sm:text-lg tracking-tight text-slate-900">Balaji Fresh</span>
-                  <span class="bg-emerald-100 text-emerald-800 text-[9px] font-black px-1.5 py-0.2 rounded uppercase">Mart</span>
+                  <span class="font-black text-sm sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">Balaji Fresh</span>
+                  <span class="bg-emerald-100 text-emerald-800 text-[8px] sm:text-[9px] font-black px-1.5 py-0.2 rounded uppercase">Mart</span>
                 </div>
-                <p class="text-[9px] sm:text-[10px] text-emerald-700 font-bold hidden xs:block">Gundavadi, Rajkot • Chandreshbhai (ટામેટા વાળા)</p>
+                <p class="text-[9px] sm:text-[10px] text-emerald-700 font-bold hidden md:block">Gundavadi, Rajkot • Chandreshbhai (ટામેટા વાળા)</p>
               </div>
             </div>
 
-            <!-- Right Actions: My Orders + Sign In/Profile + Cart -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            <!-- Right Actions: My Orders + Sign In/Profile + Cart (Optimized for Small Mobile Screens) -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <!-- Direct My Orders Button in Top Header -->
               <button 
                 @click="goToMyOrders" 
-                class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all shadow-2xs"
+                class="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all shadow-2xs"
                 title="View your orders & live delivery status"
               >
                 <span class="text-sm">📦</span>
-                <span class="font-extrabold">My Orders</span>
-                <span v-if="currentUser && customerOrders.length > 0" class="bg-emerald-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
+                <span class="hidden sm:inline font-extrabold">My Orders</span>
+                <span v-if="currentUser && customerOrders.length > 0" class="bg-emerald-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
                   {{ customerOrders.length }}
                 </span>
               </button>
@@ -1538,9 +1723,9 @@
               <div v-if="currentUser">
                 <button 
                   @click="openProfileModal" 
-                  class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 cursor-pointer"
+                  class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-800 p-1 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold border border-slate-200 cursor-pointer"
                 >
-                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] sm:text-[11px] font-bold">
                     {{ currentUser.name.charAt(0).toUpperCase() }}
                   </span>
                   <span class="hidden md:inline font-bold">{{ currentUser.name.split(' ')[0] }}</span>
@@ -1550,7 +1735,8 @@
               <div v-else>
                 <button 
                   @click="openAuthModal()" 
-                  class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 cursor-pointer flex items-center gap-1"
+                  class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold border border-slate-200 cursor-pointer flex items-center gap-1"
+                  title="Sign In"
                 >
                   <span>👤</span>
                   <span class="hidden sm:inline">Sign In</span>
@@ -1560,10 +1746,10 @@
               <!-- Cart Button -->
               <button 
                 @click="isCartOpen = true" 
-                class="relative bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3 sm:px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
+                class="relative bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 sm:px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
               >
                 <span>🛍️</span>
-                <span class="bg-white text-emerald-800 font-black px-1.5 py-0.2 rounded-full text-[11px]">
+                <span class="bg-white text-emerald-800 font-black px-1.5 py-0.2 rounded-full text-[10px] sm:text-[11px]">
                   {{ cartTotalCount }}
                 </span>
                 <span class="hidden sm:inline border-l border-emerald-400/80 pl-1.5">
@@ -1612,7 +1798,12 @@
                   🌇 Night (7:00-10:00 PM)
                 </span>
                 <span class="bg-white/15 backdrop-blur-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                  🚚 Free Delivery on ₹{{ storeSettings.free_delivery_min_order }}+
+                  <template v-if="storeSettings.enable_free_delivery">
+                    🚚 Free Delivery on ₹{{ storeSettings.free_delivery_min_order }}+
+                  </template>
+                  <template v-else>
+                    🛵 Per-KM Delivery from Hub
+                  </template>
                 </span>
               </div>
             </div>
@@ -1696,7 +1887,7 @@
           </div>
 
           <!-- Horizontal Category Scroll (with safe padding to prevent border clipping) -->
-          <div class="flex items-center gap-3 sm:gap-4 overflow-x-auto pt-2 pb-3 px-1.5 no-scrollbar scroll-smooth touch-scroll">
+          <div class="flex items-center gap-3 sm:gap-4 overflow-x-auto pt-3 pb-3.5 px-2.5 no-scrollbar scroll-smooth touch-scroll">
             
             <!-- Category 0: All Items -->
             <button 
@@ -1827,17 +2018,19 @@
             >
               <!-- Card Image & Badges -->
               <div class="relative bg-slate-100 overflow-hidden aspect-square flex items-center justify-center">
-                <div class="absolute top-2 left-2 z-10 flex flex-col gap-1 pointer-events-none">
-                  <span v-if="item.is_fresh_today" class="bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md flex items-center gap-1">
-                    🌱 FRESH TODAY
-                  </span>
-                  <span v-if="item.discount" class="bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md">
+                <!-- Clean Top-Left Badges Stack (Zero overlap / collision on mobile) -->
+                <div class="absolute top-1.5 sm:top-2 left-1.5 sm:left-2 z-10 flex flex-col items-start gap-1 pointer-events-none">
+                  <span v-if="item.discount" class="bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-xs">
                     {{ item.discount }}% OFF
+                  </span>
+                  <span v-if="item.is_fresh_today" class="bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5">
+                    🌱 Fresh
                   </span>
                 </div>
 
-                <div class="absolute top-2 right-2 z-10 pointer-events-none">
-                  <span class="bg-slate-900/80 backdrop-blur-xs text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                <!-- Desktop-only Gundavadi tag on top-right (Hidden on small mobile cards to prevent collision) -->
+                <div class="hidden sm:block absolute top-2 right-2 z-10 pointer-events-none">
+                  <span class="bg-slate-900/75 backdrop-blur-xs text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md flex items-center gap-1">
                     📍 Gundavadi
                   </span>
                 </div>
@@ -1857,14 +2050,17 @@
               </div>
 
               <!-- Product Details & Unit Selection -->
-              <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
+              <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 class="font-extrabold text-xs sm:text-sm text-slate-800 leading-snug line-clamp-2" :title="item.name">
                     {{ item.name }}
                   </h3>
-                  <span class="text-[10px] font-bold text-emerald-700 block mt-0.5">
-                    {{ item.category_name }}
-                  </span>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                    <span class="text-[10px] font-bold text-emerald-700">
+                      {{ item.category_name }}
+                    </span>
+                    <span class="text-[9px] font-semibold text-slate-400 sm:hidden">• Gundavadi</span>
+                  </div>
 
                   <!-- MULTI-UNIT WEIGHT PILLS (500g, 1kg etc.) -->
                   <div class="mt-2.5">
@@ -1933,32 +2129,6 @@
                       <span class="text-sm leading-none">+</span>
                     </button>
                   </div>
-                </div>
-
-                <!-- QUICK BULK WEIGHT SELECTOR (e.g. 2 kg, 3 kg, 5 kg Family Bag) -->
-                <div v-if="item.in_stock && getSelectedUnit(item).unit.includes('kg')" class="mt-2 pt-1.5 border-t border-slate-100 flex items-center gap-1 overflow-x-auto no-scrollbar">
-                  <span class="text-[9px] font-bold text-slate-400 shrink-0">Bulk:</span>
-                  <button 
-                    @click="addQuickBulkQty(item, 2)" 
-                    class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-600 transition-colors shrink-0 cursor-pointer"
-                    title="Quick set 2 kg"
-                  >
-                    2 kg
-                  </button>
-                  <button 
-                    @click="addQuickBulkQty(item, 3)" 
-                    class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-600 transition-colors shrink-0 cursor-pointer"
-                    title="Quick set 3 kg"
-                  >
-                    3 kg
-                  </button>
-                  <button 
-                    @click="addQuickBulkQty(item, 5)" 
-                    class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors shrink-0 cursor-pointer"
-                    title="Quick set 5 kg Family Bag"
-                  >
-                    5 kg Bag 🥔
-                  </button>
                 </div>
               </div>
             </div>
@@ -2035,23 +2205,35 @@
               </p>
             </div>
 
-            <!-- Stats Counters -->
+            <!-- Stats Counters (Interactive Filters) -->
             <div class="grid grid-cols-3 gap-2 w-full md:w-auto">
-              <div class="bg-white/10 backdrop-blur-xs px-3 py-2 rounded-2xl text-center border border-white/15">
+              <div 
+                @click="customerOrdersStatusFilter = 'all'"
+                class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all cursor-pointer px-3 py-2 rounded-2xl text-center border border-white/15 select-none"
+                :class="customerOrdersStatusFilter === 'all' ? 'ring-2 ring-emerald-300 bg-white/25 shadow-sm' : ''"
+              >
                 <span class="text-lg sm:text-xl font-black block">{{ customerOrders.length }}</span>
-                <span class="text-[10px] text-emerald-200 font-medium uppercase tracking-wider">Total</span>
+                <span class="text-[10px] text-emerald-200 font-bold uppercase tracking-wider">Total</span>
               </div>
-              <div class="bg-emerald-500/20 backdrop-blur-xs px-3 py-2 rounded-2xl text-center border border-emerald-400/20">
+              <div 
+                @click="customerOrdersStatusFilter = 'active'"
+                class="bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 transition-all cursor-pointer px-3 py-2 rounded-2xl text-center border border-emerald-400/20 select-none"
+                :class="customerOrdersStatusFilter === 'active' ? 'ring-2 ring-amber-300 bg-emerald-500/35 shadow-sm' : ''"
+              >
                 <span class="text-lg sm:text-xl font-black block text-amber-300">
                   {{ customerOrders.filter(o => o.status === 'Pending' || o.status === 'Packed' || o.status === 'Out for Delivery').length }}
                 </span>
-                <span class="text-[10px] text-emerald-200 font-medium uppercase tracking-wider">Active</span>
+                <span class="text-[10px] text-emerald-200 font-bold uppercase tracking-wider">Active</span>
               </div>
-              <div class="bg-white/10 backdrop-blur-xs px-3 py-2 rounded-2xl text-center border border-white/15">
+              <div 
+                @click="customerOrdersStatusFilter = 'delivered'"
+                class="bg-white/10 hover:bg-white/20 active:scale-95 transition-all cursor-pointer px-3 py-2 rounded-2xl text-center border border-white/15 select-none"
+                :class="customerOrdersStatusFilter === 'delivered' ? 'ring-2 ring-green-300 bg-white/25 shadow-sm' : ''"
+              >
                 <span class="text-lg sm:text-xl font-black block text-green-300">
                   {{ customerOrders.filter(o => o.status === 'Delivered').length }}
                 </span>
-                <span class="text-[10px] text-emerald-200 font-medium uppercase tracking-wider">Delivered</span>
+                <span class="text-[10px] text-emerald-200 font-bold uppercase tracking-wider">Delivered</span>
               </div>
             </div>
           </div>
@@ -2078,43 +2260,50 @@
           <!-- IF LOGGED IN: FILTER BAR & ORDERS LIST -->
           <div v-else class="space-y-4">
             
-            <!-- Filters & Search Toolbar -->
-            <div class="bg-white p-3.5 sm:p-4 rounded-3xl border border-slate-200 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <!-- Filters & Search Toolbar (Responsive Segmented Control) -->
+            <div class="bg-white p-3 sm:p-4 rounded-3xl border border-slate-200 shadow-2xs space-y-2.5">
               
-              <!-- Status Filter Pills -->
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+              <!-- 4-Column Balanced Segmented Control (Never Cut Off on Mobile) -->
+              <div class="grid grid-cols-4 gap-1 p-1 bg-slate-100/90 rounded-2xl select-none">
                 <button 
                   @click="customerOrdersStatusFilter = 'all'"
-                  :class="customerOrdersStatusFilter === 'all' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all whitespace-nowrap"
+                  :class="customerOrdersStatusFilter === 'all' ? 'bg-emerald-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900 font-bold'"
+                  class="py-2 px-1 rounded-xl text-[11px] sm:text-xs text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1"
                 >
-                  All Orders ({{ customerOrders.length }})
+                  <span class="truncate">All</span>
+                  <span class="text-[10px] opacity-90">({{ customerOrders.length }})</span>
                 </button>
+
                 <button 
                   @click="customerOrdersStatusFilter = 'active'"
-                  :class="customerOrdersStatusFilter === 'active' ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all whitespace-nowrap"
+                  :class="customerOrdersStatusFilter === 'active' ? 'bg-amber-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900 font-bold'"
+                  class="py-2 px-1 rounded-xl text-[11px] sm:text-xs text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1"
                 >
-                  ⏳ Active Orders ({{ customerOrders.filter(o => o.status === 'Pending' || o.status === 'Packed' || o.status === 'Out for Delivery').length }})
+                  <span class="truncate">Active</span>
+                  <span class="text-[10px] opacity-90">({{ customerOrders.filter(o => o.status === 'Pending' || o.status === 'Packed' || o.status === 'Out for Delivery').length }})</span>
                 </button>
+
                 <button 
                   @click="customerOrdersStatusFilter = 'delivered'"
-                  :class="customerOrdersStatusFilter === 'delivered' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all whitespace-nowrap"
+                  :class="customerOrdersStatusFilter === 'delivered' ? 'bg-emerald-700 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900 font-bold'"
+                  class="py-2 px-1 rounded-xl text-[11px] sm:text-xs text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1"
                 >
-                  ✓ Delivered ({{ customerOrders.filter(o => o.status === 'Delivered').length }})
+                  <span class="truncate">Delivered</span>
+                  <span class="text-[10px] opacity-90">({{ customerOrders.filter(o => o.status === 'Delivered').length }})</span>
                 </button>
+
                 <button 
                   @click="customerOrdersStatusFilter = 'cancelled'"
-                  :class="customerOrdersStatusFilter === 'cancelled' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all whitespace-nowrap"
+                  :class="customerOrdersStatusFilter === 'cancelled' ? 'bg-rose-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900 font-bold'"
+                  class="py-2 px-1 rounded-xl text-[11px] sm:text-xs text-center transition-all cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1"
                 >
-                  ✕ Cancelled ({{ customerOrders.filter(o => o.status === 'Cancelled').length }})
+                  <span class="truncate">Cancelled</span>
+                  <span class="text-[10px] opacity-90">({{ customerOrders.filter(o => o.status === 'Cancelled').length }})</span>
                 </button>
               </div>
 
-              <!-- Search Bar -->
-              <div class="relative w-full md:w-72">
+              <!-- Search Bar (Full Width & Clean) -->
+              <div class="relative w-full">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
                   🔍
                 </span>
@@ -2122,12 +2311,12 @@
                   v-model="customerOrdersSearch" 
                   type="text" 
                   placeholder="Search code, item, address..." 
-                  class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 rounded-xl outline-hidden font-medium"
+                  class="w-full pl-8 pr-8 py-2 text-xs border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 rounded-xl outline-hidden font-medium"
                 />
                 <button 
                   v-if="customerOrdersSearch" 
                   @click="customerOrdersSearch = ''" 
-                  class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 text-xs"
+                  class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
                 >
                   ✕
                 </button>
@@ -2153,10 +2342,30 @@
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-2 self-start sm:self-auto">
+                  <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                     <span :class="getOrderStatusClass(order.status)" class="text-xs font-black px-3 py-1 rounded-xl uppercase tracking-wider shadow-2xs">
                       {{ order.status }}
                     </span>
+                    <!-- Quick Edit Button (If Before Slot Cutoff) -->
+                    <button 
+                      v-if="order.status === 'Pending' && !isOrderCutoffPassed(order)"
+                      @click="openEditOrderModal(order)" 
+                      class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1"
+                      title="Edit items, quantities or delivery address"
+                    >
+                      <span>✏️</span>
+                      <span>Edit Order</span>
+                    </button>
+                    <!-- Quick Cancel Button (If Before Slot Cutoff) -->
+                    <button 
+                      v-if="order.status === 'Pending' && !isOrderCutoffPassed(order)"
+                      @click="cancelCustomerOrder(order)" 
+                      class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 active:scale-95 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1"
+                      title="Cancel this order"
+                    >
+                      <span>✕</span>
+                      <span>Cancel</span>
+                    </button>
                     <button 
                       @click="reorderItems(order)" 
                       class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1"
@@ -2244,6 +2453,86 @@
                       <span class="text-xs font-bold text-slate-600">Grand Total:</span>
                       <span class="text-base sm:text-lg font-black text-emerald-800">₹{{ order.total_amount }}</span>
                     </div>
+                  </div>
+
+                  <!-- Customer Self-Service Actions Strip: Before / After Slot Cutoff Closing Time -->
+                  <div v-if="order.status === 'Pending'" class="pt-1">
+                    <!-- CASE 1: Before Slot Cutoff -> Full Self-Service Edit & Cancel Allowed -->
+                    <div 
+                      v-if="!isOrderCutoffPassed(order)" 
+                      class="bg-linear-to-r from-emerald-50 via-green-50 to-emerald-50/50 border border-emerald-200/90 p-3 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+                    >
+                      <div class="flex items-start gap-2.5 text-xs text-emerald-950 font-bold min-w-0">
+                        <span class="text-xl shrink-0">⏳</span>
+                        <div>
+                          <div class="font-black text-emerald-900 text-xs sm:text-sm">
+                            Slot Cutoff Not Passed (સમય બાકી છે) • Edit or Cancel Available
+                          </div>
+                          <p class="text-[11px] text-emerald-700 font-medium leading-relaxed mt-0.5">
+                            You can modify item quantities, add fresh vegetables, update your delivery address, or cancel this order before the slot closes.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                        <button 
+                          @click="openEditOrderModal(order)" 
+                          class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+                        >
+                          <span>✏️</span>
+                          <span>Edit Order (સુધારો)</span>
+                        </button>
+                        <button 
+                          @click="cancelCustomerOrder(order)" 
+                          class="bg-white hover:bg-rose-50 text-rose-600 hover:text-rose-700 border border-rose-200 active:scale-95 text-xs font-bold px-3 py-2 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1"
+                        >
+                          <span>✕</span>
+                          <span>Cancel Order (રદ કરો)</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- CASE 2: After Slot Cutoff -> Locked Out, Contact Chandreshbhai Notice Strip -->
+                    <div 
+                      v-else 
+                      class="bg-linear-to-r from-amber-50 via-orange-50/50 to-amber-50 border-2 border-amber-300 p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
+                    >
+                      <div class="flex items-start gap-2.5 text-xs text-amber-950 min-w-0">
+                        <span class="text-xl shrink-0">🔒</span>
+                        <div>
+                          <div class="font-black text-amber-900 text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>Cutoff Closing Time Passed (સમય પૂર્ણ થયો છે)</span>
+                            <span class="text-[10px] bg-amber-200/80 text-amber-900 px-2 py-0.2 rounded-md font-extrabold uppercase">Order Locked</span>
+                          </div>
+                          <p class="text-[11px] text-amber-800 font-medium leading-relaxed mt-0.5">
+                            This delivery slot has closed. Orders are being packed at Gundavadi Hub. For urgent changes or cancellations, please contact Chandreshbhai:
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+                        <a 
+                          :href="'tel:+91' + (storeSettings.support_phone || '9876543210')" 
+                          class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5"
+                        >
+                          <span>📞</span>
+                          <span>Call +91 {{ storeSettings.support_phone || '9876543210' }}</span>
+                        </a>
+                        <a 
+                          :href="'https://wa.me/91' + (storeSettings.support_phone || '9876543210') + '?text=' + encodeURIComponent('Hello Chandreshbhai, regarding Order #' + order.order_code + ' (' + order.slot + '), please assist me with modification or cancellation.')" 
+                          target="_blank"
+                          class="bg-[#25D366] hover:bg-[#1ebd59] active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5"
+                        >
+                          <span>💬 WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- CASE 3: Cancelled Order Notification -->
+                  <div v-else-if="order.status === 'Cancelled'" class="bg-rose-50 border border-rose-200 p-3 rounded-2xl text-xs text-rose-800 flex items-center gap-2">
+                    <span class="text-base">❌</span>
+                    <span>This order has been cancelled. No delivery will be made. Contact store if you need assistance.</span>
                   </div>
 
                 </div>
@@ -2757,27 +3046,39 @@
       <div class="fixed inset-y-0 right-0 max-w-full flex">
         <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
           
-          <div class="p-3.5 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-            <div class="flex items-center gap-2">
-              <span class="text-xl sm:text-2xl">🛍️</span>
-              <div>
-                <h2 class="font-black text-slate-800 text-base sm:text-lg">My Fresh Basket (શાકભાજીની થેલી)</h2>
-                <p class="text-[11px] text-slate-500">{{ cartTotalCount }} fresh items</p>
+          <!-- Pinned Basket Header (Fully Responsive, High Polish) -->
+          <div class="px-3.5 py-3 sm:px-5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/95 sticky top-0 z-10 shrink-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="text-xl sm:text-2xl shrink-0 select-none">🛍️</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h2 class="font-black text-slate-900 text-sm sm:text-base leading-tight truncate">My Fresh Basket</h2>
+                  <span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.2 rounded-full hidden xs:inline-block">શાકભાજીની થેલી</span>
+                </div>
+                <p class="text-[11px] text-slate-500 font-medium leading-tight mt-0.5 truncate">
+                  <span class="font-bold text-emerald-700">{{ cartTotalCount }} fresh items</span> • Gundavadi Hub
+                </p>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+
+            <!-- Header Actions: Clear All & Close Button -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button 
                 v-if="cart.length > 0"
                 @click="clearFullCart" 
-                class="px-2.5 py-1 text-xs font-bold text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-300 hover:border-rose-600 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
+                class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 hover:border-rose-600 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs whitespace-nowrap shrink-0 active:scale-95"
                 title="Clear all items from basket"
               >
-                <span>🗑️</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
                 <span>Clear All</span>
               </button>
               <button 
                 @click="isCartOpen = false" 
-                class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600 text-xs font-bold cursor-pointer"
+                class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xs font-bold cursor-pointer transition-all shrink-0 active:scale-95"
+                title="Close"
               >
                 ✕
               </button>
@@ -2853,26 +3154,34 @@
 
           <!-- Checkout Strip -->
           <div v-if="cart.length > 0" class="p-3.5 sm:p-5 border-t border-slate-200 bg-slate-50 space-y-2.5">
-            <!-- Free Delivery Progress Bar (Production Mobile Feature) -->
-            <div v-if="cartTotalPrice < storeSettings.free_delivery_min_order" class="bg-emerald-50/90 border border-emerald-200 p-2.5 rounded-2xl space-y-1.5">
-              <div class="flex items-center justify-between text-xs font-black text-emerald-800">
-                <span class="flex items-center gap-1">🚚 Free Delivery Progress</span>
-                <span>₹{{ cartTotalPrice }} / ₹{{ storeSettings.free_delivery_min_order }}</span>
+            <!-- Free Delivery Progress Bar (Only when Free Delivery is enabled by Admin) -->
+            <template v-if="storeSettings.enable_free_delivery">
+              <div v-if="cartTotalPrice < storeSettings.free_delivery_min_order" class="bg-emerald-50/90 border border-emerald-200 p-2.5 rounded-2xl space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-black text-emerald-800">
+                  <span class="flex items-center gap-1">🚚 Free Delivery Progress</span>
+                  <span>₹{{ cartTotalPrice }} / ₹{{ storeSettings.free_delivery_min_order }}</span>
+                </div>
+                <div class="w-full bg-emerald-200/60 rounded-full h-2 overflow-hidden">
+                  <div 
+                    class="bg-emerald-600 h-2 rounded-full transition-all duration-300"
+                    :style="{ width: Math.min(100, Math.round((cartTotalPrice / storeSettings.free_delivery_min_order) * 100)) + '%' }"
+                  ></div>
+                </div>
+                <p class="text-[10px] text-emerald-700 font-semibold leading-tight">
+                  Add items worth <strong>₹{{ Math.round(storeSettings.free_delivery_min_order - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> across Rajkot!
+                </p>
               </div>
-              <div class="w-full bg-emerald-200/60 rounded-full h-2 overflow-hidden">
-                <div 
-                  class="bg-emerald-600 h-2 rounded-full transition-all duration-300"
-                  :style="{ width: Math.min(100, Math.round((cartTotalPrice / storeSettings.free_delivery_min_order) * 100)) + '%' }"
-                ></div>
+              <div v-else class="bg-emerald-100/90 border border-emerald-300 p-2 rounded-2xl text-xs font-black text-emerald-900 flex items-center gap-1.5">
+                <span>🎉</span>
+                <span>Congratulations! You unlocked FREE Delivery across Rajkot!</span>
               </div>
-              <p class="text-[10px] text-emerald-700 font-semibold leading-tight">
-                Add items worth <strong>₹{{ Math.round(storeSettings.free_delivery_min_order - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> across Rajkot!
-              </p>
-            </div>
-            <div v-else class="bg-emerald-100/90 border border-emerald-300 p-2 rounded-2xl text-xs font-black text-emerald-900 flex items-center gap-1.5">
-              <span>🎉</span>
-              <span>Congratulations! You unlocked FREE Delivery across Rajkot!</span>
-            </div>
+            </template>
+            <template v-else>
+              <div class="bg-slate-100/90 border border-slate-200 p-2 rounded-2xl text-xs font-bold text-slate-700 flex items-center justify-between">
+                <span class="flex items-center gap-1">🛵 Distance Delivery Fee</span>
+                <span class="text-emerald-700 font-black">Base ₹{{ storeSettings.delivery_base_fee }} + KM</span>
+              </div>
+            </template>
 
             <div class="space-y-1 text-xs text-slate-600 pt-1">
               <div class="flex justify-between">
@@ -2892,7 +3201,7 @@
             </div>
 
             <button 
-              v-if="!storeSettings.is_store_closed"
+              v-if="!storeSettings.is_store_closed || (storeSettings.store_closure_type === 'tomorrow_only' && availableDeliveryOptions.length > 0) || (storeSettings.allow_advance_orders && availableDeliveryOptions.length > 0)"
               @click="openCheckout" 
               class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-extrabold py-3 rounded-2xl shadow-md shadow-emerald-200 text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -3068,38 +3377,102 @@
               </div>
             </div>
 
-            <!-- SECTION 4: DYNAMIC DELIVERY TIME SLOTS & CUTOFF TIMINGS -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- SECTION 4: DELIVERY TIME SLOTS & PAYMENT (RESPONSIVE CARDS - NO OVERFLOW) -->
+            <div class="space-y-3">
+              <!-- Delivery Slot Selection -->
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-[11px] font-bold text-slate-700">Delivery Time Slot (સમય) *</label>
-                  <span v-if="!isTodayClosed" class="text-[10px] text-emerald-700 font-bold bg-emerald-100/70 px-1.5 py-0.2 rounded-md">
-                    Same-day till 6:30 PM
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-[11px] font-bold text-slate-700">Delivery Time Slot (ડિલિવરી સમય) *</label>
+                  <span v-if="!isTodayClosed" class="text-[10px] text-emerald-700 font-bold bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
+                    ⚡ Same-day till 6:30 PM
                   </span>
                 </div>
-                <select 
-                  v-model="orderForm.slot" 
-                  required
-                  class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-bold text-emerald-900 bg-emerald-50/60"
-                >
-                  <option v-for="s in availableDeliveryOptions" :key="s.value" :value="s.value">
-                    {{ s.label }}
-                  </option>
-                </select>
-                <p v-if="isTodayClosed" class="text-[10px] text-amber-700 font-semibold mt-1 flex items-center gap-1">
+
+                <!-- Responsive Slot Option Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div 
+                    v-for="s in availableDeliveryOptions" 
+                    :key="s.value"
+                    @click="orderForm.slot = s.value"
+                    :class="orderForm.slot === s.value ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
+                    class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-base shrink-0">{{ s.isToday ? '⚡' : (s.isAdvance ? '📅' : '🌅') }}</span>
+                      <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 leading-tight truncate">
+                          {{ s.label.split('•')[0] ? s.label.split('•')[0].trim() : s.label }}
+                        </div>
+                        <div class="text-[11px] text-emerald-800 font-bold leading-tight mt-0.5 truncate">
+                          {{ s.label.split('•')[1] ? s.label.split('•')[1].trim() : '' }}
+                        </div>
+                      </div>
+                    </div>
+                    <div 
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
+                      :class="orderForm.slot === s.value ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
+                    >
+                      <span v-if="orderForm.slot === s.value" class="text-[10px] font-black">✓</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Holiday / Cutoff Notices -->
+                <p v-if="storeSettings.is_store_closed && storeSettings.store_closure_type === 'tomorrow_only'" class="text-[10px] text-amber-700 font-semibold mt-1.5 flex items-center gap-1">
+                  <span>📅</span> Notice: Tomorrow is closed (Market Holiday). Showing advance booking slots!
+                </p>
+                <p v-else-if="storeSettings.is_store_closed && storeSettings.store_closure_type === 'holiday_advance'" class="text-[10px] text-rose-700 font-semibold mt-1.5 flex items-center gap-1">
+                  <span>🏖️</span> Notice: Store reopening on {{ storeSettings.store_reopen_date }}. Advance booking active!
+                </p>
+                <p v-else-if="isTodayClosed" class="text-[10px] text-amber-700 font-semibold mt-1.5 flex items-center gap-1">
                   <span>🌙</span> Today's orders closed at 6:30 PM. Booking for Tomorrow's fresh harvest!
                 </p>
               </div>
 
+              <!-- Payment Method Selection -->
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Payment Method</label>
-                <select 
-                  v-model="orderForm.paymentMethod" 
-                  class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
-                >
-                  <option value="Cash on Delivery">💵 Cash on Delivery (COD)</option>
-                  <option value="UPI on Delivery">📱 UPI on Delivery (GPay / PhonePe)</option>
-                </select>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Payment Method (ચૂકવણી પદ્ધતિ) *</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div 
+                    @click="orderForm.paymentMethod = 'Cash on Delivery'"
+                    :class="orderForm.paymentMethod === 'Cash on Delivery' ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
+                    class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
+                  >
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-base shrink-0">💵</span>
+                      <div class="min-w-0">
+                        <span class="block font-bold text-slate-900 truncate">Cash on Delivery (COD)</span>
+                        <span class="text-[10px] text-slate-500 font-medium block truncate">Pay cash upon delivery</span>
+                      </div>
+                    </div>
+                    <div 
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
+                      :class="orderForm.paymentMethod === 'Cash on Delivery' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
+                    >
+                      <span v-if="orderForm.paymentMethod === 'Cash on Delivery'" class="text-[10px] font-black">✓</span>
+                    </div>
+                  </div>
+
+                  <div 
+                    @click="orderForm.paymentMethod = 'UPI on Delivery'"
+                    :class="orderForm.paymentMethod === 'UPI on Delivery' ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
+                    class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
+                  >
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-base shrink-0">📱</span>
+                      <div class="min-w-0">
+                        <span class="block font-bold text-slate-900 truncate">UPI on Delivery</span>
+                        <span class="text-[10px] text-slate-500 font-medium block truncate">GPay / PhonePe / QR Code</span>
+                      </div>
+                    </div>
+                    <div 
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
+                      :class="orderForm.paymentMethod === 'UPI on Delivery' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
+                    >
+                      <span v-if="orderForm.paymentMethod === 'UPI on Delivery'" class="text-[10px] font-black">✓</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -3253,13 +3626,13 @@
               />
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="min-w-0">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
                 <select 
                   v-model="productForm.category_id" 
                   required
-                  class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500 font-semibold"
+                  class="w-full max-w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500 font-semibold truncate bg-white"
                 >
                   <option v-for="cat in adminCategoriesList" :key="cat.slug" :value="cat.slug">
                     {{ cat.name }}
@@ -3662,6 +4035,204 @@
       </div>
     </div>
 
+    <!-- ============================================================== -->
+    <!-- MODAL 9: CUSTOMER & ADMIN EDIT ORDER MODAL                     -->
+    <!-- ============================================================== -->
+    <div 
+      v-if="isEditOrderModalOpen && editingOrder" 
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+    >
+      <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        
+        <!-- Pinned Modal Header -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/80 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">✏️</span>
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800 truncate">
+                Edit Order #{{ editingOrder.order_code }} (ઓર્ડરમાં સુધારો)
+              </h3>
+              <p class="text-[11px] text-emerald-700 font-bold">
+                ⏰ Slot: {{ editingOrder.slot }} • Modify items before closing
+              </p>
+            </div>
+          </div>
+          <button 
+            @click="isEditOrderModalOpen = false" 
+            class="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 cursor-pointer shrink-0"
+            title="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Scrollable Modal Body -->
+        <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs">
+          
+          <!-- Notice -->
+          <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl flex items-center gap-2 text-emerald-900 text-xs">
+            <span class="text-base shrink-0">🛒</span>
+            <span>You can adjust vegetable quantities, remove items, or add fresh items from the store. Changes will be updated immediately.</span>
+          </div>
+
+          <!-- Items in Order -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-slate-800 text-xs">Basket Items (શાકભાજીની થેલી):</span>
+              <span class="text-[11px] text-slate-500 font-bold">{{ editOrderItems.length }} unique items</span>
+            </div>
+
+            <div class="space-y-2">
+              <div 
+                v-for="(item, idx) in editOrderItems" 
+                :key="item.id || idx"
+                class="p-2.5 sm:p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3"
+              >
+                <!-- Thumbnail & Name -->
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <img 
+                    :src="item.image || getFallbackImage(item.name)" 
+                    :alt="item.name" 
+                    class="w-10 h-10 object-cover rounded-xl border border-slate-200 shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <span class="font-bold text-slate-900 block truncate text-xs">{{ item.name }}</span>
+                    <span class="text-[10px] text-slate-500 block">{{ item.unit || '1 unit' }} • ₹{{ item.price }}</span>
+                  </div>
+                </div>
+
+                <!-- Quantity Controls -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex items-center bg-white rounded-xl border border-slate-200 p-0.5 shadow-2xs">
+                    <button 
+                      type="button" 
+                      @click="editOrderDecrementItem(idx)"
+                      class="w-7 h-7 flex items-center justify-center font-bold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer active:scale-90"
+                      title="Decrease quantity"
+                    >
+                      -
+                    </button>
+                    <span class="w-8 text-center font-black text-slate-900 text-xs">
+                      {{ item.qty }}
+                    </span>
+                    <button 
+                      type="button" 
+                      @click="editOrderIncrementItem(idx)"
+                      class="w-7 h-7 flex items-center justify-center font-bold text-emerald-700 hover:bg-emerald-50 rounded-lg cursor-pointer active:scale-90"
+                      title="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <span class="font-extrabold text-emerald-800 w-12 text-right text-xs">
+                    ₹{{ item.price * (item.qty || 1) }}
+                  </span>
+
+                  <!-- Remove Item -->
+                  <button 
+                    type="button" 
+                    @click="editOrderRemoveItem(idx)"
+                    class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer transition-all"
+                    title="Remove item"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add More Items from Store -->
+          <div class="bg-slate-50/70 p-3 sm:p-3.5 rounded-2xl border border-dashed border-slate-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-700 text-xs flex items-center gap-1">
+                <span>➕</span> Add More Fresh Vegetables / Fruits:
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select 
+                v-model="editOrderSelectedProductToAdd" 
+                class="flex-1 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-hidden font-medium text-slate-700"
+              >
+                <option :value="null">-- Choose item to add to basket --</option>
+                <option 
+                  v-for="p in products.filter(pr => pr.in_stock)" 
+                  :key="p.id" 
+                  :value="p"
+                >
+                  {{ p.name }} (₹{{ p.price }}/{{ p.unit || '1kg' }})
+                </option>
+              </select>
+              <button 
+                type="button" 
+                @click="if (editOrderSelectedProductToAdd) { editOrderAddProduct(editOrderSelectedProductToAdd); editOrderSelectedProductToAdd = null; }"
+                :disabled="!editOrderSelectedProductToAdd"
+                :class="editOrderSelectedProductToAdd ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all shadow-2xs"
+              >
+                Add Item
+              </button>
+            </div>
+          </div>
+
+          <!-- Editable Delivery Address -->
+          <div class="space-y-1">
+            <label class="block font-bold text-slate-700 text-xs">
+              Delivery Address (ડિલિવરી સરનામું):
+            </label>
+            <textarea 
+              v-model="editOrderAddress" 
+              rows="2" 
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-hidden focus:border-emerald-500 font-medium text-slate-800 leading-relaxed"
+              placeholder="House/Flat No, Street, Landmark..."
+            ></textarea>
+          </div>
+
+          <!-- Financial Calculation Breakdown -->
+          <div class="bg-emerald-50/70 p-3.5 sm:p-4 rounded-2xl border border-emerald-200 space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span>Updated Items Subtotal:</span>
+              <span class="font-black text-slate-900">₹{{ editOrderSubtotal }}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span>Delivery Charge (Gundavadi Hub):</span>
+              <span class="font-bold text-emerald-800">
+                {{ editOrderDeliveryFee === 0 ? 'FREE' : '₹' + editOrderDeliveryFee }}
+              </span>
+            </div>
+            <div class="pt-1.5 border-t border-emerald-200 flex items-center justify-between text-sm">
+              <span class="font-black text-slate-900">Updated Total:</span>
+              <span class="font-black text-emerald-800 text-base">₹{{ editOrderTotal }}</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Pinned Modal Footer -->
+        <div class="p-3 sm:p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0 gap-2">
+          <button 
+            type="button" 
+            @click="isEditOrderModalOpen = false" 
+            class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold cursor-pointer transition-all"
+          >
+            Cancel / Keep Original
+          </button>
+          <button 
+            type="button" 
+            @click="saveOrderEdits" 
+            :disabled="editOrderSaving || editOrderItems.length === 0"
+            :class="editOrderSaving || editOrderItems.length === 0 ? 'bg-emerald-300 text-white cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-95 shadow-md shadow-emerald-200'"
+            class="px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all"
+          >
+            <span v-if="editOrderSaving">⏳ Saving Changes...</span>
+            <span v-else>💾 Save Order Changes (સુધારો સેવ કરો)</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
     <!-- TOAST NOTIFICATIONS -->
     <div 
       v-if="toastMessage" 
@@ -3705,6 +4276,7 @@ const storeSettings = ref({
   delivery_base_km: 2.0,
   delivery_base_fee: 20.0,
   delivery_per_km_fee: 10.0,
+  enable_free_delivery: true,
   free_delivery_min_order: 499.0,
   same_day_cutoff_time: '18:30',
   delivery_slots: [
@@ -3712,8 +4284,10 @@ const storeSettings = ref({
     { id: 'slot_evening', name: 'Evening Slot (4:30 PM - 7:00 PM)', cutoff: '18:30', active: true }
   ],
   is_store_closed: false,
+  store_closure_type: 'immediate',
   store_closed_reason: 'Closed for Market Holiday (માર્કેટ રજા હોવાથી સ્ટોર બંધ છે)',
   store_reopen_date: 'Tomorrow Morning Slot (7:30 AM)',
+  allow_advance_orders: false,
   otp_mode: 'demo',
   msg91_auth_key: '',
   msg91_template_id: '',
@@ -3962,6 +4536,37 @@ const customerOrders = ref([]);
 const changePasswordForm = ref({ current: '', new: '' });
 const changePasswordError = ref('');
 
+// Customer & Admin Edit Order State
+const isEditOrderModalOpen = ref(false);
+const editingOrder = ref(null);
+const editOrderItems = ref([]);
+const editOrderAddress = ref('');
+const editOrderSlot = ref('');
+const editOrderSaving = ref(false);
+const editOrderSelectedProductToAdd = ref(null);
+
+const editOrderSubtotal = computed(() => {
+  return editOrderItems.value.reduce((sum, it) => sum + (Number(it.price) * (Number(it.qty) || 1)), 0);
+});
+
+const editOrderDeliveryFee = computed(() => {
+  if (!editingOrder.value) return 0;
+  if (storeSettings.value.enable_free_delivery !== '0' && editOrderSubtotal.value >= Number(storeSettings.value.free_delivery_min_order || 499)) {
+    return 0;
+  }
+  if (editingOrder.value.latitude && editingOrder.value.longitude) {
+    const km = Number(getDistanceFromHub(editingOrder.value.latitude, editingOrder.value.longitude));
+    const base = Number(storeSettings.value.base_delivery_fee || 20);
+    const perKm = Number(storeSettings.value.per_km_delivery_fee || 5);
+    return Math.round(base + (km * perKm));
+  }
+  return Number(editingOrder.value.delivery_fee) || 0;
+});
+
+const editOrderTotal = computed(() => {
+  return editOrderSubtotal.value + editOrderDeliveryFee.value;
+});
+
 function getOrderItems(order) {
   if (!order || !order.items) return [];
   if (Array.isArray(order.items)) return order.items;
@@ -4110,10 +4715,70 @@ const availableDeliveryOptions = computed(() => {
   const tomorrow = new Date(now);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowDateStr = `${tomorrow.getDate()} ${monthNames[tomorrow.getMonth()]}`;
+
+  const dayAfterTomorrow = new Date(now);
+  dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
+  const dayAfterTomorrowDateStr = `${dayAfterTomorrow.getDate()} ${monthNames[dayAfterTomorrow.getMonth()]}`;
   
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-  // 1. Same-Day (Today) Slots: only if current time is strictly before the slot's cutoff
+  const isClosed = storeSettings.value.is_store_closed;
+  const closureType = storeSettings.value.store_closure_type || 'immediate';
+  const allowAdvance = storeSettings.value.allow_advance_orders;
+  const reopenDate = storeSettings.value.store_reopen_date || 'Next Reopening Day';
+
+  // 1. Immediate close with NO advance booking allowed
+  if (isClosed && closureType === 'immediate' && !allowAdvance) {
+    return [];
+  }
+
+  // 2. Holiday / Closed for next 2+ days
+  if (isClosed && closureType === 'holiday_advance') {
+    if (allowAdvance) {
+      activeDeliverySlots.value.forEach(slot => {
+        options.push({
+          label: `Reopening (${reopenDate}) • ${slot.name}`,
+          value: `Reopening (${reopenDate}) - ${slot.name}`,
+          isToday: false,
+          isAdvance: true
+        });
+      });
+    }
+    return options;
+  }
+
+  // 3. Tomorrow Closed Only (Today is open, but tomorrow is holiday)
+  if (isClosed && closureType === 'tomorrow_only') {
+    // A. Include today's slots if before cutoff
+    activeDeliverySlots.value.forEach(slot => {
+      let cutoffMinutes = 18 * 60 + 30; // 6:30 PM default
+      if (slot.cutoff) {
+        const [h, m] = String(slot.cutoff).split(':').map(Number);
+        cutoffMinutes = (h || 0) * 60 + (m || 0);
+      }
+      if (currentMinutes < cutoffMinutes) {
+        options.push({
+          label: `Today (${todayDateStr}) • ${slot.name}`,
+          value: `Today (${todayDateStr}) - ${slot.name}`,
+          isToday: true
+        });
+      }
+    });
+
+    // B. Skip Tomorrow! Offer Day After Tomorrow (or reopen date) for advance orders
+    activeDeliverySlots.value.forEach(slot => {
+      options.push({
+        label: `Day After Tomorrow (${dayAfterTomorrowDateStr}) • ${slot.name}`,
+        value: `Day After Tomorrow (${dayAfterTomorrowDateStr}) - ${slot.name}`,
+        isToday: false,
+        isAdvance: true
+      });
+    });
+
+    return options;
+  }
+
+  // 4. Normal Open Store: Same-Day (Today) & Next-Day (Tomorrow)
   activeDeliverySlots.value.forEach(slot => {
     let cutoffMinutes = 18 * 60 + 30; // 6:30 PM default
     if (slot.cutoff) {
@@ -4137,7 +4802,6 @@ const availableDeliveryOptions = computed(() => {
     }
   });
 
-  // 2. Next-Day (Tomorrow) Slots: always available for booking in advance
   activeDeliverySlots.value.forEach(slot => {
     options.push({
       label: `Tomorrow (${tomorrowDateStr}) • ${slot.name}`,
@@ -4200,7 +4864,7 @@ const customerDistanceKm = computed(() => {
 
 const computedDeliveryFee = computed(() => {
   if (cartTotalPrice.value === 0) return 0;
-  if (cartTotalPrice.value >= (storeSettings.value.free_delivery_min_order || 499)) {
+  if (storeSettings.value.enable_free_delivery && cartTotalPrice.value >= (storeSettings.value.free_delivery_min_order || 499)) {
     return 0;
   }
   const baseKm = storeSettings.value.delivery_base_km || 2.0;
@@ -4523,40 +5187,16 @@ function setCartItemQty(productId, unit, val) {
   }
 }
 
-function addQuickBulkQty(product, count) {
-  if (!currentUser.value) {
-    pendingItemToAdd.value = product;
-    openAuthModal();
-    showToast('Please login to add vegetables to your basket 📲');
-    return;
-  }
-  const unitOpt = getSelectedUnit(product);
-  const key = getCartItemKey(product.id, unitOpt.unit);
-  const existing = cart.value.find(i => i.cartKey === key);
-  if (existing) {
-    existing.qty = count;
-  } else {
-    cart.value.push({
-      cartKey: key,
-      id: product.id,
-      name: product.name,
-      price: unitOpt.price,
-      unit: unitOpt.unit,
-      icon: product.icon,
-      image: product.image,
-      qty: count
-    });
-  }
-  saveCart();
-  showToast(`Added ${count} × ${unitOpt.unit} of ${product.name.split('(')[0].trim()}! 🧺`);
-}
-
 function saveCart() {
   localStorage.setItem('bfm_cart', JSON.stringify(cart.value));
 }
 
 function openCheckout() {
-  if (storeSettings.value.is_store_closed) {
+  const isClosed = storeSettings.value.is_store_closed;
+  const closureType = storeSettings.value.store_closure_type || 'immediate';
+  const allowAdvance = storeSettings.value.allow_advance_orders;
+
+  if (isClosed && ((closureType === 'immediate' && !allowAdvance) || (closureType === 'holiday_advance' && !allowAdvance) || availableDeliveryOptions.value.length === 0)) {
     showToast(`Store is closed: ${storeSettings.value.store_closed_reason || 'Market Holiday'}. Next opening: ${storeSettings.value.store_reopen_date || 'Soon'}`);
     return;
   }
@@ -4667,6 +5307,183 @@ function reorderItems(order) {
   saveCart();
   isCartOpen.value = true;
   showToast(`🛒 ${items.length} items added to your basket from #${order.order_code}!`);
+}
+
+function isOrderCutoffPassed(order) {
+  if (!order) return true;
+  if (order.is_cutoff_passed !== undefined && order.is_cutoff_passed !== null) {
+    return Boolean(order.is_cutoff_passed);
+  }
+  if (['Packed', 'Out for Delivery', 'Delivered', 'Cancelled'].includes(order.status)) {
+    return true;
+  }
+  const slotText = String(order.slot || '');
+  const slots = storeSettings.value.delivery_slots || [];
+  let cutoff = '18:30';
+  for (const s of slots) {
+    if (s.name && slotText.toLowerCase().includes(s.name.toLowerCase())) {
+      cutoff = s.cutoff || '18:30';
+      break;
+    }
+    if (slotText.toLowerCase().includes('morning') && (s.name?.toLowerCase().includes('morning') || s.id?.includes('morning'))) {
+      cutoff = s.cutoff || '07:00';
+      break;
+    }
+    if (slotText.toLowerCase().includes('evening') && (s.name?.toLowerCase().includes('evening') || s.id?.includes('evening'))) {
+      cutoff = s.cutoff || '18:30';
+      break;
+    }
+  }
+
+  const now = new Date();
+  const orderDate = order.created_at ? new Date(order.created_at) : new Date();
+  if (slotText.toLowerCase().includes('tomorrow') && !slotText.toLowerCase().includes('day after')) {
+    orderDate.setDate(orderDate.getDate() + 1);
+  } else if (slotText.toLowerCase().includes('day after')) {
+    orderDate.setDate(orderDate.getDate() + 2);
+  }
+
+  const [h, m] = (cutoff || '18:30').split(':').map(Number);
+  orderDate.setHours(h || 18, m || 30, 0, 0);
+
+  return now > orderDate;
+}
+
+function openEditOrderModal(order) {
+  if (isOrderCutoffPassed(order)) {
+    const phone = storeSettings.value.support_phone || '9876543210';
+    showToast(`Cutoff closing time for this slot has passed. Please contact Chandreshbhai at +91 ${phone} to modify this order.`);
+    return;
+  }
+  editingOrder.value = JSON.parse(JSON.stringify(order));
+  editOrderItems.value = getOrderItems(order).map(it => ({
+    id: it.id,
+    name: it.name,
+    price: Number(it.price),
+    unit: it.unit || '1 kg',
+    image: it.image || getFallbackImage(it.name),
+    qty: Number(it.qty) || 1
+  }));
+  editOrderAddress.value = order.address || '';
+  editOrderSlot.value = order.slot || '';
+  editOrderSelectedProductToAdd.value = null;
+  isEditOrderModalOpen.value = true;
+}
+
+function editOrderIncrementItem(idx) {
+  if (editOrderItems.value[idx]) {
+    editOrderItems.value[idx].qty = (Number(editOrderItems.value[idx].qty) || 1) + 1;
+  }
+}
+
+function editOrderDecrementItem(idx) {
+  if (editOrderItems.value[idx]) {
+    const current = Number(editOrderItems.value[idx].qty) || 1;
+    if (current > 1) {
+      editOrderItems.value[idx].qty = current - 1;
+    } else {
+      editOrderRemoveItem(idx);
+    }
+  }
+}
+
+function editOrderRemoveItem(idx) {
+  if (editOrderItems.value.length <= 1) {
+    showToast('An order must have at least one item. To cancel the entire order, use the Cancel Order button.');
+    return;
+  }
+  editOrderItems.value.splice(idx, 1);
+}
+
+function editOrderAddProduct(p) {
+  if (!p) return;
+  const existing = editOrderItems.value.find(it => it.id === p.id);
+  if (existing) {
+    existing.qty = (Number(existing.qty) || 1) + 1;
+    showToast(`Increased quantity of ${p.name}!`);
+  } else {
+    editOrderItems.value.push({
+      id: p.id,
+      name: p.name,
+      price: Number(p.price),
+      unit: p.unit || '1 kg',
+      image: p.image || getFallbackImage(p.name),
+      qty: 1
+    });
+    showToast(`Added ${p.name} to order!`);
+  }
+}
+
+async function saveOrderEdits() {
+  if (!editingOrder.value) return;
+  if (editOrderItems.value.length === 0) {
+    showToast('Please add at least one item.');
+    return;
+  }
+  editOrderSaving.value = true;
+  try {
+    const token = customerToken.value || adminToken.value;
+    const res = await fetch(`/api/orders/${editingOrder.value.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        items: editOrderItems.value,
+        subtotal: editOrderSubtotal.value,
+        delivery_fee: editOrderDeliveryFee.value,
+        total_amount: editOrderTotal.value,
+        address: editOrderAddress.value,
+        slot: editOrderSlot.value
+      })
+    });
+    const data = await res.json();
+    editOrderSaving.value = false;
+    if (data.success) {
+      showToast(`🎉 Order #${editingOrder.value.order_code} updated successfully!`);
+      isEditOrderModalOpen.value = false;
+      await fetchCustomerOrders();
+      if (adminToken.value) fetchAdminOrders();
+    } else {
+      showToast(data.message || 'Failed to update order.');
+    }
+  } catch (e) {
+    editOrderSaving.value = false;
+    showToast('Network error while updating order.');
+  }
+}
+
+async function cancelCustomerOrder(order) {
+  if (isOrderCutoffPassed(order)) {
+    const phone = storeSettings.value.support_phone || '9876543210';
+    showToast(`Cutoff time passed. Please contact Chandreshbhai at +91 ${phone} to cancel.`);
+    return;
+  }
+  if (!confirm(`Are you sure you want to cancel Order #${order.order_code}? This will cancel scheduled delivery.`)) {
+    return;
+  }
+  try {
+    const token = customerToken.value || adminToken.value;
+    const res = await fetch(`/api/orders/${order.id}`, {
+      method: 'DELETE',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`Order #${order.order_code} cancelled successfully.`);
+      await fetchCustomerOrders();
+      if (adminToken.value) fetchAdminOrders();
+    } else {
+      showToast(data.message || 'Failed to cancel order.');
+    }
+  } catch (e) {
+    showToast('Failed to cancel order.');
+  }
 }
 
 function openProfileModal() {
