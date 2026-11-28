@@ -1,0 +1,10 @@
+# Allow all images in public storage to be tracked in Git
+!*.jpg
+!*.jpeg
+!*.png
+!*.webp
+!*.gif
+!*.svg
+!*.ico
+!.gitignore
+!.gitkeep
