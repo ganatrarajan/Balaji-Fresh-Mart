@@ -1684,26 +1684,46 @@
         </section>
 
         <!-- DYNAMIC ACTIVE CATEGORIES SECTION -->
-        <section class="mb-5 sm:mb-8" v-if="categories.length > 0">
-          <div class="flex items-center justify-between mb-3 px-1">
-            <h2 class="text-sm sm:text-lg font-black text-slate-800">Shop by Category (કેટેગરી પસંદ કરો)</h2>
-            <span class="text-xs text-slate-500 font-medium">{{ filteredProducts.length }} items available</span>
+        <section class="mb-4 sm:mb-6" v-if="categories.length > 0">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 class="text-xs sm:text-base font-black text-slate-800 flex items-center gap-1.5">
+              <span>🧺</span>
+              <span>Shop by Category (કેટેગરી પસંદ કરો)</span>
+            </h2>
+            <span class="text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              {{ filteredProducts.length }} items
+            </span>
           </div>
 
-          <div class="flex items-center gap-2.5 sm:gap-4 overflow-x-auto pb-2 no-scrollbar scroll-smooth">
+          <!-- Horizontal Category Scroll (with safe padding to prevent border clipping) -->
+          <div class="flex items-center gap-3 sm:gap-4 overflow-x-auto pt-2 pb-3 px-1.5 no-scrollbar scroll-smooth touch-scroll">
+            
+            <!-- Category 0: All Items -->
             <button 
               @click="selectedCategory = 'all'"
-              class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
+              class="flex flex-col items-center gap-1 shrink-0 cursor-pointer group select-none"
             >
               <div 
-                :class="selectedCategory === 'all' ? 'ring-3 ring-emerald-600 bg-emerald-50 scale-105' : 'bg-white hover:bg-slate-50 border border-slate-200'"
-                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-2xs transition-all duration-200 overflow-hidden relative"
+                :class="selectedCategory === 'all' 
+                  ? 'border-2 border-emerald-600 ring-3 ring-emerald-500/20 shadow-md shadow-emerald-200/50' 
+                  : 'border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 shadow-2xs'"
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center overflow-hidden relative transition-all duration-200 bg-slate-50"
               >
-                <span>🧺</span>
+                <img 
+                  src="https://images.unsplash.com/photo-1610348725531-843dff563e2c?auto=format&fit=crop&w=300&q=80" 
+                  alt="All Items" 
+                  class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent flex items-end justify-center pb-1">
+                  <span class="text-white text-[9px] font-black uppercase tracking-wider bg-black/40 backdrop-blur-2xs px-1.5 py-0.2 rounded">
+                    ALL
+                  </span>
+                </div>
               </div>
               <span 
                 :class="selectedCategory === 'all' ? 'text-emerald-700 font-extrabold' : 'text-slate-600 font-semibold'"
-                class="text-[11px] sm:text-xs text-center max-w-[85px] truncate"
+                class="text-[11px] sm:text-xs text-center max-w-[85px] truncate mt-0.5"
               >
                 All Items
               </span>
@@ -1714,23 +1734,26 @@
               v-for="cat in categories" 
               :key="cat.id" 
               @click="selectedCategory = cat.slug"
-              class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
+              class="flex flex-col items-center gap-1 shrink-0 cursor-pointer group select-none"
             >
               <div 
-                :class="selectedCategory === cat.slug ? 'ring-3 ring-emerald-600 bg-emerald-50 scale-105' : 'bg-white hover:bg-slate-50 border border-slate-200'"
-                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-2xs transition-all duration-200 overflow-hidden relative"
+                :class="selectedCategory === cat.slug 
+                  ? 'border-2 border-emerald-600 ring-3 ring-emerald-500/20 shadow-md shadow-emerald-200/50' 
+                  : 'border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 shadow-2xs'"
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center overflow-hidden relative transition-all duration-200 bg-slate-50"
               >
                 <img 
                   v-if="cat.image" 
                   :src="cat.image" 
                   :alt="cat.name"
-                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
+                  loading="lazy"
                 />
-                <span v-else>{{ cat.icon || '🥬' }}</span>
+                <span v-else class="text-2xl sm:text-3xl">{{ cat.icon || '🥬' }}</span>
               </div>
               <span 
                 :class="selectedCategory === cat.slug ? 'text-emerald-700 font-extrabold' : 'text-slate-600 font-semibold'"
-                class="text-[11px] sm:text-xs text-center max-w-[95px] truncate"
+                class="text-[11px] sm:text-xs text-center max-w-[95px] truncate mt-0.5"
                 :title="cat.name"
               >
                 {{ cat.name }}
