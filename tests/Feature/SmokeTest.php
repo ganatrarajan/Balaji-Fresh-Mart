@@ -380,6 +380,10 @@ class SmokeTest extends TestCase
         $this->assertTrue($editResponse->json('success'));
         $this->assertEquals(105, $orderFuture->fresh()->total_amount);
         $this->assertEquals(2, count($orderFuture->fresh()->items));
+        $this->assertTrue($orderFuture->fresh()->is_edited);
+        $this->assertNotEmpty($orderFuture->fresh()->edit_history);
+        $this->assertEquals(50, $orderFuture->fresh()->edit_history[0]['previous_total_amount']);
+        $this->assertEquals(105, $orderFuture->fresh()->edit_history[0]['new_total_amount']);
 
         // 2. Customer cancels order before cutoff -> Should Succeed (200)
         $cancelResponse = $this->withHeader('Authorization', 'Bearer ' . $customerToken)
@@ -387,6 +391,8 @@ class SmokeTest extends TestCase
         $cancelResponse->assertStatus(200);
         $this->assertTrue($cancelResponse->json('success'));
         $this->assertEquals('Cancelled', $orderFuture->fresh()->status);
+        $this->assertEquals('Customer', $orderFuture->fresh()->cancelled_by);
+        $this->assertNotNull($orderFuture->fresh()->cancelled_at);
 
         // 3. Test Cutoff Passed: Order created in past or slot already passed
         $orderExpired = Order::create([
@@ -429,5 +435,153 @@ class SmokeTest extends TestCase
         $ordersList = $myOrders->json('orders');
         $this->assertNotEmpty($ordersList);
         $this->assertArrayHasKey('is_cutoff_passed', $ordersList[0]);
+
+        // 5. Admin verification: edited & cancelled order filters & summary counts
+        $admin = User::firstOrCreate(['phone' => '9999999999'], ['name' => 'Admin Chandreshbhai', 'password' => bcrypt('admin123'), 'role' => 'admin']);
+        $adminToken = $admin->createToken('admin')->plainTextToken;
+
+        $adminOrdersRes = $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->getJson('/api/admin/orders');
+        $adminOrdersRes->assertStatus(200);
+        $summary = $adminOrdersRes->json('summary');
+        $this->assertGreaterThanOrEqual(1, $summary['edited_count']);
+        $this->assertGreaterThanOrEqual(1, $summary['cancelled_count']);
+
+        // Filter by Edited status
+        $editedOrdersRes = $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->getJson('/api/admin/orders?status=Edited');
+        $editedOrdersRes->assertStatus(200);
+        foreach ($editedOrdersRes->json('orders') as $ord) {
+            $this->assertTrue($ord['is_edited']);
+            $this->assertNotEmpty($ord['edit_history']);
+        }
+
+        // Stats endpoint returns edited_orders and cancelled_orders
+        $statsRes = $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->getJson('/api/admin/stats');
+        $statsRes->assertStatus(200);
+        $this->assertGreaterThanOrEqual(1, $statsRes->json('edited_orders'));
+        $this->assertGreaterThanOrEqual(1, $statsRes->json('cancelled_orders'));
+    }
+
+    public function test_custom_date_range_store_closure()
+    {
+        $today = now('Asia/Kolkata')->format('Y-m-d');
+        $tomorrow = now('Asia/Kolkata')->addDays(1)->format('Y-m-d');
+        $nextWeek = now('Asia/Kolkata')->addDays(5)->format('Y-m-d');
+
+        // Set custom date range closure from today to tomorrow
+        \App\Models\Setting::set('is_store_closed', '1');
+        \App\Models\Setting::set('store_closure_type', 'custom_range');
+        \App\Models\Setting::set('closure_start_date', $today);
+        \App\Models\Setting::set('closure_end_date', $tomorrow);
+        \App\Models\Setting::set('store_closed_reason', 'Family Function Holiday');
+        \App\Models\Setting::set('store_reopen_date', $nextWeek);
+        \App\Models\Setting::set('allow_advance_orders', '0');
+
+        // 1. Order attempted for slot within closed range (Tomorrow) -> Blocked (422)
+        $orderRes = $this->postJson('/api/orders', [
+            'customer_name' => 'Bhavik Bhai',
+            'phone' => '9898012345',
+            'address' => 'Gundavadi Main Road, Rajkot',
+            'slot' => 'Tomorrow - Morning Slot (7:30 AM - 10:00 AM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $orderRes->assertStatus(422);
+        $this->assertStringContainsString('closed', strtolower($orderRes->json('message')));
+        $this->assertStringContainsString('function', strtolower($orderRes->json('message')));
+
+        // 2. When allow_advance_orders is TRUE, order for reopening advance slot -> Allowed (200)
+        \App\Models\Setting::set('allow_advance_orders', '1');
+        $advanceOrderRes = $this->postJson('/api/orders', [
+            'customer_name' => 'Bhavik Bhai',
+            'phone' => '9898012345',
+            'address' => 'Gundavadi Main Road, Rajkot',
+            'slot' => "Reopening ({$nextWeek}) - Morning Slot (7:30 AM - 10:00 AM)",
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $advanceOrderRes->assertStatus(200);
+        $this->assertTrue($advanceOrderRes->json('success'));
+    }
+
+    public function test_day_specific_slot_override_blocks_tomorrow_morning_slot_only()
+    {
+        // Store is open normally
+        \App\Models\Setting::set('is_store_closed', '0');
+        \App\Models\Setting::set('store_closure_type', 'immediate');
+
+        // Admin disables ONLY Tomorrow's Morning Slot
+        \App\Models\Setting::set('disabled_slots_tomorrow', json_encode(['Morning Slot (7:30 AM - 10:00 AM)']));
+        \App\Models\Setting::set('disabled_slots_today', json_encode([]));
+
+        // 1. Order for Tomorrow Morning Slot -> Blocked (422)
+        $morningRes = $this->postJson('/api/orders', [
+            'customer_name' => 'Ketan Bhai',
+            'phone' => '9898012345',
+            'address' => 'Bhaktinagar, Rajkot',
+            'slot' => 'Tomorrow - Morning Slot (7:30 AM - 10:00 AM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $morningRes->assertStatus(422);
+        $this->assertStringContainsString('closed for tomorrow', strtolower($morningRes->json('message')));
+
+        // 2. Order for Tomorrow Evening Slot -> Allowed (200)!
+        $eveningRes = $this->postJson('/api/orders', [
+            'customer_name' => 'Ketan Bhai',
+            'phone' => '9898012345',
+            'address' => 'Bhaktinagar, Rajkot',
+            'slot' => 'Tomorrow - Evening Slot (4:30 PM - 7:00 PM)',
+            'items' => [['id' => 1, 'name' => 'Tomato', 'qty' => 1, 'price' => 30, 'unit' => '500 g']],
+            'subtotal' => 30,
+            'delivery_fee' => 20,
+            'total_amount' => 50,
+            'payment_method' => 'Cash on Delivery'
+        ]);
+        $eveningRes->assertStatus(200);
+        $this->assertTrue($eveningRes->json('success'));
+    }
+
+    public function test_admin_can_update_closure_date_range_and_slot_overrides()
+    {
+        $admin = User::firstOrCreate(['phone' => '9999999999'], ['name' => 'Admin Chandreshbhai', 'password' => bcrypt('admin123'), 'role' => 'admin']);
+        $token = $admin->createToken('admin_test')->plainTextToken;
+
+        $updateRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/admin/settings', [
+                'is_store_closed' => true,
+                'store_closure_type' => 'custom_range',
+                'closure_start_date' => '2026-12-05',
+                'closure_end_date' => '2026-12-08',
+                'store_closed_reason' => 'Annual Mandir Mahotsav',
+                'store_reopen_date' => '9 Dec Morning',
+                'allow_advance_orders' => true,
+                'disabled_slots_today' => ['Evening Slot (4:30 PM - 7:00 PM)'],
+                'disabled_slots_tomorrow' => ['Morning Slot (7:30 AM - 10:00 AM)'],
+                'slot_date_overrides' => [
+                    ['date' => '2026-12-10', 'slot_name' => 'Morning Slot (7:30 AM - 10:00 AM)']
+                ]
+            ]);
+
+        $updateRes->assertStatus(200);
+        $this->assertTrue($updateRes->json('success'));
+        $settings = $updateRes->json('settings');
+        $this->assertEquals('custom_range', $settings['store_closure_type']);
+        $this->assertEquals('2026-12-05', $settings['closure_start_date']);
+        $this->assertEquals('2026-12-08', $settings['closure_end_date']);
+        $this->assertEquals(['Evening Slot (4:30 PM - 7:00 PM)'], $settings['disabled_slots_today']);
+        $this->assertEquals(['Morning Slot (7:30 AM - 10:00 AM)'], $settings['disabled_slots_tomorrow']);
+        $this->assertCount(1, $settings['slot_date_overrides']);
     }
 }

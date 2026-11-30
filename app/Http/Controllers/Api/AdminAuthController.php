@@ -65,6 +65,9 @@ class AdminAuthController extends Controller
         $totalProducts = Product::count();
         $inStockProducts = Product::where('in_stock', true)->count();
         $pendingOrders = Order::whereIn('status', ['Pending', 'Packed'])->count();
+        $cancelledOrders = Order::where('status', 'Cancelled')->count();
+        $editedOrders = Order::where('is_edited', true)->count();
+        $deliveredOrders = Order::where('status', 'Delivered')->count();
         $totalCustomers = User::where('role', 'customer')->count();
 
         return response()->json([
@@ -73,6 +76,9 @@ class AdminAuthController extends Controller
             'total_products' => $totalProducts,
             'in_stock_products' => $inStockProducts,
             'pending_orders' => $pendingOrders,
+            'cancelled_orders' => $cancelledOrders,
+            'edited_orders' => $editedOrders,
+            'delivered_orders' => $deliveredOrders,
             'total_customers' => $totalCustomers,
         ]);
     }

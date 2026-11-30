@@ -46,7 +46,12 @@ class SettingController extends Controller
             'store_closure_type' => Setting::get('store_closure_type', 'immediate'),
             'store_closed_reason' => Setting::get('store_closed_reason', 'Closed for Market Holiday (માર્કેટ રજા હોવાથી સ્ટોર બંધ છે)'),
             'store_reopen_date' => Setting::get('store_reopen_date', 'Next Morning Slot (7:30 AM)'),
+            'closure_start_date' => Setting::get('closure_start_date', ''),
+            'closure_end_date' => Setting::get('closure_end_date', ''),
             'allow_advance_orders' => Setting::get('allow_advance_orders', '0') === '1',
+            'disabled_slots_today' => json_decode(Setting::get('disabled_slots_today', '[]'), true) ?: [],
+            'disabled_slots_tomorrow' => json_decode(Setting::get('disabled_slots_tomorrow', '[]'), true) ?: [],
+            'slot_date_overrides' => json_decode(Setting::get('slot_date_overrides', '[]'), true) ?: [],
             'otp_mode' => Setting::get('otp_mode', env('OTP_MODE', 'demo')), // 'demo' or 'msg91'
             'msg91_auth_key' => Setting::get('msg91_auth_key', env('MSG91_AUTH_KEY', '')),
             'msg91_template_id' => Setting::get('msg91_template_id', env('MSG91_TEMPLATE_ID', '')),
@@ -83,10 +88,15 @@ class SettingController extends Controller
             'enable_free_delivery' => 'nullable|boolean',
             'free_delivery_min_order' => 'nullable|numeric|min:0',
             'is_store_closed' => 'nullable|boolean',
-            'store_closure_type' => 'nullable|string|in:immediate,tomorrow_only,holiday_advance',
+            'store_closure_type' => 'nullable|string|in:immediate,tomorrow_only,holiday_advance,custom_range',
             'store_closed_reason' => 'nullable|string',
             'store_reopen_date' => 'nullable|string',
+            'closure_start_date' => 'nullable|string',
+            'closure_end_date' => 'nullable|string',
             'allow_advance_orders' => 'nullable|boolean',
+            'disabled_slots_today' => 'nullable|array',
+            'disabled_slots_tomorrow' => 'nullable|array',
+            'slot_date_overrides' => 'nullable|array',
             'delivery_slots' => 'nullable|array',
             'delivery_slots.*.name' => 'required_with:delivery_slots|string',
             'delivery_slots.*.cutoff' => 'nullable|string',
@@ -118,8 +128,19 @@ class SettingController extends Controller
         if (isset($validated['store_closure_type'])) Setting::set('store_closure_type', $validated['store_closure_type']);
         if (isset($validated['store_closed_reason'])) Setting::set('store_closed_reason', $validated['store_closed_reason']);
         if (isset($validated['store_reopen_date'])) Setting::set('store_reopen_date', $validated['store_reopen_date']);
+        if (array_key_exists('closure_start_date', $validated)) Setting::set('closure_start_date', (string)$validated['closure_start_date']);
+        if (array_key_exists('closure_end_date', $validated)) Setting::set('closure_end_date', (string)$validated['closure_end_date']);
         if (array_key_exists('allow_advance_orders', $validated)) {
             Setting::set('allow_advance_orders', $validated['allow_advance_orders'] ? '1' : '0');
+        }
+        if (array_key_exists('disabled_slots_today', $validated)) {
+            Setting::set('disabled_slots_today', json_encode($validated['disabled_slots_today']));
+        }
+        if (array_key_exists('disabled_slots_tomorrow', $validated)) {
+            Setting::set('disabled_slots_tomorrow', json_encode($validated['disabled_slots_tomorrow']));
+        }
+        if (array_key_exists('slot_date_overrides', $validated)) {
+            Setting::set('slot_date_overrides', json_encode($validated['slot_date_overrides']));
         }
         if (isset($validated['delivery_slots'])) {
             Setting::set('delivery_slots', json_encode($validated['delivery_slots']));

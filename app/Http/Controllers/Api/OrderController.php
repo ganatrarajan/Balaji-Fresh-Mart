@@ -9,39 +9,112 @@ use Illuminate\Http\Request;
 class OrderController extends Controller
 {
     /**
-     * Place new customer delivery order
+     * Validate whether a delivery slot is available based on store closure and day-specific slot overrides
+     * Returns null if valid, or error message string if unavailable.
      */
-    public function store(Request $request)
+    public static function validateSlotAvailability(string $requestedSlot): ?string
     {
-        // Check store operating and closure status
+        $now = now('Asia/Kolkata');
+        $todayDate = $now->format('Y-m-d');
+        $tomorrowDate = $now->copy()->addDay()->format('Y-m-d');
+
+        $isTodaySlot = stripos($requestedSlot, 'Today') !== false;
+        $isTomorrowSlot = (stripos($requestedSlot, 'Tomorrow') !== false) && (stripos($requestedSlot, 'Day After') === false);
+        $isDayAfterSlot = stripos($requestedSlot, 'Day After') !== false;
+        $isReopenSlot = stripos($requestedSlot, 'Reopening') !== false || stripos($requestedSlot, 'Advance') !== false;
+
+        $slotDate = $todayDate;
+        if ($isTomorrowSlot) {
+            $slotDate = $tomorrowDate;
+        } elseif ($isDayAfterSlot) {
+            $slotDate = $now->copy()->addDays(2)->format('Y-m-d');
+        } elseif ($isReopenSlot) {
+            $slotDate = $now->copy()->addDays(30)->format('Y-m-d');
+            if (preg_match('/\d{4}-\d{2}-\d{2}/', $requestedSlot, $m)) {
+                $slotDate = $m[0];
+            }
+        }
+
+        // 1. Check Store Closure
         if (\App\Models\Setting::get('is_store_closed', '0') === '1') {
             $closureType = \App\Models\Setting::get('store_closure_type', 'immediate');
             $allowAdvance = \App\Models\Setting::get('allow_advance_orders', '0') === '1';
             $reason = \App\Models\Setting::get('store_closed_reason', 'Store is temporarily closed for market holiday.');
-            $reopen = \App\Models\Setting::get('store_reopen_date', 'Next morning slot');
-            $requestedSlot = (string)$request->input('slot', '');
+            $reopen = \App\Models\Setting::get('store_reopen_date', 'Next delivery window');
 
             if ($closureType === 'immediate' && !$allowAdvance) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Store is temporarily closed: {$reason}. Deliveries resume on: {$reopen}."
-                ], 422);
+                return "Store is temporarily closed: {$reason}. Deliveries resume on: {$reopen}.";
             }
 
-            $isTomorrowSlot = (stripos($requestedSlot, 'Tomorrow') !== false) && (stripos($requestedSlot, 'Day After') === false);
             if ($closureType === 'tomorrow_only' && $isTomorrowSlot) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Deliveries are closed for tomorrow: {$reason}. Please choose an advance slot for reopening."
-                ], 422);
+                return "Deliveries are closed for tomorrow: {$reason}. Please choose an advance slot for reopening.";
             }
 
             if ($closureType === 'holiday_advance' && !$allowAdvance) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Store is closed on holiday: {$reason}. Deliveries resume on: {$reopen}."
-                ], 422);
+                return "Store is closed on holiday: {$reason}. Deliveries resume on: {$reopen}.";
             }
+
+            if ($closureType === 'custom_range') {
+                $startDate = \App\Models\Setting::get('closure_start_date', '');
+                $endDate = \App\Models\Setting::get('closure_end_date', '');
+                if ($startDate && $endDate) {
+                    if (!$isReopenSlot && ($slotDate >= $startDate && $slotDate <= $endDate)) {
+                        if (!$allowAdvance) {
+                            return "Store is temporarily closed from {$startDate} to {$endDate}: {$reason}. Deliveries resume on: {$reopen}.";
+                        } else {
+                            return "Deliveries are closed for {$slotDate} due to scheduled holiday: {$reason}. Please choose an advance slot on or after {$reopen}.";
+                        }
+                    } elseif ($isReopenSlot && !$allowAdvance) {
+                        return "Advance bookings are currently paused: {$reason}. Deliveries resume on: {$reopen}.";
+                    }
+                }
+            }
+        }
+
+        // 2. Check Day-Specific Slot Overrides (e.g. Tomorrow Morning Slot OFF)
+        if ($isTodaySlot) {
+            $disabledToday = json_decode(\App\Models\Setting::get('disabled_slots_today', '[]'), true) ?: [];
+            foreach ($disabledToday as $disabled) {
+                if (!empty($disabled) && stripos($requestedSlot, $disabled) !== false) {
+                    return "The slot '{$disabled}' is temporarily closed for today. Please choose another delivery slot.";
+                }
+            }
+        }
+
+        if ($isTomorrowSlot) {
+            $disabledTomorrow = json_decode(\App\Models\Setting::get('disabled_slots_tomorrow', '[]'), true) ?: [];
+            foreach ($disabledTomorrow as $disabled) {
+                if (!empty($disabled) && stripos($requestedSlot, $disabled) !== false) {
+                    return "The slot '{$disabled}' is temporarily closed for tomorrow. Please choose another delivery slot.";
+                }
+            }
+        }
+
+        // 3. Check Date-Specific Overrides
+        $dateOverrides = json_decode(\App\Models\Setting::get('slot_date_overrides', '[]'), true) ?: [];
+        foreach ($dateOverrides as $override) {
+            $oDate = $override['date'] ?? '';
+            $oSlot = $override['slot_name'] ?? ($override['slot'] ?? '');
+            if ($oDate && $oSlot && $oDate === $slotDate && stripos($requestedSlot, $oSlot) !== false) {
+                return "The slot '{$oSlot}' is closed for delivery on {$oDate}. Please choose another delivery slot.";
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Place new customer delivery order
+     */
+    public function store(Request $request)
+    {
+        $requestedSlot = (string)$request->input('slot', '');
+        $slotError = self::validateSlotAvailability($requestedSlot);
+        if ($slotError) {
+            return response()->json([
+                'success' => false,
+                'message' => $slotError
+            ], 422);
         }
 
         $validated = $request->validate([
@@ -129,8 +202,15 @@ class OrderController extends Controller
         }
 
         // 2. Status Filter
-        if ($request->filled('status') && $request->status !== 'all') {
-            $query->where('status', $request->status);
+        if ($request->filled('status')) {
+            if ($request->status === 'Edited') {
+                $query->where('is_edited', true);
+            } elseif ($request->status !== 'all') {
+                $query->where('status', $request->status);
+            }
+        }
+        if ($request->boolean('only_edited')) {
+            $query->where('is_edited', true);
         }
 
         // 3. Slot Filter
@@ -171,6 +251,7 @@ class OrderController extends Controller
                 'out_for_delivery_count' => $orders->where('status', 'Out for Delivery')->count(),
                 'delivered_count' => $orders->where('status', 'Delivered')->count(),
                 'cancelled_count' => $orders->where('status', 'Cancelled')->count(),
+                'edited_count' => $orders->where('is_edited', true)->count(),
             ]
         ]);
     }
@@ -275,6 +356,34 @@ class OrderController extends Controller
             'payment_method' => 'nullable|string'
         ]);
 
+        if (!empty($validated['slot']) && $validated['slot'] !== $order->slot) {
+            $slotError = self::validateSlotAvailability($validated['slot']);
+            if ($slotError) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $slotError
+                ], 422);
+            }
+        }
+
+        $history = is_array($order->edit_history) ? $order->edit_history : [];
+        $history[] = [
+            'edited_at' => now('Asia/Kolkata')->format('Y-m-d H:i:s'),
+            'edited_by' => $isAdmin ? 'Admin' : 'Customer',
+            'previous_items' => $order->items,
+            'previous_subtotal' => (float)$order->subtotal,
+            'previous_delivery_fee' => (float)$order->delivery_fee,
+            'previous_total_amount' => (float)$order->total_amount,
+            'previous_address' => $order->address,
+            'previous_slot' => $order->slot,
+            'new_items' => $validated['items'],
+            'new_subtotal' => (float)$validated['subtotal'],
+            'new_delivery_fee' => (float)($validated['delivery_fee'] ?? $order->delivery_fee),
+            'new_total_amount' => (float)$validated['total_amount'],
+            'new_address' => $validated['address'] ?? $order->address,
+            'new_slot' => $validated['slot'] ?? $order->slot,
+        ];
+
         $order->update([
             'items' => $validated['items'],
             'subtotal' => $validated['subtotal'],
@@ -285,6 +394,8 @@ class OrderController extends Controller
             'latitude' => $validated['latitude'] ?? $order->latitude,
             'longitude' => $validated['longitude'] ?? $order->longitude,
             'payment_method' => $validated['payment_method'] ?? $order->payment_method,
+            'is_edited' => true,
+            'edit_history' => $history,
         ]);
 
         return response()->json([
@@ -315,7 +426,11 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order->update(['status' => 'Cancelled']);
+        $order->update([
+            'status' => 'Cancelled',
+            'cancelled_by' => $isAdmin ? 'Admin' : 'Customer',
+            'cancelled_at' => now('Asia/Kolkata')->format('Y-m-d H:i:s'),
+        ]);
 
         return response()->json([
             'success' => true,

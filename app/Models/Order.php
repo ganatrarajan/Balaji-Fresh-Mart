@@ -24,6 +24,10 @@ class Order extends Model
         'total_amount',
         'payment_method',
         'status',
+        'is_edited',
+        'edit_history',
+        'cancelled_by',
+        'cancelled_at',
     ];
 
     protected $casts = [
@@ -31,6 +35,9 @@ class Order extends Model
         'subtotal' => 'float',
         'delivery_fee' => 'float',
         'total_amount' => 'float',
+        'is_edited' => 'boolean',
+        'edit_history' => 'array',
+        'cancelled_at' => 'datetime',
     ];
 
     public function user()

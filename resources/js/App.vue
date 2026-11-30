@@ -325,49 +325,120 @@
             </div>
           </div>
 
-          <!-- Responsive KPIs Grid (Clean 2 cols on mobile, 5 on desktop) -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 mb-4">
-            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-[11px] font-semibold text-slate-500">Total Orders</p>
-              <div class="flex items-baseline justify-between mt-1">
-                <span class="text-xl sm:text-2xl font-black text-slate-800">{{ adminOrdersList.length }}</span>
-                <span class="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">Live</span>
+          <!-- Responsive KPIs Grid: All Cards Clickable with Live Counts & Filter Linking -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 mb-4">
+            
+            <!-- CARD 1: TOTAL ORDERS (CLICKABLE) -->
+            <div 
+              @click="filterOrdersByStatus('all')"
+              class="p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none hover:shadow-md hover:-translate-y-0.5 active:scale-98"
+              :class="adminTab === 'orders' && adminFilterStatus === 'all' ? 'bg-emerald-50/60 border-emerald-500 ring-2 ring-emerald-400/50 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'"
+              title="Click to view all orders"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-500">Total Orders</p>
+                <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-100/70 px-1.5 py-0.2 rounded">All</span>
               </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-xl sm:text-2xl font-black text-slate-800">{{ adminOrdersSummary.total_orders || adminOrdersList.length }}</span>
+                <span class="text-[9px] text-slate-400 font-bold">કુલ ઓર્ડર</span>
+              </div>
+              <span class="text-[9px] text-emerald-700 block mt-1 font-semibold">👉 Click to view</span>
             </div>
 
-            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-[11px] font-semibold text-slate-500">Registered Customers</p>
-              <div class="flex items-baseline justify-between mt-1">
-                <span class="text-xl sm:text-2xl font-black text-slate-800">{{ adminCustomersList.length }}</span>
-                <span class="text-[10px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.5 rounded">Users</span>
+            <!-- CARD 2: PENDING ORDERS (CLICKABLE) -->
+            <div 
+              @click="filterOrdersByStatus('Pending')"
+              class="p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none hover:shadow-md hover:-translate-y-0.5 active:scale-98"
+              :class="adminTab === 'orders' && adminFilterStatus === 'Pending' ? 'bg-amber-50/70 border-amber-500 ring-2 ring-amber-400/50 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'"
+              title="Click to view pending orders to deliver"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-500">To Deliver</p>
+                <span class="text-[10px] text-amber-800 font-extrabold bg-amber-100 px-1.5 py-0.2 rounded">Pending</span>
               </div>
-            </div>
-
-            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-[11px] font-semibold text-slate-500">Categories (Active)</p>
-              <div class="flex items-baseline justify-between mt-1">
-                <span class="text-xl sm:text-2xl font-black text-slate-800">{{ adminCategoriesList.length }}</span>
-                <span class="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">
-                  {{ adminCategoriesList.filter(c => c.is_active).length }} ON
-                </span>
-              </div>
-            </div>
-
-            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-[11px] font-semibold text-slate-500">Catalog Products</p>
-              <div class="flex items-baseline justify-between mt-1">
-                <span class="text-xl sm:text-2xl font-black text-slate-800">{{ adminProductsList.length }}</span>
-                <span class="text-[10px] text-emerald-600 font-bold">{{ productsInStockCount }} In Stock</span>
-              </div>
-            </div>
-
-            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-              <p class="text-[11px] font-semibold text-slate-500">Pending Deliveries</p>
               <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl sm:text-2xl font-black text-amber-600">{{ adminPendingOrdersCount }}</span>
-                <span class="text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded">To Deliver</span>
+                <span class="text-[9px] text-slate-400 font-bold">બાકી</span>
               </div>
+              <span class="text-[9px] text-amber-700 block mt-1 font-semibold">👉 Click to view</span>
             </div>
+
+            <!-- CARD 3: EDITED BY CUSTOMER (CLICKABLE) -->
+            <div 
+              @click="filterOrdersByStatus('Edited')"
+              class="p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none hover:shadow-md hover:-translate-y-0.5 active:scale-98"
+              :class="adminTab === 'orders' && adminFilterStatus === 'Edited' ? 'bg-blue-50/70 border-blue-500 ring-2 ring-blue-400/50 shadow-sm' : 'bg-white border-slate-200 hover:border-blue-300'"
+              title="Click to view orders modified by customer"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-500">Edited by Cust.</p>
+                <span class="text-[10px] text-blue-800 font-black bg-blue-100 px-1.5 py-0.2 rounded flex items-center gap-0.5">
+                  <span>✏️</span>
+                  <span>Edited</span>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-xl sm:text-2xl font-black text-blue-700">{{ adminEditedOrdersCount }}</span>
+                <span class="text-[9px] text-slate-400 font-bold">સુધારેલ</span>
+              </div>
+              <span class="text-[9px] text-blue-700 block mt-1 font-semibold">👉 Click to view</span>
+            </div>
+
+            <!-- CARD 4: CANCELLED ORDERS (CLICKABLE) -->
+            <div 
+              @click="filterOrdersByStatus('Cancelled')"
+              class="p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none hover:shadow-md hover:-translate-y-0.5 active:scale-98"
+              :class="adminTab === 'orders' && adminFilterStatus === 'Cancelled' ? 'bg-rose-50/70 border-rose-500 ring-2 ring-rose-400/50 shadow-sm' : 'bg-white border-slate-200 hover:border-rose-300'"
+              title="Click to view cancelled orders"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-500">Cancelled</p>
+                <span class="text-[10px] text-rose-800 font-extrabold bg-rose-100 px-1.5 py-0.2 rounded">Cancel ✕</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-xl sm:text-2xl font-black text-rose-600">{{ adminCancelledOrdersCount }}</span>
+                <span class="text-[9px] text-slate-400 font-bold">રદ થયેલ</span>
+              </div>
+              <span class="text-[9px] text-rose-700 block mt-1 font-semibold">👉 Click to view</span>
+            </div>
+
+            <!-- CARD 5: DELIVERED ORDERS (CLICKABLE) -->
+            <div 
+              @click="filterOrdersByStatus('Delivered')"
+              class="p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none hover:shadow-md hover:-translate-y-0.5 active:scale-98"
+              :class="adminTab === 'orders' && adminFilterStatus === 'Delivered' ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-400/50 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'"
+              title="Click to view delivered orders"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-500">Delivered</p>
+                <span class="text-[10px] text-emerald-800 font-extrabold bg-emerald-100 px-1.5 py-0.2 rounded">Done ✓</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-xl sm:text-2xl font-black text-emerald-700">{{ adminDeliveredOrdersCount }}</span>
+                <span class="text-[9px] text-slate-400 font-bold">ડિલિવર</span>
+              </div>
+              <span class="text-[9px] text-emerald-700 block mt-1 font-semibold">👉 Click to view</span>
+            </div>
+
+            <!-- CARD 6: REGISTERED CUSTOMERS (CLICKABLE) -->
+            <div 
+              @click="adminTab = 'customers'; fetchAdminCustomers()"
+              class="p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none hover:shadow-md hover:-translate-y-0.5 active:scale-98"
+              :class="adminTab === 'customers' ? 'bg-purple-50/70 border-purple-500 ring-2 ring-purple-400/50 shadow-sm' : 'bg-white border-slate-200 hover:border-purple-300'"
+              title="Click to view customer directory"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-500">Customers</p>
+                <span class="text-[10px] text-purple-700 font-extrabold bg-purple-100 px-1.5 py-0.2 rounded">Users 👥</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-xl sm:text-2xl font-black text-slate-800">{{ adminCustomersList.length }}</span>
+                <span class="text-[9px] text-slate-400 font-bold">ગ્રાહકો</span>
+              </div>
+              <span class="text-[9px] text-purple-700 block mt-1 font-semibold">👉 Click to view</span>
+            </div>
+
           </div>
 
           <!-- Mobile Responsive Segmented Admin Tabs -->
@@ -493,11 +564,12 @@
                     class="w-full max-w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl outline-hidden focus:border-emerald-500 truncate"
                   >
                     <option value="all">All Statuses (Pending, Packed, Delivered...)</option>
-                    <option value="Pending">Pending Orders Only</option>
+                    <option value="Pending">Pending Orders Only (બાકી)</option>
+                    <option value="Edited">✏️ Edited by Customer (સુધારેલ ઓર્ડર)</option>
                     <option value="Packed">Packed Orders Only</option>
                     <option value="Out for Delivery">Out for Delivery Only</option>
-                    <option value="Delivered">Delivered Orders Only</option>
-                    <option value="Cancelled">Cancelled Orders Only</option>
+                    <option value="Delivered">Delivered Orders Only (સફળ ડિલિવરી)</option>
+                    <option value="Cancelled">Cancelled Orders Only (રદ થયેલ)</option>
                   </select>
                 </div>
 
@@ -528,22 +600,61 @@
                 </div>
               </div>
 
-              <!-- Row 3: KPI Metrics for the filtered range -->
-              <div class="flex items-center justify-between text-xs font-bold bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-100 text-emerald-900 flex-wrap gap-2">
-                <div class="flex items-center gap-3">
+              <!-- Row 3: KPI Metrics for the filtered range with Direct 1-Tap Filter Pills -->
+              <div class="flex items-center justify-between text-xs font-bold bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-100 text-emerald-900 flex-wrap gap-2">
+                <div class="flex items-center gap-2">
                   <span>Filtered Orders: <strong>{{ adminOrdersList.length }}</strong></span>
                   <span>•</span>
-                  <span>Filtered Sales: <strong>₹{{ adminOrdersSummary.total_revenue || 0 }}</strong></span>
+                  <span>Sales: <strong>₹{{ adminOrdersSummary.total_revenue || 0 }}</strong></span>
                 </div>
-                <div class="flex items-center gap-2 text-[11px]">
-                  <span class="text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Pending: {{ adminOrdersSummary.pending_count || 0 }}</span>
-                  <span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Delivered: {{ adminOrdersSummary.delivered_count || 0 }}</span>
+                <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
+                  <button 
+                    @click="filterOrdersByStatus('all')" 
+                    class="px-2 py-0.5 rounded-full font-bold cursor-pointer transition-all"
+                    :class="adminFilterStatus === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300'"
+                    title="Show all orders"
+                  >
+                    All: {{ adminOrdersSummary.total_orders || adminOrdersList.length }}
+                  </button>
+                  <button 
+                    @click="filterOrdersByStatus('Pending')" 
+                    class="px-2 py-0.5 rounded-full font-bold cursor-pointer transition-all"
+                    :class="adminFilterStatus === 'Pending' ? 'bg-amber-600 text-white shadow-xs' : 'text-amber-800 bg-amber-100 hover:bg-amber-200'"
+                    title="Filter to pending orders"
+                  >
+                    Pending: {{ adminOrdersSummary.pending_count || 0 }}
+                  </button>
+                  <button 
+                    @click="filterOrdersByStatus('Edited')" 
+                    class="px-2 py-0.5 rounded-full font-bold cursor-pointer transition-all flex items-center gap-1"
+                    :class="adminFilterStatus === 'Edited' ? 'bg-blue-600 text-white shadow-xs' : 'text-blue-800 bg-blue-100 hover:bg-blue-200'"
+                    title="Filter to orders edited by customer"
+                  >
+                    <span>✏️</span>
+                    <span>Edited: {{ adminOrdersSummary.edited_count || adminEditedOrdersCount }}</span>
+                  </button>
+                  <button 
+                    @click="filterOrdersByStatus('Cancelled')" 
+                    class="px-2 py-0.5 rounded-full font-bold cursor-pointer transition-all"
+                    :class="adminFilterStatus === 'Cancelled' ? 'bg-rose-600 text-white shadow-xs' : 'text-rose-800 bg-rose-100 hover:bg-rose-200'"
+                    title="Filter to cancelled orders"
+                  >
+                    Cancelled: {{ adminOrdersSummary.cancelled_count || 0 }}
+                  </button>
+                  <button 
+                    @click="filterOrdersByStatus('Delivered')" 
+                    class="px-2 py-0.5 rounded-full font-bold cursor-pointer transition-all"
+                    :class="adminFilterStatus === 'Delivered' ? 'bg-emerald-600 text-white shadow-xs' : 'text-emerald-800 bg-emerald-100 hover:bg-emerald-200'"
+                    title="Filter to delivered orders"
+                  >
+                    Delivered: {{ adminOrdersSummary.delivered_count || 0 }}
+                  </button>
                   <button 
                     v-if="adminFilterStartDate || adminFilterEndDate || adminFilterStatus !== 'all' || adminSelectedSlotFilter !== 'all' || adminOrderSearch" 
                     @click="resetOrderFilters" 
-                    class="text-rose-600 underline font-bold hover:text-rose-800 ml-2 cursor-pointer"
+                    class="text-rose-600 underline font-bold hover:text-rose-800 ml-1 cursor-pointer"
                   >
-                    Reset Filters ✕
+                    Reset ✕
                   </button>
                 </div>
               </div>
@@ -617,8 +728,146 @@
               <div 
                 v-for="order in filteredAdminOrders" 
                 :key="order.id" 
-                class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden"
+                :class="[
+                  order.status === 'Cancelled' 
+                    ? 'border-2 border-rose-300 bg-rose-50/20 shadow-xs' 
+                    : (order.is_edited ? 'border-2 border-amber-400 bg-amber-50/25 shadow-sm ring-1 ring-amber-300/70' : 'border border-slate-200 shadow-2xs'),
+                  'bg-white rounded-2xl overflow-hidden transition-all'
+                ]"
               >
+                <!-- BANNER 1: CANCELLED ORDER HIGHLIGHT -->
+                <div 
+                  v-if="order.status === 'Cancelled'" 
+                  class="bg-linear-to-r from-rose-100 via-rose-50 to-rose-100 border-b border-rose-200 px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-rose-900 font-extrabold"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-base">❌</span>
+                    <span>CANCELLED BY {{ (order.cancelled_by || 'Customer').toUpperCase() }} • રદ થયેલ ઓર્ડર (પેક અથવા રવાના ન કરવો)</span>
+                  </div>
+                  <span v-if="order.cancelled_at" class="text-[11px] text-rose-700 font-medium">
+                    Cancelled: {{ formatDate(order.cancelled_at) }}
+                  </span>
+                </div>
+
+                <!-- BANNER 2: EDITED ORDER HIGHLIGHT WITH BEFORE/AFTER TOGGLE -->
+                <div 
+                  v-if="order.is_edited" 
+                  class="bg-linear-to-r from-amber-100 via-amber-50 to-orange-100 border-b-2 border-amber-300 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950 font-extrabold"
+                >
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base">✏️</span>
+                    <span>ORDER MODIFIED BY {{ (order.edit_history && order.edit_history[order.edit_history.length - 1]?.edited_by) || 'Customer' }} (ઓર્ડરમાં સુધારો કરેલ છે)</span>
+                    <span class="text-[10px] bg-amber-300/90 text-amber-950 px-2 py-0.5 rounded-md font-black uppercase tracking-wider">
+                      Updated Items / Qty
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                    <span v-if="order.edit_history && order.edit_history.length > 0" class="text-[11px] text-amber-800 font-medium hidden md:inline">
+                      {{ order.edit_history.length }} edit(s)
+                    </span>
+                    <button 
+                      type="button" 
+                      @click="toggleOrderEditDiff(order.id)"
+                      class="px-2.5 py-1 rounded-xl bg-white hover:bg-amber-50 text-amber-950 border border-amber-300 text-[11px] font-black cursor-pointer shadow-2xs transition-all flex items-center gap-1 active:scale-95"
+                    >
+                      <span>{{ expandedEditDiffs[order.id] ? 'Hide Comparison ▲' : '👁️ View What Changed (ફેરફાર જુઓ) ▼' }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- BEFORE vs AFTER COMPARISON PANEL -->
+                <div 
+                  v-if="order.is_edited && expandedEditDiffs[order.id] && order.edit_history && order.edit_history.length > 0"
+                  class="bg-linear-to-b from-amber-50/90 to-orange-50/50 p-3 sm:p-4 border-b-2 border-amber-300 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150"
+                >
+                  <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1.5 font-black text-amber-950">
+                      <span>🔍</span>
+                      <span>Before vs After Edit Comparison (ઓર્ડર સુધારાની વિગત):</span>
+                    </div>
+                    <span class="text-[11px] text-slate-500 font-medium">
+                      Edited: {{ formatDate(order.edit_history[order.edit_history.length - 1].edited_at) }}
+                    </span>
+                  </div>
+
+                  <!-- 2-Column Comparison Grid -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    
+                    <!-- COLUMN 1: BEFORE EDIT -->
+                    <div class="bg-white/95 p-3 rounded-2xl border border-rose-200/90 space-y-2 shadow-2xs">
+                      <div class="flex items-center justify-between border-b border-rose-100 pb-1.5">
+                        <span class="font-black text-rose-900 text-xs flex items-center gap-1">
+                          <span>⏮️ Before Edit (પહેલા શું હતું):</span>
+                        </span>
+                        <span class="font-extrabold text-slate-700 text-xs">
+                          Total: ₹{{ order.edit_history[order.edit_history.length - 1].previous_total_amount }}
+                        </span>
+                      </div>
+                      
+                      <!-- Previous Items List -->
+                      <div class="space-y-1">
+                        <div 
+                          v-for="(pIt, pIdx) in getItemsArray(order.edit_history[order.edit_history.length - 1].previous_items)" 
+                          :key="pIdx"
+                          class="flex items-center justify-between text-[11px] bg-rose-50/50 px-2 py-1 rounded-lg text-slate-700"
+                        >
+                          <span class="font-semibold">{{ pIt.name }} ({{ pIt.unit || '1 unit' }})</span>
+                          <span class="font-bold text-slate-800">x{{ pIt.qty }} = ₹{{ pIt.price * pIt.qty }}</span>
+                        </div>
+                      </div>
+
+                      <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+                        <span>Slot: {{ order.edit_history[order.edit_history.length - 1].previous_slot }}</span>
+                        <span>Items Subtotal: ₹{{ order.edit_history[order.edit_history.length - 1].previous_subtotal }}</span>
+                      </div>
+                    </div>
+
+                    <!-- COLUMN 2: AFTER EDIT (CURRENT DISPATCH) -->
+                    <div class="bg-white/95 p-3 rounded-2xl border-2 border-emerald-400 space-y-2 shadow-2xs">
+                      <div class="flex items-center justify-between border-b border-emerald-100 pb-1.5">
+                        <span class="font-black text-emerald-900 text-xs flex items-center gap-1">
+                          <span>⏭️ After Edit / Current (હવે નવો સુધારેલ ઓર્ડર):</span>
+                        </span>
+                        <span class="font-black text-emerald-800 text-xs">
+                          Total: ₹{{ order.edit_history[order.edit_history.length - 1].new_total_amount }}
+                        </span>
+                      </div>
+
+                      <!-- Current Items List with Green Highlight -->
+                      <div class="space-y-1">
+                        <div 
+                          v-for="(nIt, nIdx) in getItemsArray(order.edit_history[order.edit_history.length - 1].new_items)" 
+                          :key="nIdx"
+                          class="flex items-center justify-between text-[11px] bg-emerald-50/80 px-2 py-1 rounded-lg border border-emerald-200 text-emerald-950 font-bold"
+                        >
+                          <span class="flex items-center gap-1">
+                            <span>✅</span>
+                            <span>{{ nIt.name }} ({{ nIt.unit || '1 unit' }})</span>
+                          </span>
+                          <span class="font-black text-emerald-800">x{{ nIt.qty }} = ₹{{ nIt.price * nIt.qty }}</span>
+                        </div>
+                      </div>
+
+                      <div class="text-[10px] text-slate-500 pt-1 border-t border-slate-100 flex items-center justify-between">
+                        <span>Slot: {{ order.edit_history[order.edit_history.length - 1].new_slot }}</span>
+                        <span>Items Subtotal: ₹{{ order.edit_history[order.edit_history.length - 1].new_subtotal }}</span>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- Net Difference Strip -->
+                  <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-amber-200 text-xs">
+                    <span class="font-bold text-slate-700">Net Amount Difference (કુલ રકમમાં ફેરફાર):</span>
+                    <span 
+                      class="font-black px-2.5 py-0.5 rounded-full text-xs"
+                      :class="order.edit_history[order.edit_history.length - 1].new_total_amount >= order.edit_history[order.edit_history.length - 1].previous_total_amount ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'"
+                    >
+                      {{ order.edit_history[order.edit_history.length - 1].new_total_amount >= order.edit_history[order.edit_history.length - 1].previous_total_amount ? '+' : '' }}₹{{ order.edit_history[order.edit_history.length - 1].new_total_amount - order.edit_history[order.edit_history.length - 1].previous_total_amount }}
+                    </span>
+                  </div>
+                </div>
+
                 <!-- Order Header -->
                 <div class="p-3.5 bg-slate-50/70 border-b border-slate-100 flex items-start justify-between gap-2">
                   <div>
@@ -1101,6 +1350,12 @@
                       🏖️ Holiday / Next 2+ Days Closed (આવતા દિવસોમાં રજા)
                     </span>
                     <span 
+                      v-else-if="settingsForm.store_closure_type === 'custom_range'"
+                      class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-purple-300 bg-purple-100 text-purple-900 uppercase tracking-wider"
+                    >
+                      📅 Date Range Closed (તારીખ મુજબ રજા)
+                    </span>
+                    <span 
                       v-else
                       class="text-[10px] font-black px-2.5 py-0.5 rounded-full border border-rose-300 bg-rose-100 text-rose-800 uppercase tracking-wider"
                     >
@@ -1108,7 +1363,7 @@
                     </span>
                   </div>
                   <p class="text-xs text-slate-500 mt-1">
-                    Control store open hours, market holidays, or advance closure (e.g. tomorrow closed or closed for next 2 days).
+                    Control store open hours, market holidays, custom date ranges, or advance closure (e.g. tomorrow closed or custom date range).
                   </p>
                 </div>
 
@@ -1123,8 +1378,8 @@
                 </button>
               </div>
 
-              <!-- 4 Clean Operating Mode Options -->
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
+              <!-- 5 Clean Operating Mode Options -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
                 <!-- Option 1: Open Normally -->
                 <button 
                   type="button"
@@ -1170,7 +1425,22 @@
                   <div class="text-[10px] text-slate-500 mt-0.5">Closed until date / accept advance orders</div>
                 </button>
 
-                <!-- Option 4: Immediate Pause -->
+                <!-- Option 4: Custom Date Range (તારીખ મુજબ રજા) -->
+                <button 
+                  type="button"
+                  @click="settingsForm.is_store_closed = true; settingsForm.store_closure_type = 'custom_range'; if (!settingsForm.store_closed_reason) settingsForm.store_closed_reason = 'Closed for Holiday (રજા હોવાથી સ્ટોર બંધ છે)'; settingsForm.allow_advance_orders = true;"
+                  :class="settingsForm.is_store_closed && settingsForm.store_closure_type === 'custom_range' ? 'border-purple-600 bg-purple-50 text-purple-950 ring-2 ring-purple-400 font-extrabold' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold'"
+                  class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-base">📆</span>
+                    <span v-if="settingsForm.is_store_closed && settingsForm.store_closure_type === 'custom_range'" class="text-[9px] bg-purple-600 text-white px-1.5 py-0.5 rounded-full font-black">ACTIVE</span>
+                  </div>
+                  <div class="text-xs font-bold leading-tight">Custom Date Range</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">તારીખ મુજબ રજા (From Date - To Date)</div>
+                </button>
+
+                <!-- Option 5: Immediate Pause -->
                 <button 
                   type="button"
                   @click="settingsForm.is_store_closed = true; settingsForm.store_closure_type = 'immediate'; settingsForm.allow_advance_orders = false;"
@@ -1188,6 +1458,40 @@
 
               <!-- Holiday Reason & Reopening Inputs (Shown whenever any closure mode is chosen) -->
               <div v-if="settingsForm.is_store_closed" class="pt-3 pb-2 px-4 bg-white rounded-2xl border border-slate-200 space-y-3">
+                
+                <!-- Custom Date Range Pickers (Shown when custom_range is selected) -->
+                <div v-if="settingsForm.store_closure_type === 'custom_range'" class="bg-purple-50/70 border border-purple-200 rounded-2xl p-3 space-y-2">
+                  <div class="flex items-center gap-2 text-purple-900 font-extrabold text-xs">
+                    <span>📅</span>
+                    <span>Set Specific Closure Date Range (કઈ તારીખથી કઈ તારીખ સુધી રજા રાખવી છે?):</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                        Closure Start Date (રજા શરૂ તારીખ) *
+                      </label>
+                      <input 
+                        v-model="settingsForm.closure_start_date" 
+                        type="date" 
+                        class="w-full px-3 py-2 text-xs bg-white border border-purple-300 rounded-xl outline-hidden font-bold text-slate-800 focus:border-purple-600 cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                        Closure End Date (રજા સમાપ્ત તારીખ) *
+                      </label>
+                      <input 
+                        v-model="settingsForm.closure_end_date" 
+                        type="date" 
+                        class="w-full px-3 py-2 text-xs bg-white border border-purple-300 rounded-xl outline-hidden font-bold text-slate-800 focus:border-purple-600 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                  <p class="text-[10px] text-purple-700 font-medium">
+                    Delivery slots on dates between <strong>{{ settingsForm.closure_start_date || 'Start Date' }}</strong> and <strong>{{ settingsForm.closure_end_date || 'End Date' }}</strong> will be blocked automatically on customer checkout.
+                  </p>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label class="block text-xs font-bold text-slate-800 mb-1">
@@ -1213,7 +1517,7 @@
                   </div>
                 </div>
 
-                <!-- Advance Booking Option for Holiday / Next 2 days -->
+                <!-- Advance Booking Option for Holiday / Next 2 days / Custom Range -->
                 <div v-if="settingsForm.store_closure_type !== 'immediate'" class="pt-2 border-t border-slate-100 flex items-center justify-between">
                   <div>
                     <span class="text-xs font-bold text-slate-800 block">Accept Advance Orders for Reopening Day? (ખુલ્યા પછીના દિવસ માટે એડવાન્સ ઓર્ડર લેવા?)</span>
@@ -1344,6 +1648,129 @@
                       >
                         ✕
                       </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DAY-SPECIFIC SLOT AVAILABILITY (E.G. TURN OFF ONLY TOMORROW MORNING SLOT) -->
+              <div class="mt-4 pt-4 border-t border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <div>
+                    <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                      <span>⚡</span>
+                      <span>Quick Slot Control for Today & Tomorrow (આજે અને આવતીકાલે સ્લોટ ચાલુ / બંધ નિયંત્રણ)</span>
+                    </h4>
+                    <p class="text-[11px] text-slate-500">
+                      Want to turn off only Tomorrow's Morning Slot, but keep Evening Slot open? Toggle individual slots below with 1 tap.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <!-- Today's Slots Control -->
+                  <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <span>☀️</span> Today's Slots (આજના સ્લોટ)
+                      </span>
+                      <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Today</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div 
+                        v-for="s in (settingsForm.delivery_slots || []).filter(sl => sl.active)" 
+                        :key="'today_' + s.name"
+                        class="p-2 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <span class="font-bold text-slate-800 truncate">{{ s.name }}</span>
+                        <button 
+                          type="button" 
+                          @click="toggleSlotForToday(s.name)"
+                          :class="isSlotDisabledToday(s.name) ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition-all shrink-0 active:scale-95 shadow-2xs"
+                        >
+                          {{ isSlotDisabledToday(s.name) ? '🔴 OFF (બંધ છે)' : '🟢 OPEN (ચાલુ છે)' }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tomorrow's Slots Control -->
+                  <div class="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <span>🌅</span> Tomorrow's Slots (આવતીકાલના સ્લોટ)
+                      </span>
+                      <span class="text-[10px] bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded-full">Tomorrow</span>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div 
+                        v-for="s in (settingsForm.delivery_slots || []).filter(sl => sl.active)" 
+                        :key="'tomorrow_' + s.name"
+                        class="p-2 bg-white rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <span class="font-bold text-slate-800 truncate">{{ s.name }}</span>
+                        <button 
+                          type="button" 
+                          @click="toggleSlotForTomorrow(s.name)"
+                          :class="isSlotDisabledTomorrow(s.name) ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer transition-all shrink-0 active:scale-95 shadow-2xs"
+                        >
+                          {{ isSlotDisabledTomorrow(s.name) ? '🔴 OFF (બંધ છે)' : '🟢 OPEN (ચાલુ છે)' }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Custom Future Date Specific Slot Override -->
+                <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200 space-y-2.5 mt-2">
+                  <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <span>🗓️</span> Custom Date Slot Override (કોઈ ચોક્કસ તારીખે સ્લોટ બંધ કરવો)
+                  </span>
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input 
+                      v-model="newSlotOverrideDate" 
+                      type="date" 
+                      class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl outline-hidden font-bold cursor-pointer"
+                    />
+                    <select 
+                      v-model="newSlotOverrideName" 
+                      class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl outline-hidden font-bold cursor-pointer"
+                    >
+                      <option value="">Select Slot to Turn OFF</option>
+                      <option v-for="s in (settingsForm.delivery_slots || []).filter(sl => sl.active)" :key="s.name" :value="s.name">
+                        {{ s.name }}
+                      </option>
+                    </select>
+                    <button 
+                      type="button" 
+                      @click="addSlotDateOverride"
+                      class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer transition-all shrink-0 active:scale-95 shadow-2xs"
+                    >
+                      + Add Date Override
+                    </button>
+                  </div>
+
+                  <!-- Active Date Overrides List -->
+                  <div v-if="Array.isArray(settingsForm.slot_date_overrides) && settingsForm.slot_date_overrides.length > 0" class="pt-1 space-y-1">
+                    <span class="text-[10px] text-slate-400 font-bold block">Active Date-Specific Overrides:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      <div 
+                        v-for="(ov, ovIdx) in settingsForm.slot_date_overrides" 
+                        :key="ovIdx"
+                        class="bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"
+                      >
+                        <span>🔴 {{ ov.date }}: {{ ov.slot_name }}</span>
+                        <button 
+                          type="button" 
+                          @click="removeSlotDateOverride(ovIdx)"
+                          class="text-rose-500 hover:text-rose-700 ml-1 font-black cursor-pointer"
+                          title="Remove override"
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1630,23 +2057,26 @@
       <div 
         v-if="storeSettings.is_store_closed" 
         class="text-white px-3 sm:px-6 py-2.5 shadow-md"
-        :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'bg-amber-600' : 'bg-rose-600'"
+        :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'bg-amber-600' : (storeSettings.store_closure_type === 'custom_range' ? 'bg-purple-700' : 'bg-rose-600')"
       >
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
           <div class="flex items-center gap-2 text-center sm:text-left flex-wrap justify-center sm:justify-start">
             <span 
               class="bg-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider"
-              :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'text-amber-800' : 'text-rose-800'"
+              :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'text-amber-800' : (storeSettings.store_closure_type === 'custom_range' ? 'text-purple-900' : 'text-rose-800')"
             >
-              {{ storeSettings.store_closure_type === 'tomorrow_only' ? '📅 TOMORROW CLOSED (કાલે રજા)' : (storeSettings.store_closure_type === 'holiday_advance' ? '🏖️ MARKET HOLIDAY (રજા છે)' : '🛑 STORE CLOSED (રજા છે)') }}
+              {{ storeSettings.store_closure_type === 'tomorrow_only' ? '📅 TOMORROW CLOSED (કાલે રજા)' : (storeSettings.store_closure_type === 'custom_range' ? '📅 SCHEDULED HOLIDAY (તારીખ મુજબ રજા)' : (storeSettings.store_closure_type === 'holiday_advance' ? '🏖️ MARKET HOLIDAY (રજા છે)' : '🛑 STORE CLOSED (રજા છે)')) }}
             </span>
             <span class="font-bold">
               {{ storeSettings.store_closed_reason || 'Market Holiday / આવતીકાલે રજા રહેશે' }}
+              <span v-if="storeSettings.store_closure_type === 'custom_range' && storeSettings.closure_start_date" class="text-purple-200 ml-1 font-semibold">
+                ({{ storeSettings.closure_start_date }} થી {{ storeSettings.closure_end_date }})
+              </span>
             </span>
           </div>
           <div 
             class="flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-bold shrink-0"
-            :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'bg-amber-800/80' : 'bg-rose-800/90'"
+            :class="storeSettings.store_closure_type === 'tomorrow_only' ? 'bg-amber-800/80' : (storeSettings.store_closure_type === 'custom_range' ? 'bg-purple-900/80' : 'bg-rose-800/90')"
           >
             <span>⏰ {{ storeSettings.store_closure_type === 'tomorrow_only' ? 'Deliveries Resume:' : 'Orders Resume:' }}</span>
             <span class="text-amber-200 font-black">{{ storeSettings.store_reopen_date || 'Next delivery window' }}</span>
@@ -4287,7 +4717,12 @@ const storeSettings = ref({
   store_closure_type: 'immediate',
   store_closed_reason: 'Closed for Market Holiday (માર્કેટ રજા હોવાથી સ્ટોર બંધ છે)',
   store_reopen_date: 'Tomorrow Morning Slot (7:30 AM)',
+  closure_start_date: '',
+  closure_end_date: '',
   allow_advance_orders: false,
+  disabled_slots_today: [],
+  disabled_slots_tomorrow: [],
+  slot_date_overrides: [],
   otp_mode: 'demo',
   msg91_auth_key: '',
   msg91_template_id: '',
@@ -4455,6 +4890,7 @@ const adminOrdersSummary = ref({
   out_for_delivery_count: 0,
   delivered_count: 0,
   cancelled_count: 0,
+  edited_count: 0,
 });
 
 const datePresets = [
@@ -4719,6 +5155,10 @@ const availableDeliveryOptions = computed(() => {
   const dayAfterTomorrow = new Date(now);
   dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
   const dayAfterTomorrowDateStr = `${dayAfterTomorrow.getDate()} ${monthNames[dayAfterTomorrow.getMonth()]}`;
+
+  const pad = n => String(n).padStart(2, '0');
+  const todayYMD = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const tomorrowYMD = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
   
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
@@ -4727,12 +5167,79 @@ const availableDeliveryOptions = computed(() => {
   const allowAdvance = storeSettings.value.allow_advance_orders;
   const reopenDate = storeSettings.value.store_reopen_date || 'Next Reopening Day';
 
+  const disabledToday = storeSettings.value.disabled_slots_today || [];
+  const disabledTomorrow = storeSettings.value.disabled_slots_tomorrow || [];
+  const dateOverrides = storeSettings.value.slot_date_overrides || [];
+
+  const isSlotDisabledForDate = (dateYMD, slotName) => {
+    return dateOverrides.some(ov => ov.date === dateYMD && (ov.slot_name === slotName || ov.slot === slotName));
+  };
+
   // 1. Immediate close with NO advance booking allowed
   if (isClosed && closureType === 'immediate' && !allowAdvance) {
     return [];
   }
 
-  // 2. Holiday / Closed for next 2+ days
+  // 2. Custom Date Range Closure (e.g. 2026-12-01 to 2026-12-04)
+  if (isClosed && closureType === 'custom_range') {
+    const startDate = storeSettings.value.closure_start_date || '';
+    const endDate = storeSettings.value.closure_end_date || '';
+
+    const isTodayInside = startDate && endDate && todayYMD >= startDate && todayYMD <= endDate;
+    const isTomorrowInside = startDate && endDate && tomorrowYMD >= startDate && tomorrowYMD <= endDate;
+
+    // Fully closed during this window if advance booking is not enabled
+    if (!allowAdvance && (isTodayInside || isTomorrowInside)) {
+      return [];
+    }
+
+    // Include today's slots if today is not closed
+    if (!isTodayInside) {
+      activeDeliverySlots.value.forEach(slot => {
+        if (disabledToday.includes(slot.name) || isSlotDisabledForDate(todayYMD, slot.name)) return;
+        let cutoffMinutes = 18 * 60 + 30;
+        if (slot.cutoff) {
+          const [h, m] = String(slot.cutoff).split(':').map(Number);
+          cutoffMinutes = (h || 0) * 60 + (m || 0);
+        }
+        if (currentMinutes < cutoffMinutes) {
+          options.push({
+            label: `Today (${todayDateStr}) • ${slot.name}`,
+            value: `Today (${todayDateStr}) - ${slot.name}`,
+            isToday: true
+          });
+        }
+      });
+    }
+
+    // Include tomorrow's slots if tomorrow is not closed
+    if (!isTomorrowInside) {
+      activeDeliverySlots.value.forEach(slot => {
+        if (disabledTomorrow.includes(slot.name) || isSlotDisabledForDate(tomorrowYMD, slot.name)) return;
+        options.push({
+          label: `Tomorrow (${tomorrowDateStr}) • ${slot.name}`,
+          value: `Tomorrow (${tomorrowDateStr}) - ${slot.name}`,
+          isToday: false
+        });
+      });
+    }
+
+    // If advance orders allowed and today/tomorrow is closed, provide reopening slots
+    if (allowAdvance && (isTodayInside || isTomorrowInside)) {
+      activeDeliverySlots.value.forEach(slot => {
+        options.push({
+          label: `Reopening (${reopenDate}) • ${slot.name}`,
+          value: `Reopening (${reopenDate}) - ${slot.name}`,
+          isToday: false,
+          isAdvance: true
+        });
+      });
+    }
+
+    return options;
+  }
+
+  // 3. Holiday / Closed for next 2+ days
   if (isClosed && closureType === 'holiday_advance') {
     if (allowAdvance) {
       activeDeliverySlots.value.forEach(slot => {
@@ -4747,10 +5254,11 @@ const availableDeliveryOptions = computed(() => {
     return options;
   }
 
-  // 3. Tomorrow Closed Only (Today is open, but tomorrow is holiday)
+  // 4. Tomorrow Closed Only (Today is open, but tomorrow is holiday)
   if (isClosed && closureType === 'tomorrow_only') {
-    // A. Include today's slots if before cutoff
+    // A. Include today's slots if before cutoff and not disabled
     activeDeliverySlots.value.forEach(slot => {
+      if (disabledToday.includes(slot.name) || isSlotDisabledForDate(todayYMD, slot.name)) return;
       let cutoffMinutes = 18 * 60 + 30; // 6:30 PM default
       if (slot.cutoff) {
         const [h, m] = String(slot.cutoff).split(':').map(Number);
@@ -4766,20 +5274,25 @@ const availableDeliveryOptions = computed(() => {
     });
 
     // B. Skip Tomorrow! Offer Day After Tomorrow (or reopen date) for advance orders
-    activeDeliverySlots.value.forEach(slot => {
-      options.push({
-        label: `Day After Tomorrow (${dayAfterTomorrowDateStr}) • ${slot.name}`,
-        value: `Day After Tomorrow (${dayAfterTomorrowDateStr}) - ${slot.name}`,
-        isToday: false,
-        isAdvance: true
+    if (allowAdvance) {
+      activeDeliverySlots.value.forEach(slot => {
+        options.push({
+          label: `Day After Tomorrow (${dayAfterTomorrowDateStr}) • ${slot.name}`,
+          value: `Day After Tomorrow (${dayAfterTomorrowDateStr}) - ${slot.name}`,
+          isToday: false,
+          isAdvance: true
+        });
       });
-    });
+    }
 
     return options;
   }
 
-  // 4. Normal Open Store: Same-Day (Today) & Next-Day (Tomorrow)
+  // 5. Normal Open Store: Same-Day (Today) & Next-Day (Tomorrow) with Day-Specific Slot Toggles
   activeDeliverySlots.value.forEach(slot => {
+    // Check if slot is disabled for today
+    if (disabledToday.includes(slot.name) || isSlotDisabledForDate(todayYMD, slot.name)) return;
+
     let cutoffMinutes = 18 * 60 + 30; // 6:30 PM default
     if (slot.cutoff) {
       const [h, m] = String(slot.cutoff).split(':').map(Number);
@@ -4802,13 +5315,28 @@ const availableDeliveryOptions = computed(() => {
     }
   });
 
+  // Tomorrow's slots (respects day-specific toggles, e.g. Morning Slot OFF)
   activeDeliverySlots.value.forEach(slot => {
+    if (disabledTomorrow.includes(slot.name) || isSlotDisabledForDate(tomorrowYMD, slot.name)) return;
+
     options.push({
       label: `Tomorrow (${tomorrowDateStr}) • ${slot.name}`,
       value: `Tomorrow (${tomorrowDateStr}) - ${slot.name}`,
       isToday: false
     });
   });
+
+  // If tomorrow slots were all disabled but advance is allowed, show Day After Tomorrow
+  if (options.filter(o => !o.isToday).length === 0 && allowAdvance) {
+    activeDeliverySlots.value.forEach(slot => {
+      options.push({
+        label: `Day After Tomorrow (${dayAfterTomorrowDateStr}) • ${slot.name}`,
+        value: `Day After Tomorrow (${dayAfterTomorrowDateStr}) - ${slot.name}`,
+        isToday: false,
+        isAdvance: true
+      });
+    });
+  }
 
   return options;
 });
@@ -4888,8 +5416,45 @@ const productsInStockCount = computed(() => {
 });
 
 const adminPendingOrdersCount = computed(() => {
-  return adminOrdersList.value.filter(o => o.status === 'Pending' || o.status === 'Packed').length;
+  return adminOrdersSummary.value.pending_count || adminOrdersList.value.filter(o => o.status === 'Pending' || o.status === 'Packed').length;
 });
+
+const adminCancelledOrdersCount = computed(() => {
+  return adminOrdersSummary.value.cancelled_count || adminOrdersList.value.filter(o => o.status === 'Cancelled').length;
+});
+
+const adminEditedOrdersCount = computed(() => {
+  return adminOrdersSummary.value.edited_count || adminOrdersList.value.filter(o => o.is_edited).length;
+});
+
+const adminDeliveredOrdersCount = computed(() => {
+  return adminOrdersSummary.value.delivered_count || adminOrdersList.value.filter(o => o.status === 'Delivered').length;
+});
+
+const expandedEditDiffs = ref({});
+
+function toggleOrderEditDiff(orderId) {
+  expandedEditDiffs.value = {
+    ...expandedEditDiffs.value,
+    [orderId]: !expandedEditDiffs.value[orderId]
+  };
+}
+
+function filterOrdersByStatus(status) {
+  adminTab.value = 'orders';
+  adminFilterStatus.value = status;
+  fetchAdminOrders();
+}
+
+function getItemsArray(items) {
+  if (!items) return [];
+  if (Array.isArray(items)) return items;
+  try {
+    return JSON.parse(items);
+  } catch (e) {
+    return [];
+  }
+}
 
 // Summary of all vegetable weights for selected slot packing
 const packingItemsSummary = computed(() => {
@@ -6164,6 +6729,69 @@ function removeDeliverySlot(index) {
   settingsForm.value.delivery_slots.splice(index, 1);
 }
 
+// Day-Specific Slot Availability Toggles (Today, Tomorrow, and Custom Date Overrides)
+const newSlotOverrideDate = ref('');
+const newSlotOverrideName = ref('');
+
+function isSlotDisabledToday(slotName) {
+  return Array.isArray(settingsForm.value.disabled_slots_today) && settingsForm.value.disabled_slots_today.includes(slotName);
+}
+
+function isSlotDisabledTomorrow(slotName) {
+  return Array.isArray(settingsForm.value.disabled_slots_tomorrow) && settingsForm.value.disabled_slots_tomorrow.includes(slotName);
+}
+
+function toggleSlotForToday(slotName) {
+  if (!Array.isArray(settingsForm.value.disabled_slots_today)) {
+    settingsForm.value.disabled_slots_today = [];
+  }
+  const idx = settingsForm.value.disabled_slots_today.indexOf(slotName);
+  if (idx > -1) {
+    settingsForm.value.disabled_slots_today.splice(idx, 1);
+    showToast(`Slot "${slotName}" is now OPEN for Today.`);
+  } else {
+    settingsForm.value.disabled_slots_today.push(slotName);
+    showToast(`Slot "${slotName}" is now CLOSED (OFF) for Today.`);
+  }
+}
+
+function toggleSlotForTomorrow(slotName) {
+  if (!Array.isArray(settingsForm.value.disabled_slots_tomorrow)) {
+    settingsForm.value.disabled_slots_tomorrow = [];
+  }
+  const idx = settingsForm.value.disabled_slots_tomorrow.indexOf(slotName);
+  if (idx > -1) {
+    settingsForm.value.disabled_slots_tomorrow.splice(idx, 1);
+    showToast(`Slot "${slotName}" is now OPEN for Tomorrow.`);
+  } else {
+    settingsForm.value.disabled_slots_tomorrow.push(slotName);
+    showToast(`Slot "${slotName}" is now CLOSED (OFF) for Tomorrow.`);
+  }
+}
+
+function addSlotDateOverride() {
+  if (!newSlotOverrideDate.value || !newSlotOverrideName.value) {
+    showToast('Please select both a date and a slot.');
+    return;
+  }
+  if (!Array.isArray(settingsForm.value.slot_date_overrides)) {
+    settingsForm.value.slot_date_overrides = [];
+  }
+  settingsForm.value.slot_date_overrides.push({
+    date: newSlotOverrideDate.value,
+    slot_name: newSlotOverrideName.value
+  });
+  showToast(`Slot "${newSlotOverrideName.value}" disabled for ${newSlotOverrideDate.value}.`);
+  newSlotOverrideDate.value = '';
+}
+
+function removeSlotDateOverride(index) {
+  if (Array.isArray(settingsForm.value.slot_date_overrides)) {
+    settingsForm.value.slot_date_overrides.splice(index, 1);
+    showToast('Date override removed.');
+  }
+}
+
 // Category Management (Admin)
 function openAddCategoryModal() {
   editingCategoryId.value = null;
@@ -6435,7 +7063,11 @@ async function fetchAdminStats() {
       adminStats.value = {
         totalOrders: data.total_orders,
         totalRevenue: data.total_revenue,
-        totalCustomers: data.total_customers || 0
+        totalCustomers: data.total_customers || 0,
+        pending_orders: data.pending_orders || 0,
+        cancelled_orders: data.cancelled_orders || 0,
+        edited_orders: data.edited_orders || 0,
+        delivered_orders: data.delivered_orders || 0,
       };
     }
   } catch (err) {}
