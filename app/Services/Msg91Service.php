@@ -13,20 +13,20 @@ class Msg91Service
      */
     public function isLiveMode(): bool
     {
-        // 1. Check .env / config for explicit enable flag
+        // 1. Database Setting takes highest priority (configured by admin in Admin Panel)
+        $dbMode = Setting::get('otp_mode');
+        if (!empty($dbMode)) {
+            return strtolower($dbMode) === 'msg91';
+        }
+
+        // 2. Check .env fallback if database setting is not configured
+        $envMode = env('OTP_MODE');
+        if (!empty($envMode)) {
+            return strtolower($envMode) === 'msg91';
+        }
+
         $envEnabled = config('services.msg91.enabled', env('MSG91_ENABLED'));
         if ($envEnabled === true || $envEnabled === 'true' || $envEnabled === '1' || $envEnabled === 1) {
-            return true;
-        }
-
-        $envMode = env('OTP_MODE');
-        if (!empty($envMode) && strtolower($envMode) === 'msg91') {
-            return true;
-        }
-
-        // 2. Check Database Setting
-        $dbMode = Setting::get('otp_mode');
-        if (!empty($dbMode) && strtolower($dbMode) === 'msg91') {
             return true;
         }
 

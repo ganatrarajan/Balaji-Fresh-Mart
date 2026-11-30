@@ -77,6 +77,7 @@ class AuthController extends Controller
         // In Demo mode, return the OTP code for local development/testing without real SMS
         if ($result['mode'] === 'demo' || !empty($result['dev_otp'])) {
             $response['otp'] = (string) $otpCode;
+            $response['dev_otp'] = (string) $otpCode;
         }
 
         return response()->json($response);
@@ -87,6 +88,15 @@ class AuthController extends Controller
      */
     private function verifyOtpCode(string $phone, string $otp, ?string $reqId = null): bool
     {
+        $msg91 = new \App\Services\Msg91Service();
+        $isLive = $msg91->isLiveMode();
+
+        // In Demo mode, accept universal test OTP 1234
+        if (!$isLive && $otp === '1234') {
+            Otp::where('phone', $phone)->latest()->first()?->update(['verified' => true]);
+            return true;
+        }
+
         // 1. Check local database OTP records
         $otpRecord = Otp::where('phone', $phone)
             ->where('otp', $otp)
@@ -99,12 +109,16 @@ class AuthController extends Controller
             return true;
         }
 
+        // In Demo mode, do not call external MSG91 gateway
+        if (!$isLive) {
+            return false;
+        }
+
         // 2. Check MSG91 SMS gateway verification (if gateway generated custom OTP)
         if (empty($reqId)) {
             $reqId = cache()->get("otp_req_{$phone}");
         }
 
-        $msg91 = new \App\Services\Msg91Service();
         $msg91Result = $msg91->verifyOtp($phone, $otp, $reqId);
 
         if ($msg91Result['success']) {
@@ -125,7 +139,7 @@ class AuthController extends Controller
             'phone' => 'required|digits:10|unique:users,phone',
             'name' => 'required|string|max:100',
             'password' => 'required|string|min:4',
-            'otp' => 'required|string|min:4|max:6',
+            'otp' => 'required|numeric|digits:4',
             'req_id' => 'nullable|string'
         ]);
 
@@ -203,7 +217,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'phone' => 'required|digits:10',
-            'otp' => 'required|string|min:4|max:6',
+            'otp' => 'required|numeric|digits:4',
             'req_id' => 'nullable|string'
         ]);
 
@@ -247,7 +261,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'phone' => 'required|digits:10',
-            'otp' => 'required|string|min:4|max:6',
+            'otp' => 'required|numeric|digits:4',
             'new_password' => 'required|string|min:4',
             'req_id' => 'nullable|string'
         ]);

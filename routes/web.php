@@ -7,6 +7,25 @@ Route::get('/', function () {
     return view('welcome', ['initialView' => 'shop']);
 });
 
+Route::get('/shop', function () {
+    return view('welcome', ['initialView' => 'shop']);
+});
+
+// Dedicated full-screen cart route
+Route::get('/cart', function () {
+    return view('welcome', ['initialView' => 'cart']);
+});
+
+// Dedicated full-screen checkout route
+Route::get('/checkout', function () {
+    return view('welcome', ['initialView' => 'checkout']);
+});
+
+// Dedicated full-screen order confirmation route
+Route::get('/order-confirmed', function () {
+    return view('welcome', ['initialView' => 'order_confirmed']);
+});
+
 // Dedicated customer orders page
 Route::get('/my-orders', function () {
     return view('welcome', ['initialView' => 'my_orders']);

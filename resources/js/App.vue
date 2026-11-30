@@ -10,8 +10,20 @@
       <div v-if="!adminUser" class="min-h-screen flex items-center justify-center p-3 sm:p-6">
         <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-8">
           <div class="text-center mb-5">
-            <div class="w-14 h-14 bg-linear-to-tr from-emerald-600 to-green-500 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto shadow-md shadow-emerald-200 mb-3">
-              🥦
+            <div class="w-14 h-14 bg-linear-to-tr from-emerald-600 to-green-500 rounded-2xl p-2 flex items-center justify-center text-white mx-auto shadow-md shadow-emerald-200 mb-3">
+              <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Basket Handle -->
+                <path d="M11 13V9.5C11 6.8 13.2 4.5 16 4.5C18.8 4.5 21 6.8 21 9.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                <!-- Basket Body -->
+                <path d="M6.5 13H25.5L23.8 24.8C23.6 26.3 22.3 27.5 20.8 27.5H11.2C9.7 27.5 8.4 26.3 8.2 24.8L6.5 13Z" fill="white" fill-opacity="0.25" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Fresh Red Farm Tomato (Chandreshbhai ટામેટા વાળા) -->
+                <circle cx="16" cy="20" r="5.2" fill="#ef4444"/>
+                <ellipse cx="14.2" cy="18" rx="1.5" ry="0.8" transform="rotate(-35 14.2 18)" fill="white" fill-opacity="0.65"/>
+                <!-- Green Calyx Sepals & Stem -->
+                <path d="M16 14.8C15.2 13.8 13.8 14 13.8 14C14.4 15 15.5 15.2 16 15.5C16.5 15.2 17.6 15 18.2 14C18.2 14 16.8 13.8 16 14.8Z" fill="#86efac"/>
+                <path d="M16 14.8V12.8" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M16 13.5C17.5 12 19.5 12.5 20 13C19.5 14.5 17.5 14.2 16 13.5Z" fill="#86efac"/>
+              </svg>
             </div>
             <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Balaji Fresh Mart</h1>
             <span class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mt-1.5">
@@ -61,8 +73,9 @@
               />
             </div>
 
-            <div v-if="adminLoginError" class="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
-              {{ adminLoginError }}
+            <div v-if="adminLoginError" class="p-3 bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-2xl flex items-center gap-2.5 shadow-2xs animate-in fade-in duration-150">
+              <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 text-xs font-black">✕</span>
+              <span class="font-bold leading-tight">{{ adminLoginError }}</span>
             </div>
 
             <button 
@@ -183,10 +196,13 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">4-Digit OTP Code *</label>
                 <input 
                   v-model="adminForgotForm.otp" 
+                  @input="adminForgotForm.otp = adminForgotForm.otp.replace(/\D/g, '').slice(0, 4)"
                   type="text" 
+                  inputmode="numeric"
+                  pattern="[0-9]*"
                   maxlength="4" 
                   required 
-                  placeholder="e.g. 1234" 
+                  placeholder="1234" 
                   class="w-full px-3 py-2 text-xs text-center tracking-widest font-mono font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 outline-hidden"
                 />
               </div>
@@ -247,7 +263,14 @@
             
             <!-- Left: Brand Logo & Admin Tag -->
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xl sm:text-2xl shrink-0">🥦</span>
+              <div class="w-7 h-7 sm:w-8 sm:h-8 bg-linear-to-tr from-emerald-600 to-green-500 rounded-lg p-1 flex items-center justify-center shrink-0">
+                <svg class="w-full h-full" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M11 13V9.5C11 6.8 13.2 4.5 16 4.5C18.8 4.5 21 6.8 21 9.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M6.5 13H25.5L23.8 24.8C23.6 26.3 22.3 27.5 20.8 27.5H11.2C9.7 27.5 8.4 26.3 8.2 24.8L6.5 13Z" fill="white" fill-opacity="0.25" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="16" cy="20" r="5.2" fill="#ef4444"/>
+                  <path d="M16 14.8C15.2 13.8 13.8 14 13.8 14C14.4 15 15.5 15.2 16 15.5C16.5 15.2 17.6 15 18.2 14C18.2 14 16.8 13.8 16 14.8Z" fill="#86efac"/>
+                </svg>
+              </div>
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="font-black text-sm sm:text-base text-white truncate">Balaji Fresh</span>
                 <span class="bg-emerald-500/20 text-emerald-400 text-[9px] font-bold px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
@@ -1535,8 +1558,11 @@
             <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-2xs space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <h3 class="text-base font-extrabold text-slate-800">Delivery Time Slots & Cutoff Timings (ડિલિવરી સ્લોટ અને કટઓફ સમય)</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Control daily slots, morning/evening cutoff hours, and automatic order edit/cancel lockout rules.</p>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-extrabold text-slate-800">Delivery Time Slots & Cutoff Timings (ડિલિવરી સ્લોટ અને કટઓફ સમય)</h3>
+                    <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-semibold">🕒 IST (Asia/Kolkata)</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Control daily slots, morning/evening cutoff hours, and automatic order edit/cancel lockout rules based on Indian Standard Time.</p>
                 </div>
                 <button 
                   @click="addNewDeliverySlot" 
@@ -2035,9 +2061,13 @@
                           <span>Send Test SMS</span>
                         </button>
                       </div>
-                      <p v-if="testSmsMessage" class="text-[11px] font-semibold mt-1.5 text-slate-700 bg-white p-2 rounded-xl border border-slate-200">
-                        {{ testSmsMessage }}
-                      </p>
+                      <div 
+                        v-if="testSmsMessage" 
+                        class="text-xs font-bold mt-2 p-2.5 rounded-xl border flex items-center gap-2 shadow-2xs"
+                        :class="testSmsMessage.includes('✅') ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : (testSmsMessage.includes('⚠️') ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-rose-50 border-rose-300 text-rose-900')"
+                      >
+                        <span>{{ testSmsMessage }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2060,7 +2090,7 @@
     <!-- ============================================================== -->
     <!-- CASE B: CUSTOMER STOREFRONT (/) - REDESIGNED HEADER & COLORS   -->
     <!-- ============================================================== -->
-    <div v-else class="flex-1 flex flex-col pb-36 md:pb-28">
+    <div v-else class="flex-1 flex flex-col min-h-screen">
       
       <!-- STORE TEMPORARILY CLOSED ALERT BANNER -->
       <div 
@@ -2131,8 +2161,20 @@
             
             <!-- Brand Logo -->
             <div class="flex items-center gap-1.5 sm:gap-2 cursor-pointer select-none shrink-0" @click="resetFilters">
-              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-linear-to-tr from-emerald-600 to-green-500 rounded-xl sm:rounded-2xl flex items-center justify-center text-white text-lg sm:text-xl shadow-xs shadow-emerald-200 shrink-0">
-                🥦
+              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-linear-to-tr from-emerald-600 to-green-500 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex items-center justify-center shadow-xs shadow-emerald-200 shrink-0">
+                <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Basket Handle -->
+                  <path d="M11 13V9.5C11 6.8 13.2 4.5 16 4.5C18.8 4.5 21 6.8 21 9.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Basket Body -->
+                  <path d="M6.5 13H25.5L23.8 24.8C23.6 26.3 22.3 27.5 20.8 27.5H11.2C9.7 27.5 8.4 26.3 8.2 24.8L6.5 13Z" fill="white" fill-opacity="0.25" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- Fresh Red Farm Tomato (Chandreshbhai ટામેટા વાળા) -->
+                  <circle cx="16" cy="20" r="5.2" fill="#ef4444"/>
+                  <ellipse cx="14.2" cy="18" rx="1.5" ry="0.8" transform="rotate(-35 14.2 18)" fill="white" fill-opacity="0.65"/>
+                  <!-- Green Calyx Sepals & Stem -->
+                  <path d="M16 14.8C15.2 13.8 13.8 14 13.8 14C14.4 15 15.5 15.2 16 15.5C16.5 15.2 17.6 15 18.2 14C18.2 14 16.8 13.8 16 14.8Z" fill="#86efac"/>
+                  <path d="M16 14.8V12.8" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M16 13.5C17.5 12 19.5 12.5 20 13C19.5 14.5 17.5 14.2 16 13.5Z" fill="#86efac"/>
+                </svg>
               </div>
               <div>
                 <div class="flex items-center gap-1">
@@ -2141,6 +2183,30 @@
                 </div>
                 <p class="text-[9px] sm:text-[10px] text-emerald-700 font-bold hidden md:block">Gundavadi, Rajkot • Chandreshbhai (ટામેટા વાળા)</p>
               </div>
+            </div>
+
+            <!-- Auto-Search Bar in Top Header (Desktop & Tablet) -->
+            <div class="hidden sm:block flex-1 max-w-sm lg:max-w-md mx-3 relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                <span v-if="isProductSearching" class="inline-block w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+                <span v-else>🔍</span>
+              </span>
+              <input 
+                v-model="searchQuery" 
+                @input="if(customerView !== 'shop') goToShop(); debounceSearchProducts()"
+                type="text" 
+                placeholder="Search fresh vegetables (ટામેટા, બટાકા, ડુંગળી)..." 
+                class="w-full pl-8.5 pr-7 py-1.5 text-xs bg-slate-100/90 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-xl outline-hidden focus:ring-2 focus:ring-emerald-100 transition-all placeholder-slate-400 font-medium"
+              />
+              <button 
+                v-if="searchQuery" 
+                type="button"
+                @click="clearProductSearch" 
+                class="absolute inset-y-0 right-0 pr-2 flex items-center text-xs text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
+                title="Clear"
+              >
+                ✕
+              </button>
             </div>
 
             <!-- Right Actions: My Orders + Sign In/Profile + Cart (Optimized for Small Mobile Screens) -->
@@ -2184,7 +2250,7 @@
 
               <!-- Cart Button -->
               <button 
-                @click="isCartOpen = true" 
+                @click="goToCart" 
                 class="relative bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 sm:px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
               >
                 <span>🛍️</span>
@@ -2200,8 +2266,26 @@
         </div>
       </header>
 
+      <!-- ACTIVE ORDER EDITING STRIP (SEAMLESS INLINE NO MODAL) -->
+      <div v-if="editingCustomerOrder" class="bg-amber-400 text-amber-950 px-4 py-2.5 shadow-md flex items-center justify-between gap-3 text-xs sm:text-sm font-bold sticky top-0 z-40 border-b border-amber-500 animate-in slide-in-from-top duration-150">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base shrink-0 animate-pulse">✏️</span>
+          <span class="truncate">
+            Editing Order <strong class="font-black text-amber-950">#{{ editingCustomerOrder.order_code }}</strong> (Slot: {{ editingCustomerOrder.slot }}) — Add or modify items, then confirm!
+          </span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button @click="goToCart" v-if="customerView !== 'cart' && customerView !== 'checkout'" class="bg-amber-950 text-white px-3 py-1 rounded-xl text-xs hover:bg-black transition-colors cursor-pointer">
+            View Basket ({{ cartTotalCount }})
+          </button>
+          <button @click="cancelOrderEditing" class="bg-white hover:bg-amber-100 text-amber-950 px-2.5 py-1 rounded-xl text-xs transition-colors border border-amber-300 cursor-pointer">
+            Cancel Edit ✕
+          </button>
+        </div>
+      </div>
+
       <!-- Store Body Content -->
-      <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6">
+      <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 pb-28 md:pb-12">
         
         <!-- ============================================================== -->
         <!-- VIEW 1: SHOPPING CATALOG & FARM FRESH VEGETABLES               -->
@@ -2414,21 +2498,24 @@
               </div>
             </div>
 
-            <!-- Prominent Search Bar (Above Item List) -->
+            <!-- Prominent Search Bar (Above Item List - Auto Search with Debounce) -->
             <div class="w-full md:w-80 lg:w-96 relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
-                🔍
+                <span v-if="isProductSearching" class="inline-block w-4 h-4 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+                <span v-else>🔍</span>
               </span>
               <input 
                 ref="mobileSearchInput"
                 v-model="searchQuery" 
+                @input="debounceSearchProducts"
                 type="text" 
                 placeholder="Search vegetables & fruits (ટામેટા, બટાકા, સફરજન)..." 
                 class="w-full pl-10 pr-9 py-2 sm:py-2.5 text-xs sm:text-sm bg-slate-50 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-emerald-200 transition-all placeholder-slate-400 font-medium"
               />
               <button 
                 v-if="searchQuery" 
-                @click="searchQuery = ''" 
+                type="button"
+                @click="clearProductSearch" 
                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
                 title="Clear Search"
               >
@@ -2788,7 +2875,7 @@
                     <!-- Quick Edit Button (If Before Slot Cutoff) -->
                     <button 
                       v-if="order.status === 'Pending' && !isOrderCutoffPassed(order)"
-                      @click="openEditOrderModal(order)" 
+                      @click="startEditingOrder(order)" 
                       class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1"
                       title="Edit items, quantities or delivery address"
                     >
@@ -2915,7 +3002,7 @@
 
                       <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
                         <button 
-                          @click="openEditOrderModal(order)" 
+                          @click="startEditingOrder(order)" 
                           class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
                         >
                           <span>✏️</span>
@@ -2994,15 +3081,747 @@
           </div>
 
         </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 3: DEDICATED FULL-PAGE CART SCREEN (RESPONSIVE)           -->
+        <!-- ============================================================== -->
+        <div v-else-if="customerView === 'cart'" class="space-y-6 animate-in fade-in duration-150">
+          
+          <!-- Top Navigation & Checkout Step Indicator -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 sm:p-5 rounded-3xl border border-slate-200 shadow-2xs">
+            <button 
+              @click="goToShop" 
+              class="flex items-center gap-2 text-emerald-800 hover:text-emerald-950 font-extrabold text-xs sm:text-sm bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-2xl cursor-pointer transition-all self-start"
+            >
+              <span>←</span>
+              <span>Back to Fresh Vegetables (શાકભાજી પસંદ કરો)</span>
+            </button>
+
+            <!-- Progress Steps (Blinkit / Zepto Style) -->
+            <div class="flex items-center gap-2 text-xs font-bold self-start sm:self-auto">
+              <div class="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
+                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black">1</span>
+                <span>My Basket (થેલી)</span>
+              </div>
+              <span class="text-slate-300">➔</span>
+              <div class="flex items-center gap-1.5 text-slate-400">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black">2</span>
+                <span>Delivery & Address</span>
+              </div>
+              <span class="text-slate-300 hidden xs:inline">➔</span>
+              <div class="hidden xs:flex items-center gap-1.5 text-slate-400">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black">3</span>
+                <span>Confirmed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cart Header Banner -->
+          <div class="bg-linear-to-r from-emerald-900 via-emerald-800 to-green-900 text-white rounded-3xl p-5 sm:p-7 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span class="text-2xl sm:text-3xl">🛍️</span>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight">My Fresh Basket (મારી શાકભાજીની થેલી)</h1>
+                <span class="bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full">
+                  GUNDAVADI HUB
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-emerald-100">
+                {{ cartTotalCount }} fresh items • Handpicked by Chandreshbhai (ટામેટા વાળા) • Gundavadi Market, Rajkot
+              </p>
+            </div>
+
+            <div v-if="cart.length > 0" class="flex items-center gap-2">
+              <button 
+                @click="clearFullCart" 
+                class="px-3.5 py-2 text-xs font-bold text-rose-200 hover:text-white hover:bg-rose-600/80 border border-rose-300/40 hover:border-rose-600 rounded-2xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span>Clear Basket (થેલી ખાલી કરો)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cart Content: Empty State -->
+          <div v-if="cart.length === 0" class="bg-white rounded-3xl p-8 sm:p-14 text-center border border-slate-200 shadow-2xs space-y-4 max-w-lg mx-auto">
+            <div class="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-4xl mx-auto shadow-inner">
+              🛒
+            </div>
+            <div class="space-y-1">
+              <h2 class="text-lg sm:text-xl font-black text-slate-900">Your Basket is Empty</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                તમારી શાકભાજીની થેલી ખાલી છે. ગુંદાવડી માર્કેટમાંથી તાજા દેશી શાકભાજી પસંદ કરો!
+              </p>
+            </div>
+            <button 
+              @click="goToShop" 
+              class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-md shadow-emerald-200 transition-all cursor-pointer"
+            >
+              <span>🥦 Browse Fresh Vegetables (શાકભાજી ખરીદો)</span>
+            </button>
+          </div>
+
+          <!-- Cart Content: Items List + Order Summary Grid -->
+          <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Items List -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-white rounded-3xl border border-slate-200 shadow-2xs divide-y divide-slate-100 overflow-hidden">
+                <div class="p-4 sm:p-5 bg-slate-50/70 flex items-center justify-between">
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-800">
+                    Selected Items ({{ cart.length }})
+                  </span>
+                  <span class="text-xs font-bold text-emerald-700">
+                    Daily Fresh Harvest ✓
+                  </span>
+                </div>
+
+                <div 
+                  v-for="item in cart" 
+                  :key="item.cartKey" 
+                  class="p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors"
+                >
+                  <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <img 
+                      :src="item.image || getFallbackImage(item.name)" 
+                      :alt="item.name"
+                      class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover shrink-0 border border-slate-200 bg-slate-50 shadow-2xs"
+                    />
+                    <div class="min-w-0">
+                      <h3 class="font-extrabold text-sm sm:text-base text-slate-800 truncate">{{ item.name }}</h3>
+                      <p class="text-xs text-slate-500 font-semibold mt-0.5">
+                        ₹{{ item.price }} <span class="text-slate-400">/ {{ item.unit }}</span>
+                      </p>
+                      <p class="text-[11px] text-emerald-700 font-bold mt-1 sm:hidden">
+                        Subtotal: ₹{{ item.price * item.qty }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                    <!-- Stepper -->
+                    <div class="flex items-center bg-emerald-600 text-white rounded-xl overflow-hidden shadow-xs">
+                      <button 
+                        @click="decreaseCartByKey(item.cartKey)" 
+                        class="px-2.5 sm:px-3 py-1 text-sm font-black hover:bg-emerald-700 active:scale-95 cursor-pointer"
+                        title="Decrease"
+                      >
+                        −
+                      </button>
+                      <input 
+                        type="number" 
+                        :value="item.qty" 
+                        @change="updateCartItemQty(item.cartKey, $event.target.value)"
+                        class="w-10 sm:w-12 text-center bg-emerald-700 text-white font-black text-xs sm:text-sm py-1 outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        min="1"
+                        max="99"
+                        title="Type exact quantity and press Enter"
+                      />
+                      <button 
+                        @click="increaseCartByKey(item.cartKey)" 
+                        class="px-2.5 sm:px-3 py-1 text-sm font-black hover:bg-emerald-700 active:scale-95 cursor-pointer"
+                        title="Increase"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="hidden sm:block text-right min-w-[60px]">
+                      <span class="font-black text-base text-slate-900 block">
+                        ₹{{ item.price * item.qty }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Trust Badge -->
+              <div class="bg-emerald-50/70 border border-emerald-200 rounded-3xl p-4 flex items-center gap-3.5">
+                <span class="text-2xl sm:text-3xl shrink-0">🥦</span>
+                <div class="text-xs">
+                  <span class="font-extrabold text-emerald-950 block">Directly Handpicked by Chandreshbhai (ટામેટા વાળા)</span>
+                  <span class="text-emerald-800">Fresh vegetables sourced every morning and evening at Gundavadi Market Hub, Rajkot. 100% Quality guarantee.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Order Summary & Checkout Action -->
+            <div class="lg:col-span-5 space-y-4">
+              <!-- Free Delivery Progress Card -->
+              <template v-if="storeSettings.enable_free_delivery">
+                <div v-if="cartTotalPrice < storeSettings.free_delivery_min_order" class="bg-white border border-emerald-200 p-4 rounded-3xl shadow-2xs space-y-2">
+                  <div class="flex items-center justify-between text-xs font-black text-emerald-900">
+                    <span class="flex items-center gap-1.5">🚚 Free Delivery Goal</span>
+                    <span>₹{{ cartTotalPrice }} / ₹{{ storeSettings.free_delivery_min_order }}</span>
+                  </div>
+                  <div class="w-full bg-emerald-100 rounded-full h-2.5 overflow-hidden">
+                    <div 
+                      class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300"
+                      :style="{ width: Math.min(100, Math.round((cartTotalPrice / storeSettings.free_delivery_min_order) * 100)) + '%' }"
+                    ></div>
+                  </div>
+                  <p class="text-xs text-emerald-800 font-semibold leading-tight">
+                    Add items worth <strong>₹{{ Math.round(storeSettings.free_delivery_min_order - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> across Rajkot!
+                  </p>
+                </div>
+                <div v-else class="bg-emerald-50 border border-emerald-300 p-3.5 rounded-3xl text-xs font-black text-emerald-900 flex items-center gap-2 shadow-2xs">
+                  <span class="text-lg">🎉</span>
+                  <span>Congratulations! You unlocked FREE Delivery across Rajkot!</span>
+                </div>
+              </template>
+
+              <!-- Bill Details Card -->
+              <div class="bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 space-y-3.5">
+                <h3 class="font-black text-slate-900 text-sm sm:text-base pb-2 border-b border-slate-100">
+                  Bill Details (ઓર્ડર વિગત)
+                </h3>
+
+                <div class="space-y-2 text-xs text-slate-600">
+                  <div class="flex justify-between items-center">
+                    <span>Items Subtotal (કુલ રકમ)</span>
+                    <span class="font-bold text-slate-800">₹{{ cartTotalPrice }}</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span>Delivery Charges (ડિલિવરી ચાર્જ)</span>
+                    <span v-if="storeSettings.enable_free_delivery && cartTotalPrice >= (storeSettings.free_delivery_min_order || 499)" class="text-emerald-600 font-bold">
+                      FREE (મફત)
+                    </span>
+                    <span v-else class="text-slate-500 font-medium italic text-[11px]">
+                      Calculated on Checkout page (છેલ્લા પેજ પર)
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span>Standard Packing & Bags</span>
+                    <span class="text-emerald-600 font-bold">FREE (મફત)</span>
+                  </div>
+                  <div class="flex justify-between items-center text-base sm:text-lg font-black text-slate-900 pt-3 border-t border-slate-200">
+                    <span>Subtotal (કુલ રકમ)</span>
+                    <span class="text-emerald-700">₹{{ cartTotalPrice }}</span>
+                  </div>
+                </div>
+
+                <!-- Checkout Button -->
+                <button 
+                  v-if="!storeSettings.is_store_closed || (storeSettings.store_closure_type === 'tomorrow_only' && availableDeliveryOptions.length > 0) || (storeSettings.allow_advance_orders && availableDeliveryOptions.length > 0)"
+                  @click="goToCheckout" 
+                  class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-extrabold py-3.5 rounded-2xl shadow-md shadow-emerald-200 text-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
+                >
+                  <span>{{ editingCustomerOrder ? `Proceed to Confirm Updates (#${editingCustomerOrder.order_code})` : 'Proceed to Checkout' }} • ₹{{ cartTotalPrice }} ➔</span>
+                </button>
+                <div v-else class="bg-rose-50 border border-rose-200 p-3.5 rounded-2xl text-center space-y-1">
+                  <span class="text-rose-700 font-extrabold text-xs block">🛑 Store Temporarily Closed (દુકાન હાલ બંધ છે)</span>
+                  <span class="text-xs text-slate-600 block">{{ storeSettings.store_closed_reason }}</span>
+                  <span class="text-xs text-emerald-800 font-bold block">⏰ Orders Resume: {{ storeSettings.store_reopen_date }}</span>
+                </div>
+
+                <!-- Add More Button -->
+                <button 
+                  @click="goToShop" 
+                  class="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold py-2.5 rounded-2xl border border-slate-200 text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                >
+                  <span>+ Add More Vegetables (વધુ શાકભાજી ઉમેરો)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 4: DEDICATED FULL-PAGE CHECKOUT & DELIVERY (RESPONSIVE)   -->
+        <!-- ============================================================== -->
+        <div v-else-if="customerView === 'checkout'" class="space-y-6 animate-in fade-in duration-150">
+          
+          <!-- Top Navigation & Checkout Steps -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 sm:p-5 rounded-3xl border border-slate-200 shadow-2xs">
+            <button 
+              @click="goToCart" 
+              class="flex items-center gap-2 text-emerald-800 hover:text-emerald-950 font-extrabold text-xs sm:text-sm bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-2xl cursor-pointer transition-all self-start"
+            >
+              <span>←</span>
+              <span>Back to Basket (કાર્ટમાં પાછા જાઓ)</span>
+            </button>
+
+            <!-- Progress Steps -->
+            <div class="flex items-center gap-2 text-xs font-bold self-start sm:self-auto">
+              <div @click="goToCart" class="flex items-center gap-1.5 text-emerald-700 cursor-pointer">
+                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black">✓</span>
+                <span class="underline decoration-dotted">My Basket</span>
+              </div>
+              <span class="text-slate-300">➔</span>
+              <div class="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
+                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black">2</span>
+                <span>Delivery & Address</span>
+              </div>
+              <span class="text-slate-300 hidden xs:inline">➔</span>
+              <div class="hidden xs:flex items-center gap-1.5 text-slate-400">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black">3</span>
+                <span>Confirmed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Banner -->
+          <div class="bg-linear-to-r from-emerald-900 via-emerald-800 to-green-900 text-white rounded-3xl p-5 sm:p-7 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span class="text-2xl sm:text-3xl">🛵</span>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight">Doorstep Delivery Details (ડિલિવરી સરનામું)</h1>
+                <span class="bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full">
+                  DIRECT ROUTE
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-emerald-100">
+                Handpicked & packed by Chandreshbhai (ટામેટા વાળા) • Direct delivery from Gundavadi Main Hub, Rajkot
+              </p>
+            </div>
+          </div>
+
+          <!-- If Cart Empty Warning -->
+          <div v-if="cart.length === 0" class="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-2xs space-y-4 max-w-lg mx-auto">
+            <div class="text-4xl">🛒</div>
+            <h2 class="text-base font-extrabold text-slate-800">Your basket is empty</h2>
+            <p class="text-xs text-slate-500">Please add fresh vegetables to your basket before checkout.</p>
+            <button @click="goToShop" class="bg-emerald-600 text-white font-bold text-xs px-5 py-2.5 rounded-2xl shadow-xs cursor-pointer">
+              Browse Fresh Vegetables
+            </button>
+          </div>
+
+          <!-- Checkout Form & Summary Grid -->
+          <form v-else @submit.prevent="submitOrder" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Map + Customer Details + Slots + Payment -->
+            <div class="lg:col-span-7 space-y-5">
+              
+              <!-- SECTION 1: MAP & GPS -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="text-lg">🗺️</span>
+                    <div>
+                      <h3 class="text-xs sm:text-sm font-black text-slate-900">Pin Home Location (ગુંદાવડીથી રૂટ)</h3>
+                      <p class="text-[11px] text-slate-500">Drag marker or tap map to pin exact doorstep location</p>
+                    </div>
+                  </div>
+                  <button 
+                    type="button" 
+                    @click="detectLocationFree" 
+                    :disabled="locationLoading"
+                    class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <span v-if="locationLoading" class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span>{{ locationLoading ? 'Detecting...' : '🎯 Auto Detect GPS' }}</span>
+                  </button>
+                </div>
+
+                <!-- Leaflet Map Container -->
+                <div class="relative rounded-2xl overflow-hidden border border-emerald-300 shadow-inner">
+                  <div id="checkout-leaflet-map" class="w-full h-56 sm:h-64 z-0"></div>
+                  <div class="absolute bottom-2 left-2 right-2 z-10 bg-white/90 backdrop-blur-xs px-2.5 py-1.5 rounded-xl text-[10px] sm:text-xs text-slate-700 flex items-center justify-between shadow-xs border border-slate-200/60 pointer-events-none">
+                    <span class="flex items-center gap-1.5 font-bold text-emerald-800">
+                      <span>🏪 Gundavadi Hub</span>
+                      <span>➔</span>
+                      <span>📍 Your Pin</span>
+                    </span>
+                    <span class="text-slate-500">Drag pin or click map to move</span>
+                  </div>
+                </div>
+
+                <!-- Distance & Fee Strip -->
+                <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl flex items-center justify-between text-xs text-emerald-950 font-bold">
+                  <span class="flex items-center gap-1.5">
+                    <span>🛵 Delivery Distance:</span>
+                    <span class="text-emerald-700 font-black">{{ customerDistanceKm }} km</span>
+                    <span class="text-slate-500 font-normal hidden sm:inline">from Gundavadi Market Hub</span>
+                  </span>
+                  <span class="bg-emerald-600 text-white px-2.5 py-1 rounded-xl text-xs font-extrabold shadow-2xs">
+                    {{ computedDeliveryFee === 0 ? 'FREE DELIVERY' : 'Fee: ₹' + computedDeliveryFee }}
+                  </span>
+                </div>
+
+                <div v-if="orderForm.latitude && orderForm.longitude" class="text-[11px] text-emerald-700 font-semibold flex items-center justify-between px-1">
+                  <span>✓ Exact GPS: {{ String(orderForm.latitude).slice(0, 8) }}, {{ String(orderForm.longitude).slice(0, 8) }}</span>
+                  <span class="text-emerald-600">Reverse geocoded ✓</span>
+                </div>
+              </div>
+
+              <!-- SECTION 2: CUSTOMER CONTACT -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+                <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+                  <span>👤</span> Contact Information (ગ્રાહકની વિગત)
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Customer Name (તમારું પૂરું નામ) *</label>
+                    <input 
+                      v-model="orderForm.name" 
+                      type="text" 
+                      required 
+                      placeholder="e.g. Ramesh Patel" 
+                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (૧૦ અંકનો મોબાઈલ) *</label>
+                    <input 
+                      v-model="orderForm.phone" 
+                      type="tel" 
+                      required 
+                      placeholder="10-digit mobile number" 
+                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 3: STRUCTURED ADDRESS -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+                <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+                  <span>🏠</span> Delivery Address (સ્થળનું ચોક્કસ સરનામું)
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Flat / House No. / Building *</label>
+                    <input 
+                      v-model="orderForm.houseFlat" 
+                      @input="syncFullAddress"
+                      type="text" 
+                      :required="!orderForm.address"
+                      placeholder="e.g. Flat 302, Gokul Heights" 
+                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Landmark (ઓળખાણ - Optional)</label>
+                    <input 
+                      v-model="orderForm.landmark" 
+                      @input="syncFullAddress"
+                      type="text" 
+                      placeholder="e.g. Near Swaminarayan Temple" 
+                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Society / Street / Road (Auto-filled from map) *</label>
+                  <input 
+                    v-model="orderForm.streetRoad" 
+                    @input="syncFullAddress"
+                    type="text" 
+                    :required="!orderForm.address" 
+                    placeholder="e.g. Dhebar Road, Near Bhaktinagar Circle" 
+                    class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Final Delivery Address Preview (Editable)</label>
+                  <textarea 
+                    v-model="orderForm.address" 
+                    rows="2" 
+                    required 
+                    class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden leading-tight font-medium"
+                  ></textarea>
+                </div>
+              </div>
+
+              <!-- SECTION 4: DELIVERY TIME SLOTS -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                  <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+                    <span>⏰</span> Delivery Time Slot (ડિલિવરી સમય) *
+                  </h3>
+                  <span v-if="!isTodayClosed" class="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                    ⚡ Same-day till 6:30 PM
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div 
+                    v-for="s in availableDeliveryOptions" 
+                    :key="s.value"
+                    @click="orderForm.slot = s.value"
+                    :class="orderForm.slot === s.value ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
+                    class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-lg shrink-0">{{ s.isToday ? '⚡' : (s.isAdvance ? '📅' : '🌅') }}</span>
+                      <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 leading-tight truncate">
+                          {{ s.label.split('•')[0] ? s.label.split('•')[0].trim() : s.label }}
+                        </div>
+                        <div class="text-[11px] text-emerald-800 font-bold leading-tight mt-0.5 truncate">
+                          {{ s.label.split('•')[1] ? s.label.split('•')[1].trim() : '' }}
+                        </div>
+                      </div>
+                    </div>
+                    <div 
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
+                      :class="orderForm.slot === s.value ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
+                    >
+                      <span v-if="orderForm.slot === s.value" class="text-[10px] font-black">✓</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Notices -->
+                <p v-if="storeSettings.is_store_closed && storeSettings.store_closure_type === 'tomorrow_only'" class="text-xs text-amber-800 font-semibold flex items-center gap-1.5">
+                  <span>📅</span> Notice: Tomorrow is closed (Market Holiday). Showing advance booking slots!
+                </p>
+                <p v-else-if="storeSettings.is_store_closed && storeSettings.store_closure_type === 'holiday_advance'" class="text-xs text-rose-800 font-semibold flex items-center gap-1.5">
+                  <span>🏖️</span> Notice: Store reopening on {{ storeSettings.store_reopen_date }}. Advance booking active!
+                </p>
+                <p v-else-if="isTodayClosed" class="text-xs text-amber-800 font-semibold flex items-center gap-1.5">
+                  <span>🌙</span> Today's orders closed at 6:30 PM. Booking for Tomorrow's fresh harvest!
+                </p>
+              </div>
+
+              <!-- SECTION 5: PAYMENT METHOD -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3">
+                <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-2">
+                  <span>💳</span> Payment Method (ચૂકવણી પદ્ધતિ) *
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div 
+                    @click="orderForm.paymentMethod = 'Cash on Delivery'"
+                    :class="orderForm.paymentMethod === 'Cash on Delivery' ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
+                    class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-lg shrink-0">💵</span>
+                      <div class="min-w-0">
+                        <span class="block font-bold text-slate-900 truncate">Cash on Delivery (COD)</span>
+                        <span class="text-[11px] text-slate-500 font-medium block truncate">Pay cash upon delivery</span>
+                      </div>
+                    </div>
+                    <div 
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
+                      :class="orderForm.paymentMethod === 'Cash on Delivery' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
+                    >
+                      <span v-if="orderForm.paymentMethod === 'Cash on Delivery'" class="text-[10px] font-black">✓</span>
+                    </div>
+                  </div>
+
+                  <div 
+                    @click="orderForm.paymentMethod = 'UPI on Delivery'"
+                    :class="orderForm.paymentMethod === 'UPI on Delivery' ? 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
+                    class="p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-lg shrink-0">📱</span>
+                      <div class="min-w-0">
+                        <span class="block font-bold text-slate-900 truncate">UPI on Delivery</span>
+                        <span class="text-[11px] text-slate-500 font-medium block truncate">GPay / PhonePe / QR Code</span>
+                      </div>
+                    </div>
+                    <div 
+                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
+                      :class="orderForm.paymentMethod === 'UPI on Delivery' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
+                    >
+                      <span v-if="orderForm.paymentMethod === 'UPI on Delivery'" class="text-[10px] font-black">✓</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Order Preview & Confirm CTA -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 space-y-4">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <h3 class="font-black text-slate-900 text-sm sm:text-base">
+                    Order Summary (ઓર્ડર વિગત)
+                  </h3>
+                  <button type="button" @click="goToCart" class="text-xs text-emerald-700 hover:underline font-bold cursor-pointer">
+                    Edit Basket
+                  </button>
+                </div>
+
+                <!-- Compact Cart Items List -->
+                <div class="space-y-2.5 max-h-56 overflow-y-auto divide-y divide-slate-100 pr-1">
+                  <div 
+                    v-for="item in cart" 
+                    :key="item.cartKey" 
+                    class="flex items-center justify-between gap-2.5 pt-2 first:pt-0"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <img 
+                        :src="item.image || getFallbackImage(item.name)" 
+                        :alt="item.name"
+                        class="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-50"
+                      />
+                      <div class="min-w-0">
+                        <h4 class="font-extrabold text-xs text-slate-800 truncate">{{ item.name }}</h4>
+                        <p class="text-[10px] text-slate-500 font-semibold">
+                          {{ item.qty }} × ₹{{ item.price }} / {{ item.unit }}
+                        </p>
+                      </div>
+                    </div>
+                    <span class="font-black text-xs text-slate-900 shrink-0">
+                      ₹{{ item.price * item.qty }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Total Breakdown -->
+                <div class="space-y-2 text-xs text-slate-600 pt-3 border-t border-slate-100">
+                  <div class="flex justify-between items-center">
+                    <span>Items Subtotal</span>
+                    <span class="font-bold text-slate-800">₹{{ cartTotalPrice }}</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span>Delivery Fee ({{ customerDistanceKm }} km from Gundavadi)</span>
+                    <span :class="computedDeliveryFee === 0 ? 'text-emerald-600 font-bold' : 'text-slate-800 font-bold'">
+                      {{ computedDeliveryFee === 0 ? 'FREE' : '₹' + computedDeliveryFee }}
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center text-base sm:text-lg font-black text-slate-900 pt-2 border-t border-slate-200">
+                    <span>Grand Total (કુલ રકમ)</span>
+                    <span class="text-emerald-700">₹{{ grandTotal }}</span>
+                  </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                  type="submit" 
+                  :disabled="orderSubmitting"
+                  class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-black rounded-2xl text-sm sm:text-base shadow-md shadow-emerald-200 transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <span v-if="orderSubmitting" class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <span>{{ editingCustomerOrder ? `Save Updates to Order #${editingCustomerOrder.order_code}` : 'Confirm Order (ઓર્ડર કન્ફર્મ કરો)' }} • ₹{{ grandTotal }} 🚀</span>
+                </button>
+
+                <!-- Reassurance -->
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-center space-y-1">
+                  <p class="text-[11px] font-bold text-slate-800">
+                    🔒 100% Quality Guaranteed by Chandreshbhai (ટામેટા વાળા)
+                  </p>
+                  <p class="text-[10px] text-slate-500">
+                    Verify fresh vegetables at doorstep, then pay via Cash or UPI!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 5: DEDICATED FULL-PAGE ORDER CONFIRMED SCREEN (RESPONSIVE)-->
+        <!-- ============================================================== -->
+        <div v-else-if="customerView === 'order_confirmed'" class="space-y-6 animate-in fade-in duration-150">
+          <div class="max-w-2xl mx-auto space-y-5">
+            <!-- Big Celebration Card -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 text-center border border-emerald-200 shadow-lg space-y-4 relative overflow-hidden">
+              <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600"></div>
+
+              <div class="w-20 h-20 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner animate-bounce">
+                🎉
+              </div>
+
+              <div class="space-y-1">
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                  Order Successfully Placed
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+                  ઓર્ડર સફળતાપૂર્વક કન્ફર્મ થયો!
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                  Thank you for choosing Balaji Fresh Mart. Chandreshbhai (ટામેટા વાળા) has received your order!
+                </p>
+              </div>
+
+              <!-- Order Code Banner -->
+              <div v-if="lastConfirmedOrder" class="bg-emerald-50/90 border border-emerald-300 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-800 block">Your Order ID</span>
+                  <span class="text-lg sm:text-xl font-black text-emerald-950 font-mono tracking-wide">
+                    #{{ lastConfirmedOrder.order_code }}
+                  </span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-800 block">Total Amount</span>
+                  <span class="text-lg sm:text-xl font-black text-emerald-700">
+                    ₹{{ lastConfirmedOrder.total_amount }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Delivery Details Preview -->
+              <div v-if="lastConfirmedOrder" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left space-y-2.5 text-xs text-slate-700">
+                <div class="flex items-start gap-2">
+                  <span class="text-base shrink-0">⏰</span>
+                  <div>
+                    <span class="font-bold text-slate-900 block">Delivery Time Slot:</span>
+                    <span class="text-emerald-800 font-extrabold">{{ lastConfirmedOrder.delivery_slot }}</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="text-base shrink-0">📍</span>
+                  <div>
+                    <span class="font-bold text-slate-900 block">Delivery Address:</span>
+                    <span class="text-slate-800">{{ lastConfirmedOrder.delivery_address }}</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="text-base shrink-0">💵</span>
+                  <div>
+                    <span class="font-bold text-slate-900 block">Payment Method:</span>
+                    <span class="text-slate-800">{{ lastConfirmedOrder.payment_method || 'Cash / UPI on Delivery' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Action Buttons -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button 
+                  @click="goToMyOrders" 
+                  class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-md shadow-emerald-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>📦 Track Order Status (ઓર્ડર ટ્રેક કરો)</span>
+                </button>
+
+                <button 
+                  @click="goToShop" 
+                  class="w-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-2xl border border-slate-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>🥦 Continue Shopping (શાકભાજી ખરીદો)</span>
+                </button>
+
+                <!-- Immediate Edit Button on Order Placed Screen -->
+                <button 
+                  v-if="lastConfirmedOrder && !isOrderCutoffPassed(lastConfirmedOrder)"
+                  @click="startEditingOrder(lastConfirmedOrder)" 
+                  class="sm:col-span-2 w-full bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-950 font-black text-xs sm:text-sm py-3 px-4 rounded-2xl border border-amber-300 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                >
+                  <span>✏️</span>
+                  <span>Edit Items in This Order (આ ઓર્ડરમાં શાકભાજી સુધારો)</span>
+                </button>
+              </div>
+
+              <!-- Support Notice -->
+              <div class="pt-2 text-[11px] text-slate-500">
+                Questions about your delivery? Call Gundavadi Hub at 
+                <a :href="'tel:' + storeSettings.support_phone" class="text-emerald-700 font-bold underline">
+                  +91 {{ storeSettings.support_phone }}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
 
       <!-- BLINKIT / ZOMATO STYLE FLOATING BOTTOM CART BAR (ALL SCREENS: MOBILE, TABLET & DESKTOP) -->
       <div 
-        v-if="cartTotalCount > 0" 
-        class="fixed bottom-[68px] md:bottom-6 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 w-auto md:w-full md:max-w-xl animate-in slide-in-from-bottom-5 duration-200"
+        v-if="cartTotalCount > 0 && customerView === 'shop' && !isKeyboardOpen" 
+        class="floating-cart-bar fixed bottom-[68px] md:bottom-6 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 w-auto md:w-full md:max-w-xl animate-in slide-in-from-bottom-5 duration-200"
       >
         <div 
-          @click="isCartOpen = true"
+          @click="goToCart"
           class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-green-700 text-white p-3 sm:p-3.5 rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-emerald-400/50 flex items-center justify-between gap-3 cursor-pointer select-none hover:shadow-emerald-900/30 active:scale-99 transition-all"
         >
           <!-- Left: Cart Icon, Count & Total Price -->
@@ -3017,7 +3836,7 @@
                 </span>
                 <span class="text-emerald-300">•</span>
                 <span class="font-black text-sm sm:text-base text-amber-300 shrink-0">
-                  ₹{{ grandTotal }}
+                  ₹{{ cartTotalPrice }}
                 </span>
               </div>
               <p class="text-[10px] sm:text-xs text-emerald-100 font-medium truncate">
@@ -3028,7 +3847,7 @@
 
           <!-- Right: Proceed Action Button (Blinkit / Zomato Style) -->
           <button 
-            @click.stop="isCartOpen = true" 
+            @click.stop="goToCart" 
             class="bg-white hover:bg-emerald-50 text-emerald-900 font-black text-xs sm:text-sm px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-md flex items-center gap-1.5 cursor-pointer shrink-0 transition-transform active:scale-95"
           >
             <span>View Cart</span>
@@ -3038,55 +3857,63 @@
       </div>
 
       <!-- MOBILE BOTTOM APP BAR (BLINKIT / ZEPTO PRODUCTION STYLE) -->
-      <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 flex items-center justify-around h-15 safe-bottom shadow-[0_-4px_25px_rgba(0,0,0,0.07)] text-[10px] font-bold">
+      <nav 
+        v-show="!isKeyboardOpen"
+        class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 flex items-center justify-around h-16 safe-bottom shadow-[0_-4px_25px_rgba(0,0,0,0.07)] text-[10px] transition-all duration-150"
+      >
         <button 
           @click="goToShop(); window.scrollTo({ top: 0, behavior: 'smooth' })" 
-          :class="customerView === 'shop' ? 'text-emerald-700' : 'text-slate-500 hover:text-emerald-700'"
-          class="flex flex-col items-center justify-center flex-1 h-full cursor-pointer transition-colors relative py-1"
+          :class="customerView === 'shop' ? 'text-emerald-700 font-black' : 'text-slate-500 hover:text-emerald-700 font-semibold'"
+          class="flex flex-col items-center justify-center flex-1 h-full cursor-pointer transition-colors pt-1.5 pb-1 relative"
         >
-          <span class="text-lg">🥦</span>
-          <span class="mt-0.5 leading-tight">Shop (શાક)</span>
-          <span v-if="customerView === 'shop'" class="absolute bottom-1 w-6 h-0.5 bg-emerald-600 rounded-full"></span>
+          <span class="text-lg leading-none">🥦</span>
+          <span class="mt-1 leading-none tracking-tight">Shop (શાક)</span>
+          <span v-if="customerView === 'shop'" class="w-5 h-0.5 bg-emerald-600 rounded-full mt-1"></span>
+          <span v-else class="w-5 h-0.5 bg-transparent mt-1"></span>
         </button>
 
         <button 
           @click="focusMobileSearch" 
-          class="flex flex-col items-center justify-center text-slate-500 hover:text-emerald-700 flex-1 h-full cursor-pointer transition-colors py-1"
+          class="flex flex-col items-center justify-center text-slate-500 hover:text-emerald-700 font-semibold flex-1 h-full cursor-pointer transition-colors pt-1.5 pb-1 relative"
         >
-          <span class="text-lg">🔍</span>
-          <span class="mt-0.5 leading-tight">Search (શોધો)</span>
+          <span class="text-lg leading-none">🔍</span>
+          <span class="mt-1 leading-none tracking-tight">Search (શોધો)</span>
+          <span class="w-5 h-0.5 bg-transparent mt-1"></span>
         </button>
 
         <button 
           @click="goToMyOrders" 
-          :class="customerView === 'my_orders' ? 'text-emerald-700' : 'text-slate-500 hover:text-emerald-700'"
-          class="flex flex-col items-center justify-center flex-1 h-full relative cursor-pointer transition-colors py-1"
+          :class="customerView === 'my_orders' ? 'text-emerald-700 font-black' : 'text-slate-500 hover:text-emerald-700 font-semibold'"
+          class="flex flex-col items-center justify-center flex-1 h-full relative cursor-pointer transition-colors pt-1.5 pb-1"
         >
-          <span class="text-lg">📦</span>
-          <span class="mt-0.5 leading-tight">Orders (ઓર્ડર)</span>
-          <span v-if="currentUser && customerOrders.length > 0" class="absolute top-1 right-3 sm:right-6 bg-emerald-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+          <span class="text-lg leading-none">📦</span>
+          <span class="mt-1 leading-none tracking-tight">Orders (ઓર્ડર)</span>
+          <span v-if="currentUser && customerOrders.length > 0" class="absolute top-1.5 right-3 sm:right-6 bg-emerald-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
             {{ customerOrders.length }}
           </span>
-          <span v-if="customerView === 'my_orders'" class="absolute bottom-1 w-6 h-0.5 bg-emerald-600 rounded-full"></span>
+          <span v-if="customerView === 'my_orders'" class="w-5 h-0.5 bg-emerald-600 rounded-full mt-1"></span>
+          <span v-else class="w-5 h-0.5 bg-transparent mt-1"></span>
         </button>
 
         <button 
-          @click="isCartOpen = true" 
-          class="flex flex-col items-center justify-center text-slate-500 hover:text-emerald-700 flex-1 h-full relative cursor-pointer transition-colors py-1"
+          @click="goToCart" 
+          :class="(customerView === 'cart' || customerView === 'checkout') ? 'text-emerald-700 font-black' : 'text-slate-500 hover:text-emerald-700 font-semibold'"
+          class="flex flex-col items-center justify-center flex-1 h-full relative cursor-pointer transition-colors pt-1.5 pb-1"
         >
-          <span class="text-lg">🛍️</span>
-          <span class="mt-0.5 leading-tight">Cart (કાર્ટ)</span>
-          <span v-if="cartTotalCount > 0" class="absolute top-1 right-3 sm:right-6 bg-amber-500 text-white text-[9px] font-black px-1 min-w-[16px] h-4 rounded-full flex items-center justify-center shadow-xs">
+          <span class="text-lg leading-none">🛍️</span>
+          <span class="mt-1 leading-none tracking-tight">Cart (કાર્ટ)</span>
+          <span v-if="cartTotalCount > 0" class="absolute top-1.5 right-3 sm:right-6 bg-amber-500 text-white text-[9px] font-black px-1 min-w-[16px] h-4 rounded-full flex items-center justify-center shadow-xs">
             {{ cartTotalCount }}
           </span>
+          <span v-if="customerView === 'cart' || customerView === 'checkout'" class="w-5 h-0.5 bg-emerald-600 rounded-full mt-1"></span>
+          <span v-else class="w-5 h-0.5 bg-transparent mt-1"></span>
         </button>
       </nav>
 
-      <!-- Customer Footer -->
-      <footer class="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+      <!-- Customer Footer (Fixed on Bottom with mt-auto) -->
+      <footer class="mt-auto border-t border-slate-200 bg-white py-6 pb-24 md:pb-6 text-center text-xs text-slate-500 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="flex items-center gap-1.5 flex-wrap justify-center sm:justify-start">
-            <span class="text-base">🥬</span>
+          <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
             <span class="font-bold text-slate-800">Balaji Fresh Mart</span>
             <span class="font-semibold text-emerald-800">• Founded by Chandreshbhai (ટામેટા વાળા)</span>
             <span>• Gundavadi Main Market, Rajkot (ગુંદાવડી, રાજકોટ)</span>
@@ -3108,9 +3935,9 @@
     <!-- ============================================================== -->
     <div 
       v-if="isAuthModalOpen" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <button 
           @click="isAuthModalOpen = false" 
@@ -3152,8 +3979,9 @@
               </div>
             </div>
 
-            <div v-if="authError" class="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
-              {{ authError }}
+            <div v-if="authError" class="p-3 bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-2xl flex items-center gap-2.5 shadow-2xs animate-in fade-in duration-150">
+              <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 text-xs font-black">✕</span>
+              <span class="font-bold leading-tight">{{ authError }}</span>
             </div>
 
             <button 
@@ -3175,19 +4003,25 @@
               <button type="button" @click="authStep = 'phone'" class="text-emerald-700 underline font-bold">Change</button>
             </div>
 
-            <div v-if="devOtpHint" class="bg-amber-50 border border-amber-200 p-1.5 rounded-lg text-[11px] text-amber-900 font-semibold text-center">
-              🔑 Demo OTP: <span class="text-emerald-800 font-black text-xs">{{ devOtpHint }}</span>
+            <div v-if="devOtpHint" class="bg-amber-50 border border-amber-200 p-2 rounded-xl text-xs text-amber-900 font-semibold flex items-center justify-between shadow-2xs">
+              <span>🔑 Demo OTP: <strong class="text-emerald-800 text-sm font-black">{{ devOtpHint }}</strong></span>
+              <button type="button" @click="authOtp = devOtpHint" class="text-[11px] bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors">
+                Auto-fill
+              </button>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter OTP Code *</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 4-Digit OTP Code *</label>
               <input 
                 v-model="authOtp" 
+                @input="authOtp = authOtp.replace(/\D/g, '').slice(0, 4)"
                 type="text" 
-                maxlength="6" 
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="4" 
                 required 
-                placeholder="Enter OTP" 
-                class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
+                placeholder="1234" 
+                class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-mono"
               />
             </div>
 
@@ -3213,8 +4047,9 @@
               />
             </div>
 
-            <div v-if="authError" class="p-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
-              {{ authError }}
+            <div v-if="authError" class="p-3 bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-2xl flex items-center gap-2.5 shadow-2xs animate-in fade-in duration-150">
+              <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 text-xs font-black">✕</span>
+              <span class="font-bold leading-tight">{{ authError }}</span>
             </div>
 
             <button 
@@ -3252,8 +4087,9 @@
               />
             </div>
 
-            <div v-if="authError" class="p-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
-              {{ authError }}
+            <div v-if="authError" class="p-3 bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-2xl flex items-center gap-2.5 shadow-2xs animate-in fade-in duration-150">
+              <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 text-xs font-black">✕</span>
+              <span class="font-bold leading-tight">{{ authError }}</span>
             </div>
 
             <button 
@@ -3285,24 +4121,31 @@
               <button type="button" @click="authStep = 'login_password'" class="text-emerald-700 underline font-bold">Use Password</button>
             </div>
 
-            <div v-if="devOtpHint" class="bg-amber-50 border border-amber-200 p-1.5 rounded-lg text-[11px] text-amber-900 font-semibold text-center">
-              🔑 Demo OTP: <span class="text-emerald-800 font-black text-xs">{{ devOtpHint }}</span>
+            <div v-if="devOtpHint" class="bg-amber-50 border border-amber-200 p-2 rounded-xl text-xs text-amber-900 font-semibold flex items-center justify-between shadow-2xs">
+              <span>🔑 Demo OTP: <strong class="text-emerald-800 text-sm font-black">{{ devOtpHint }}</strong></span>
+              <button type="button" @click="authOtp = devOtpHint" class="text-[11px] bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors">
+                Auto-fill
+              </button>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter OTP Code *</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 4-Digit OTP Code *</label>
               <input 
                 v-model="authOtp" 
+                @input="authOtp = authOtp.replace(/\D/g, '').slice(0, 4)"
                 type="text" 
-                maxlength="6" 
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="4" 
                 required 
-                placeholder="Enter OTP" 
-                class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
+                placeholder="1234" 
+                class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-mono"
               />
             </div>
 
-            <div v-if="authError" class="p-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
-              {{ authError }}
+            <div v-if="authError" class="p-3 bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-2xl flex items-center gap-2.5 shadow-2xs animate-in fade-in duration-150">
+              <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 text-xs font-black">✕</span>
+              <span class="font-bold leading-tight">{{ authError }}</span>
             </div>
 
             <button 
@@ -3323,19 +4166,25 @@
               Reset password for: <strong>+91 {{ authPhone }}</strong>
             </div>
 
-            <div v-if="devOtpHint" class="bg-amber-50 border border-amber-200 p-1.5 rounded-lg text-[11px] text-amber-900 font-semibold text-center">
-              🔑 Demo OTP: <span class="text-emerald-800 font-black text-xs">{{ devOtpHint }}</span>
+            <div v-if="devOtpHint" class="bg-amber-50 border border-amber-200 p-2 rounded-xl text-xs text-amber-900 font-semibold flex items-center justify-between shadow-2xs">
+              <span>🔑 Demo OTP: <strong class="text-emerald-800 text-sm font-black">{{ devOtpHint }}</strong></span>
+              <button type="button" @click="authOtp = devOtpHint" class="text-[11px] bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors">
+                Auto-fill
+              </button>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter OTP Code *</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 4-Digit OTP Code *</label>
               <input 
                 v-model="authOtp" 
+                @input="authOtp = authOtp.replace(/\D/g, '').slice(0, 4)"
                 type="text" 
-                maxlength="6" 
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="4" 
                 required 
-                placeholder="Enter OTP" 
-                class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
+                placeholder="1234" 
+                class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-mono"
               />
             </div>
 
@@ -3350,8 +4199,9 @@
               />
             </div>
 
-            <div v-if="authError" class="p-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
-              {{ authError }}
+            <div v-if="authError" class="p-3 bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-2xl flex items-center gap-2.5 shadow-2xs animate-in fade-in duration-150">
+              <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 text-xs font-black">✕</span>
+              <span class="font-bold leading-tight">{{ authError }}</span>
             </div>
 
             <button 
@@ -3374,9 +4224,9 @@
     <!-- ============================================================== -->
     <div 
       v-if="isProfileModalOpen && currentUser" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-sm sm:max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-sm sm:max-w-lg w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <button 
           @click="isProfileModalOpen = false" 
@@ -3471,492 +4321,13 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- MODAL 3: CART BASKET                                           -->
-    <!-- ============================================================== -->
-    <div 
-      v-if="isCartOpen" 
-      class="fixed inset-0 z-50 overflow-hidden"
-    >
-      <div 
-        @click="isCartOpen = false" 
-        class="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
-      ></div>
-
-      <div class="fixed inset-y-0 right-0 max-w-full flex">
-        <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
-          
-          <!-- Pinned Basket Header (Fully Responsive, High Polish) -->
-          <div class="px-3.5 py-3 sm:px-5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/95 sticky top-0 z-10 shrink-0">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="text-xl sm:text-2xl shrink-0 select-none">🛍️</span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h2 class="font-black text-slate-900 text-sm sm:text-base leading-tight truncate">My Fresh Basket</h2>
-                  <span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.2 rounded-full hidden xs:inline-block">શાકભાજીની થેલી</span>
-                </div>
-                <p class="text-[11px] text-slate-500 font-medium leading-tight mt-0.5 truncate">
-                  <span class="font-bold text-emerald-700">{{ cartTotalCount }} fresh items</span> • Gundavadi Hub
-                </p>
-              </div>
-            </div>
-
-            <!-- Header Actions: Clear All & Close Button -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button 
-                v-if="cart.length > 0"
-                @click="clearFullCart" 
-                class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 hover:border-rose-600 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs whitespace-nowrap shrink-0 active:scale-95"
-                title="Clear all items from basket"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-                <span>Clear All</span>
-              </button>
-              <button 
-                @click="isCartOpen = false" 
-                class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xs font-bold cursor-pointer transition-all shrink-0 active:scale-95"
-                title="Close"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-
-          <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 divide-y divide-slate-100">
-            <div v-if="cart.length === 0" class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
-              <div class="text-5xl mb-3">🛒</div>
-              <h3 class="font-bold text-slate-700 text-base">Your Basket is Empty</h3>
-              <p class="text-xs text-slate-500 mt-1 mb-4">Add fresh farm vegetables & fruits from Gundavadi Hub!</p>
-              <button 
-                @click="isCartOpen = false" 
-                class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer"
-              >
-                Browse Items
-              </button>
-            </div>
-
-            <div v-else class="space-y-3">
-              <div 
-                v-for="item in cart" 
-                :key="item.cartKey" 
-                class="flex items-center justify-between gap-2.5 pt-3 first:pt-0"
-              >
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <img 
-                    :src="item.image || getFallbackImage(item.name)" 
-                    :alt="item.name"
-                    class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-50"
-                  />
-                  <div class="min-w-0">
-                    <h4 class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">{{ item.name }}</h4>
-                    <p class="text-[10px] sm:text-xs text-slate-500 font-semibold">
-                      ₹{{ item.price }} / {{ item.unit }}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                  <div class="flex items-center bg-emerald-600 text-white rounded-lg overflow-hidden shadow-2xs">
-                    <button 
-                      @click="decreaseCartByKey(item.cartKey)" 
-                      class="px-2 py-0.5 text-xs font-black hover:bg-emerald-700 cursor-pointer"
-                      title="Decrease"
-                    >
-                      −
-                    </button>
-                    <input 
-                      type="number" 
-                      :value="item.qty" 
-                      @change="updateCartItemQty(item.cartKey, $event.target.value)"
-                      class="w-10 text-center bg-emerald-700 text-white font-black text-xs py-0.5 outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      min="1"
-                      max="99"
-                      title="Type exact quantity and press Enter"
-                    />
-                    <button 
-                      @click="increaseCartByKey(item.cartKey)" 
-                      class="px-2 py-0.5 text-xs font-black hover:bg-emerald-700 cursor-pointer"
-                      title="Increase"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <span class="font-black text-xs sm:text-sm text-slate-800 min-w-[44px] text-right">
-                    ₹{{ item.price * item.qty }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Checkout Strip -->
-          <div v-if="cart.length > 0" class="p-3.5 sm:p-5 border-t border-slate-200 bg-slate-50 space-y-2.5">
-            <!-- Free Delivery Progress Bar (Only when Free Delivery is enabled by Admin) -->
-            <template v-if="storeSettings.enable_free_delivery">
-              <div v-if="cartTotalPrice < storeSettings.free_delivery_min_order" class="bg-emerald-50/90 border border-emerald-200 p-2.5 rounded-2xl space-y-1.5">
-                <div class="flex items-center justify-between text-xs font-black text-emerald-800">
-                  <span class="flex items-center gap-1">🚚 Free Delivery Progress</span>
-                  <span>₹{{ cartTotalPrice }} / ₹{{ storeSettings.free_delivery_min_order }}</span>
-                </div>
-                <div class="w-full bg-emerald-200/60 rounded-full h-2 overflow-hidden">
-                  <div 
-                    class="bg-emerald-600 h-2 rounded-full transition-all duration-300"
-                    :style="{ width: Math.min(100, Math.round((cartTotalPrice / storeSettings.free_delivery_min_order) * 100)) + '%' }"
-                  ></div>
-                </div>
-                <p class="text-[10px] text-emerald-700 font-semibold leading-tight">
-                  Add items worth <strong>₹{{ Math.round(storeSettings.free_delivery_min_order - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> across Rajkot!
-                </p>
-              </div>
-              <div v-else class="bg-emerald-100/90 border border-emerald-300 p-2 rounded-2xl text-xs font-black text-emerald-900 flex items-center gap-1.5">
-                <span>🎉</span>
-                <span>Congratulations! You unlocked FREE Delivery across Rajkot!</span>
-              </div>
-            </template>
-            <template v-else>
-              <div class="bg-slate-100/90 border border-slate-200 p-2 rounded-2xl text-xs font-bold text-slate-700 flex items-center justify-between">
-                <span class="flex items-center gap-1">🛵 Distance Delivery Fee</span>
-                <span class="text-emerald-700 font-black">Base ₹{{ storeSettings.delivery_base_fee }} + KM</span>
-              </div>
-            </template>
-
-            <div class="space-y-1 text-xs text-slate-600 pt-1">
-              <div class="flex justify-between">
-                <span>Items Subtotal</span>
-                <span class="font-bold text-slate-800">₹{{ cartTotalPrice }}</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>Estimated Delivery Fee</span>
-                <span :class="computedDeliveryFee === 0 ? 'text-emerald-600 font-bold' : 'text-slate-800 font-bold'">
-                  {{ computedDeliveryFee === 0 ? 'FREE' : '₹' + computedDeliveryFee }}
-                </span>
-              </div>
-              <div class="flex justify-between text-sm sm:text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
-                <span>Total Amount to Pay</span>
-                <span class="text-emerald-700">₹{{ grandTotal }}</span>
-              </div>
-            </div>
-
-            <button 
-              v-if="!storeSettings.is_store_closed || (storeSettings.store_closure_type === 'tomorrow_only' && availableDeliveryOptions.length > 0) || (storeSettings.allow_advance_orders && availableDeliveryOptions.length > 0)"
-              @click="openCheckout" 
-              class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-extrabold py-3 rounded-2xl shadow-md shadow-emerald-200 text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Proceed to Checkout (ઓર્ડર કરો) ➔</span>
-            </button>
-            <div v-else class="bg-rose-50 border border-rose-200 p-3 rounded-2xl text-center space-y-1">
-              <span class="text-rose-700 font-extrabold text-xs block">🛑 Store Temporarily Closed (દુકાન હાલ બંધ છે)</span>
-              <span class="text-[11px] text-slate-600 block">{{ storeSettings.store_closed_reason }}</span>
-              <span class="text-[10px] text-emerald-800 font-bold block">⏰ Orders Resume: {{ storeSettings.store_reopen_date }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============================================================== -->
-    <!-- MODAL 4: CHECKOUT, INTERACTIVE MAP & ROUTE FROM GUNDAVADI       -->
-    <!-- ============================================================== -->
-    <div 
-      v-if="isCheckoutModalOpen" 
-      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs"
-    >
-      <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[94vh] sm:max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-        <!-- Mobile Bottom Sheet Drag Pill -->
-        <div class="w-12 h-1 bg-slate-300 rounded-full mx-auto mt-2 sm:hidden shrink-0"></div>
-        
-        <!-- Pinned Modal Header -->
-        <div class="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
-              🛵
-            </div>
-            <div>
-              <h2 class="font-black text-slate-800 text-sm sm:text-base leading-tight">Gundavadi Hub Doorstep Delivery</h2>
-              <p class="text-[10px] sm:text-xs text-slate-500">Handpicked & packed by Chandreshbhai (ટામેટા વાળા) • Gundavadi</p>
-            </div>
-          </div>
-          <button 
-            @click="isCheckoutModalOpen = false" 
-            class="text-slate-400 hover:text-slate-600 text-xl font-bold p-1 cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
-
-        <!-- Scrollable Form Body & Pinned Footer -->
-        <form @submit.prevent="submitOrder" class="flex flex-col flex-1 overflow-hidden min-h-0">
-          <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5">
-            
-            <!-- SECTION 1: INTERACTIVE MAP & ROUTE FROM GUNDAVADI -->
-            <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl space-y-2">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] sm:text-xs font-black text-emerald-950 flex items-center gap-1.5">
-                  <span>🗺️</span> Pin Home Location (ગુંદાવડીથી રૂટ)
-                </span>
-                <button 
-                  type="button" 
-                  @click="detectLocationFree" 
-                  :disabled="locationLoading"
-                  class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer shrink-0"
-                >
-                  <span v-if="locationLoading" class="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                  <span>{{ locationLoading ? 'Detecting...' : '🎯 Auto Detect GPS' }}</span>
-                </button>
-              </div>
-
-              <!-- Leaflet Map Container -->
-              <div class="relative rounded-2xl overflow-hidden border border-emerald-300 shadow-inner">
-                <div id="checkout-leaflet-map" class="w-full h-44 sm:h-52 z-0"></div>
-                <div class="absolute bottom-2 left-2 right-2 z-10 bg-white/90 backdrop-blur-xs px-2 py-1 rounded-xl text-[10px] text-slate-700 flex items-center justify-between shadow-xs border border-slate-200/60 pointer-events-none">
-                  <span class="flex items-center gap-1 font-semibold text-emerald-800">
-                    <span>🏪 Gundavadi Hub</span>
-                    <span>➔</span>
-                    <span>📍 Your Pin</span>
-                  </span>
-                  <span class="text-slate-500">Drag pin or click map to move</span>
-                </div>
-              </div>
-
-              <!-- Distance & Delivery Fee Strip -->
-              <div class="bg-white/90 border border-emerald-200/80 p-2 rounded-xl flex items-center justify-between text-[11px] text-emerald-900 font-bold">
-                <span class="flex items-center gap-1">
-                  <span>🛵 Distance:</span>
-                  <span class="text-emerald-700 font-black">{{ customerDistanceKm }} km</span>
-                  <span class="text-slate-400 font-normal">from Gundavadi</span>
-                </span>
-                <span class="bg-emerald-600 text-white px-2 py-0.5 rounded-lg text-[10px] font-extrabold shadow-2xs">
-                  {{ computedDeliveryFee === 0 ? 'FREE DELIVERY' : 'Fee: ₹' + computedDeliveryFee }}
-                </span>
-              </div>
-
-              <div v-if="orderForm.latitude && orderForm.longitude" class="text-[10px] text-emerald-700 font-semibold flex items-center justify-between">
-                <span>✓ Exact GPS: {{ String(orderForm.latitude).slice(0, 8) }}, {{ String(orderForm.longitude).slice(0, 8) }}</span>
-                <span class="text-emerald-600">Reverse geocoded ✓</span>
-              </div>
-            </div>
-
-            <!-- SECTION 2: CUSTOMER NAME & PHONE -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Customer Name (નામ) *</label>
-                <input 
-                  v-model="orderForm.name" 
-                  type="text" 
-                  required 
-                  placeholder="e.g. Ramesh Patel" 
-                  class="w-full px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Mobile Number (મોબાઈલ) *</label>
-                <input 
-                  v-model="orderForm.phone" 
-                  type="tel" 
-                  required 
-                  placeholder="10-digit mobile" 
-                  class="w-full px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                />
-              </div>
-            </div>
-
-            <!-- SECTION 3: STRUCTURED ADDRESS FIELDS WITH AUTO-FILL & CUSTOMER EDIT -->
-            <div class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-              <span class="block text-[11px] font-black text-slate-800">
-                🏠 Doorstep Address (સ્થળનું ચોક્કસ સરનામું)
-              </span>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Flat / House No. / Building *</label>
-                  <input 
-                    v-model="orderForm.houseFlat" 
-                    @input="syncFullAddress"
-                    type="text" 
-                    required 
-                    placeholder="e.g. Flat 302, Gokul Heights" 
-                    class="w-full px-2.5 py-1.5 text-xs border border-slate-300 bg-white rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Landmark (ઓળખાણ - Optional)</label>
-                  <input 
-                    v-model="orderForm.landmark" 
-                    @input="syncFullAddress"
-                    type="text" 
-                    placeholder="e.g. Near Swaminarayan Temple" 
-                    class="w-full px-2.5 py-1.5 text-xs border border-slate-300 bg-white rounded-xl focus:border-emerald-500 outline-hidden"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Society / Street / Road (Auto-filled from map) *</label>
-                <input 
-                  v-model="orderForm.streetRoad" 
-                  @input="syncFullAddress"
-                  type="text" 
-                  required 
-                  placeholder="e.g. Dhebar Road, Near Bhaktinagar Circle" 
-                  class="w-full px-2.5 py-1.5 text-xs border border-slate-300 bg-white rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                />
-              </div>
-
-              <!-- Complete Combined Address Preview -->
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Final Delivery Address Preview (Editable)</label>
-                <textarea 
-                  v-model="orderForm.address" 
-                  rows="2" 
-                  required 
-                  class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-xl bg-white text-slate-700 focus:border-emerald-500 outline-hidden leading-tight"
-                ></textarea>
-              </div>
-            </div>
-
-            <!-- SECTION 4: DELIVERY TIME SLOTS & PAYMENT (RESPONSIVE CARDS - NO OVERFLOW) -->
-            <div class="space-y-3">
-              <!-- Delivery Slot Selection -->
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="block text-[11px] font-bold text-slate-700">Delivery Time Slot (ડિલિવરી સમય) *</label>
-                  <span v-if="!isTodayClosed" class="text-[10px] text-emerald-700 font-bold bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
-                    ⚡ Same-day till 6:30 PM
-                  </span>
-                </div>
-
-                <!-- Responsive Slot Option Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div 
-                    v-for="s in availableDeliveryOptions" 
-                    :key="s.value"
-                    @click="orderForm.slot = s.value"
-                    :class="orderForm.slot === s.value ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
-                    class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
-                  >
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="text-base shrink-0">{{ s.isToday ? '⚡' : (s.isAdvance ? '📅' : '🌅') }}</span>
-                      <div class="min-w-0">
-                        <div class="font-extrabold text-slate-900 leading-tight truncate">
-                          {{ s.label.split('•')[0] ? s.label.split('•')[0].trim() : s.label }}
-                        </div>
-                        <div class="text-[11px] text-emerald-800 font-bold leading-tight mt-0.5 truncate">
-                          {{ s.label.split('•')[1] ? s.label.split('•')[1].trim() : '' }}
-                        </div>
-                      </div>
-                    </div>
-                    <div 
-                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
-                      :class="orderForm.slot === s.value ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
-                    >
-                      <span v-if="orderForm.slot === s.value" class="text-[10px] font-black">✓</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Holiday / Cutoff Notices -->
-                <p v-if="storeSettings.is_store_closed && storeSettings.store_closure_type === 'tomorrow_only'" class="text-[10px] text-amber-700 font-semibold mt-1.5 flex items-center gap-1">
-                  <span>📅</span> Notice: Tomorrow is closed (Market Holiday). Showing advance booking slots!
-                </p>
-                <p v-else-if="storeSettings.is_store_closed && storeSettings.store_closure_type === 'holiday_advance'" class="text-[10px] text-rose-700 font-semibold mt-1.5 flex items-center gap-1">
-                  <span>🏖️</span> Notice: Store reopening on {{ storeSettings.store_reopen_date }}. Advance booking active!
-                </p>
-                <p v-else-if="isTodayClosed" class="text-[10px] text-amber-700 font-semibold mt-1.5 flex items-center gap-1">
-                  <span>🌙</span> Today's orders closed at 6:30 PM. Booking for Tomorrow's fresh harvest!
-                </p>
-              </div>
-
-              <!-- Payment Method Selection -->
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Payment Method (ચૂકવણી પદ્ધતિ) *</label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div 
-                    @click="orderForm.paymentMethod = 'Cash on Delivery'"
-                    :class="orderForm.paymentMethod === 'Cash on Delivery' ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
-                    class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
-                  >
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="text-base shrink-0">💵</span>
-                      <div class="min-w-0">
-                        <span class="block font-bold text-slate-900 truncate">Cash on Delivery (COD)</span>
-                        <span class="text-[10px] text-slate-500 font-medium block truncate">Pay cash upon delivery</span>
-                      </div>
-                    </div>
-                    <div 
-                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
-                      :class="orderForm.paymentMethod === 'Cash on Delivery' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
-                    >
-                      <span v-if="orderForm.paymentMethod === 'Cash on Delivery'" class="text-[10px] font-black">✓</span>
-                    </div>
-                  </div>
-
-                  <div 
-                    @click="orderForm.paymentMethod = 'UPI on Delivery'"
-                    :class="orderForm.paymentMethod === 'UPI on Delivery' ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400 font-extrabold shadow-2xs' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 font-medium'"
-                    class="p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between text-xs active:scale-98 select-none"
-                  >
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="text-base shrink-0">📱</span>
-                      <div class="min-w-0">
-                        <span class="block font-bold text-slate-900 truncate">UPI on Delivery</span>
-                        <span class="text-[10px] text-slate-500 font-medium block truncate">GPay / PhonePe / QR Code</span>
-                      </div>
-                    </div>
-                    <div 
-                      class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ml-2 transition-colors"
-                      :class="orderForm.paymentMethod === 'UPI on Delivery' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'"
-                    >
-                      <span v-if="orderForm.paymentMethod === 'UPI on Delivery'" class="text-[10px] font-black">✓</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- SECTION 5: TOTAL BREAKDOWN -->
-            <div class="bg-slate-100/80 p-2.5 rounded-xl border border-slate-200 text-xs space-y-1">
-              <div class="flex justify-between text-slate-600">
-                <span>Items Total:</span>
-                <span class="font-bold">₹{{ cartTotalPrice }}</span>
-              </div>
-              <div class="flex justify-between text-slate-600">
-                <span>Delivery Fee ({{ customerDistanceKm }} km from Gundavadi):</span>
-                <span class="font-bold text-emerald-700">{{ computedDeliveryFee === 0 ? 'FREE' : '₹' + computedDeliveryFee }}</span>
-              </div>
-              <div class="flex justify-between pt-1 border-t border-slate-200 font-black text-sm">
-                <span class="text-slate-800">Grand Total:</span>
-                <span class="text-emerald-700">₹{{ grandTotal }}</span>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Pinned Modal Footer Button (Never cut off!) -->
-          <div class="p-3 sm:p-4 border-t border-slate-100 bg-slate-50 shrink-0">
-            <button 
-              type="submit" 
-              :disabled="orderSubmitting"
-              class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-extrabold rounded-2xl text-xs sm:text-sm shadow-md shadow-emerald-200 transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              <span v-if="orderSubmitting" class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-              <span>Confirm Order (ઓર્ડર કન્ફર્મ કરો) • ₹{{ grandTotal }} 🚀</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-
-    <!-- ============================================================== -->
     <!-- MODAL 5: PACKING CHECKLIST MODAL (FOR FATHER AT GUNDAVADI)     -->
     <!-- ============================================================== -->
     <div 
       v-if="isPackingListOpen" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <!-- Pinned Header -->
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
@@ -4031,9 +4402,9 @@
     <!-- ============================================================== -->
     <div 
       v-if="isProductModalOpen" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-md w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <!-- Pinned Header -->
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
@@ -4192,9 +4563,9 @@
     <!-- ============================================================== -->
     <div 
       v-if="isCategoryModalOpen" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <!-- Pinned Header -->
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
@@ -4294,9 +4665,9 @@
     <!-- ADMIN CHANGE PASSWORD MODAL -->
     <div 
       v-if="isAdminChangePasswordOpen" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <!-- Pinned Header -->
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
@@ -4479,9 +4850,9 @@
     <!-- ============================================================== -->
     <div 
       v-if="isEditOrderModalOpen && editingOrder" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
     >
-      <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white rounded-3xl max-w-xl w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh] my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         <!-- Pinned Modal Header -->
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/80 shrink-0">
@@ -4672,12 +5043,164 @@
       </div>
     </div>
 
-    <!-- TOAST NOTIFICATIONS -->
+    <!-- UNIVERSAL PROPER POPUP MODAL (REPLACES BROWSER ALERTS & CONFIRMS) -->
     <div 
-      v-if="toastMessage" 
-      class="fixed bottom-20 md:bottom-8 inset-x-4 md:inset-x-auto md:right-6 z-50 bg-slate-900/95 backdrop-blur-xs text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center justify-center gap-2 text-xs font-semibold text-center animate-in slide-in-from-bottom-5 duration-200"
+      v-if="appPopup.isOpen" 
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200"
+      @click.self="handlePopupBackdrop"
     >
-      <span>{{ toastMessage }}</span>
+      <div 
+        class="bg-white rounded-3xl border border-slate-100 shadow-2xl p-6 sm:p-7 max-w-sm sm:max-w-md w-full text-center space-y-4 my-auto animate-in zoom-in-95 duration-200 select-none relative overflow-hidden"
+      >
+        <!-- Top Glow Strip -->
+        <div 
+          class="absolute top-0 inset-x-0 h-1.5"
+          :class="{
+            'bg-emerald-500': appPopup.type === 'success' || (appPopup.type === 'confirm' && appPopup.confirmColor === 'emerald'),
+            'bg-rose-500': appPopup.type === 'error' || (appPopup.type === 'confirm' && appPopup.confirmColor === 'danger'),
+            'bg-amber-500': appPopup.type === 'warning' || (appPopup.type === 'confirm' && appPopup.confirmColor === 'amber'),
+            'bg-sky-500': appPopup.type === 'info'
+          }"
+        ></div>
+
+        <!-- Animated Badge Icon -->
+        <div class="mx-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-2xl sm:text-3xl shadow-sm"
+          :class="{
+            'bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50': appPopup.type === 'success' || (appPopup.type === 'confirm' && appPopup.confirmColor === 'emerald'),
+            'bg-rose-100 text-rose-700 ring-8 ring-rose-50': appPopup.type === 'error' || (appPopup.type === 'confirm' && appPopup.confirmColor === 'danger'),
+            'bg-amber-100 text-amber-800 ring-8 ring-amber-50': appPopup.type === 'warning' || (appPopup.type === 'confirm' && appPopup.confirmColor === 'amber'),
+            'bg-sky-100 text-sky-700 ring-8 ring-sky-50': appPopup.type === 'info'
+          }"
+        >
+          <span v-if="appPopup.type === 'success'">✓</span>
+          <span v-else-if="appPopup.type === 'error'">✕</span>
+          <span v-else-if="appPopup.type === 'warning' || appPopup.confirmColor === 'danger'">⚠️</span>
+          <span v-else-if="appPopup.type === 'confirm'">❓</span>
+          <span v-else>ℹ️</span>
+        </div>
+
+        <!-- Title -->
+        <div class="space-y-1.5">
+          <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+            {{ appPopup.title }}
+          </h3>
+          <!-- Message -->
+          <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+            {{ appPopup.message }}
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div v-if="appPopup.isConfirm" class="grid grid-cols-2 gap-3 pt-2">
+          <button 
+            type="button" 
+            @click="handlePopupCancel"
+            class="w-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl border border-slate-200 transition-all cursor-pointer"
+          >
+            {{ appPopup.cancelText || 'Cancel' }}
+          </button>
+          <button 
+            type="button" 
+            @click="handlePopupConfirm"
+            :class="{
+              'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-200': appPopup.confirmColor === 'danger',
+              'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-200': appPopup.confirmColor === 'emerald' || !appPopup.confirmColor,
+              'bg-amber-500 hover:bg-amber-600 text-white shadow-amber-200': appPopup.confirmColor === 'amber'
+            }"
+            class="w-full active:scale-95 font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-md transition-all cursor-pointer"
+          >
+            {{ appPopup.confirmText || 'Yes, Confirm' }}
+          </button>
+        </div>
+
+        <!-- Single Action Button for Alerts / Notices -->
+        <div v-else class="pt-2">
+          <button 
+            type="button" 
+            @click="handlePopupCancel"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs sm:text-sm py-3 px-5 rounded-2xl shadow-md shadow-emerald-200 transition-all cursor-pointer"
+          >
+            {{ appPopup.confirmText || 'OK, Got it (સમજાઈ ગયું)' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PRO FLOATING TOAST NOTIFICATIONS (TOP FLOATING CARD - NEVER CUT OFF) -->
+    <div 
+      class="fixed top-4 sm:top-6 inset-x-3 sm:inset-x-auto sm:right-6 sm:w-96 z-50 pointer-events-none transition-all duration-300"
+      :class="toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-4 scale-95 pointer-events-none'"
+    >
+      <div 
+        v-if="toast.show"
+        @click="hideToast"
+        class="pointer-events-auto bg-white rounded-2xl shadow-2xl border p-3.5 sm:p-4 flex items-start gap-3 relative overflow-hidden backdrop-blur-md cursor-pointer transition-all active:scale-98 select-none"
+        :class="{
+          'border-emerald-300 ring-4 ring-emerald-500/10 shadow-emerald-950/10': toast.type === 'success',
+          'border-rose-300 ring-4 ring-rose-500/10 shadow-rose-950/10': toast.type === 'error',
+          'border-amber-300 ring-4 ring-amber-500/10 shadow-amber-950/10': toast.type === 'warning',
+          'border-sky-300 ring-4 ring-sky-500/10 shadow-sky-950/10': toast.type === 'info'
+        }"
+      >
+        <!-- Accent Top Bar -->
+        <div 
+          class="absolute top-0 inset-x-0 h-1"
+          :class="{
+            'bg-gradient-to-r from-emerald-500 to-green-400': toast.type === 'success',
+            'bg-gradient-to-r from-rose-500 to-red-400': toast.type === 'error',
+            'bg-gradient-to-r from-amber-500 to-yellow-400': toast.type === 'warning',
+            'bg-gradient-to-r from-sky-500 to-blue-400': toast.type === 'info'
+          }"
+        ></div>
+
+        <!-- Left Icon Badge -->
+        <div 
+          class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 shadow-xs font-black"
+          :class="{
+            'bg-emerald-100 text-emerald-700': toast.type === 'success',
+            'bg-rose-100 text-rose-700': toast.type === 'error',
+            'bg-amber-100 text-amber-800': toast.type === 'warning',
+            'bg-sky-100 text-sky-700': toast.type === 'info'
+          }"
+        >
+          <span v-if="toast.type === 'success'">✓</span>
+          <span v-else-if="toast.type === 'error'">✕</span>
+          <span v-else-if="toast.type === 'warning'">⚠️</span>
+          <span v-else>ℹ️</span>
+        </div>
+
+        <!-- Message Content -->
+        <div class="flex-1 min-w-0 pr-1">
+          <div class="flex items-center justify-between gap-1">
+            <h4 
+              class="text-xs font-black tracking-tight"
+              :class="{
+                'text-emerald-900': toast.type === 'success',
+                'text-rose-900': toast.type === 'error',
+                'text-amber-950': toast.type === 'warning',
+                'text-sky-950': toast.type === 'info'
+              }"
+            >
+              {{ toast.title }}
+            </h4>
+            <span class="text-[10px] text-slate-400 font-medium">tap to dismiss</span>
+          </div>
+          <p class="text-xs text-slate-700 font-bold mt-0.5 leading-snug break-words">
+            {{ toast.message }}
+          </p>
+        </div>
+
+        <!-- Dismiss Button -->
+        <button 
+          type="button" 
+          @click.stop="hideToast" 
+          class="text-slate-400 hover:text-slate-700 w-6 h-6 rounded-full flex items-center justify-center hover:bg-slate-100 text-xs font-bold cursor-pointer shrink-0 transition-colors"
+          title="Dismiss"
+        >
+          ✕
+        </button>
+      </div>
     </div>
 
   </div>
@@ -4690,21 +5213,60 @@ const currentRoute = ref(
   (typeof window !== 'undefined' && (window.location.pathname.startsWith('/admin_login') || window.location.pathname.startsWith('/admin') || window.__INITIAL_VIEW__ === 'admin')) ? 'admin' : 'shop'
 );
 
-// Customer Storefront View: 'shop' (Fresh Vegetables Catalog) or 'my_orders' (Dedicated Orders & Tracking Page)
-const customerView = ref(
-  (typeof window !== 'undefined' && (window.location.pathname === '/my-orders' || window.__INITIAL_VIEW__ === 'my_orders')) ? 'my_orders' : 'shop'
-);
+// Customer Storefront View: 'shop', 'cart', 'checkout', 'order_confirmed', 'my_orders'
+function detectInitialCustomerView() {
+  if (typeof window === 'undefined') return 'shop';
+  const path = window.location.pathname;
+  const serverView = window.__INITIAL_VIEW__;
+
+  if (serverView === 'cart' || path === '/cart') return 'cart';
+  if (serverView === 'checkout' || path === '/checkout') return 'checkout';
+  if (serverView === 'order_confirmed' || path === '/order-confirmed') return 'order_confirmed';
+  if (serverView === 'my_orders' || path === '/my-orders') return 'my_orders';
+  if (serverView === 'shop' || path === '/shop') return 'shop';
+
+  try {
+    const saved = localStorage.getItem('bfm_customer_view');
+    if (saved && ['shop', 'cart', 'checkout', 'order_confirmed', 'my_orders'].includes(saved)) {
+      if (path === '/' || path === '') return saved;
+    }
+  } catch (e) {}
+  return 'shop';
+}
+
+const customerView = ref(detectInitialCustomerView());
+const lastConfirmedOrder = ref(null);
+try {
+  const savedOrder = localStorage.getItem('bfm_last_confirmed_order');
+  if (savedOrder) {
+    lastConfirmedOrder.value = JSON.parse(savedOrder);
+  }
+} catch (e) {}
 const customerOrdersSearch = ref('');
 const customerOrdersStatusFilter = ref('all');
 
-// Sessions
-const currentUser = ref(null);
-const adminUser = ref(null);
-const customerToken = ref(localStorage.getItem('bfm_customer_token') || '');
-const adminToken = ref(localStorage.getItem('bfm_admin_token') || '');
+// Sessions & Synchronous State Restorers (Prevents split-second flash of guest or stale states on reload)
+function getInitialCustomerUser() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const token = localStorage.getItem('bfm_customer_token');
+    const saved = localStorage.getItem('bfm_customer_user');
+    if (token && saved) return JSON.parse(saved);
+  } catch (e) {}
+  return null;
+}
 
-// Store & Delivery Settings (Gundavadi, Rajkot Hub + Per-KM distance)
-const storeSettings = ref({
+function getInitialAdminUser() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const token = localStorage.getItem('bfm_admin_token');
+    const saved = localStorage.getItem('bfm_admin_user');
+    if (token && saved) return JSON.parse(saved);
+  } catch (e) {}
+  return null;
+}
+
+const defaultStoreSettings = {
   whatsapp_number: '9876543210',
   support_phone: '9876543210',
   store_location: 'Gundavadi, Rajkot, Gujarat (ગુંદાવડી, રાજકોટ)',
@@ -4746,12 +5308,57 @@ const storeSettings = ref({
     'Yagnik Road / Race Course',
     'Pedak Road / Morbi Road'
   ]
-});
+};
+
+function getInitialStoreSettings() {
+  if (typeof window === 'undefined') return { ...defaultStoreSettings };
+  try {
+    const saved = localStorage.getItem('bfm_store_settings');
+    if (saved) return { ...defaultStoreSettings, ...JSON.parse(saved) };
+  } catch (e) {}
+  return { ...defaultStoreSettings };
+}
+
+function getInitialCustomerOrders() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const saved = localStorage.getItem('bfm_cached_customer_orders');
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return [];
+}
+
+function getInitialCategories() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const saved = localStorage.getItem('bfm_cached_categories');
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return [];
+}
+
+function getInitialProducts() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const saved = localStorage.getItem('bfm_cached_products');
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return [];
+}
+
+const currentUser = ref(getInitialCustomerUser());
+const adminUser = ref(getInitialAdminUser());
+const customerToken = ref(localStorage.getItem('bfm_customer_token') || '');
+const adminToken = ref(localStorage.getItem('bfm_admin_token') || '');
+
+// Store & Delivery Settings (Gundavadi, Rajkot Hub + Per-KM distance)
+const storeSettings = ref(getInitialStoreSettings());
 
 const settingsForm = ref({ ...storeSettings.value });
 const settingsSaving = ref(false);
 
 // Modals
+const isKeyboardOpen = ref(false);
 const isAuthModalOpen = ref(false);
 const isProfileModalOpen = ref(false);
 const isCartOpen = ref(false);
@@ -4760,6 +5367,25 @@ const isProductModalOpen = ref(false);
 const isCategoryModalOpen = ref(false);
 const isPackingListOpen = ref(false);
 const showPackingSummary = ref(false);
+const toast = ref({
+  show: false,
+  message: '',
+  title: 'Notification',
+  type: 'info',
+  timer: null
+});
+const appPopup = ref({
+  isOpen: false,
+  isConfirm: false,
+  type: 'confirm',
+  title: '',
+  message: '',
+  confirmText: 'Confirm',
+  cancelText: 'Cancel',
+  confirmColor: 'danger',
+  onConfirm: null,
+  onCancel: null
+});
 const toastMessage = ref('');
 const locationLoading = ref(false);
 const orderSubmitting = ref(false);
@@ -4912,34 +5538,45 @@ const datePresets = [
   { label: 'All Time', type: 'all' },
 ];
 
+// Asia/Kolkata (IST, UTC+5:30) helper for precise local store timing
+function getKolkataDate(d = new Date()) {
+  try {
+    const raw = (d instanceof Date && !isNaN(d.getTime())) ? d : new Date(d);
+    const kolkataStr = raw.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+    return new Date(kolkataStr);
+  } catch (e) {
+    return new Date(d);
+  }
+}
+
 function applyDatePreset(preset) {
   activeDatePreset.value = preset.label;
-  const now = new Date();
+  const now = getKolkataDate();
   const pad = (n) => String(n).padStart(2, '0');
-  const formatDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const formatYMD = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
   if (preset.type === 'all') {
     adminFilterStartDate.value = '';
     adminFilterEndDate.value = '';
   } else if (preset.days === 0) {
-    const todayStr = formatDate(now);
+    const todayStr = formatYMD(now);
     adminFilterStartDate.value = todayStr;
     adminFilterEndDate.value = todayStr;
   } else if (preset.days === -1) {
-    const y = new Date();
+    const y = getKolkataDate();
     y.setDate(y.getDate() - 1);
-    const yStr = formatDate(y);
+    const yStr = formatYMD(y);
     adminFilterStartDate.value = yStr;
     adminFilterEndDate.value = yStr;
   } else if (preset.days === 7) {
-    const past = new Date();
+    const past = getKolkataDate();
     past.setDate(past.getDate() - 7);
-    adminFilterStartDate.value = formatDate(past);
-    adminFilterEndDate.value = formatDate(now);
+    adminFilterStartDate.value = formatYMD(past);
+    adminFilterEndDate.value = formatYMD(now);
   } else if (preset.type === 'month') {
     const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    adminFilterStartDate.value = formatDate(firstDay);
-    adminFilterEndDate.value = formatDate(now);
+    adminFilterStartDate.value = formatYMD(firstDay);
+    adminFilterEndDate.value = formatYMD(now);
   }
   fetchAdminOrders();
 }
@@ -4979,11 +5616,12 @@ const dashboardPasswordError = ref('');
 
 // Profile & Orders State
 const profileTab = ref('orders');
-const customerOrders = ref([]);
+const customerOrders = ref(getInitialCustomerOrders());
 const changePasswordForm = ref({ current: '', new: '' });
 const changePasswordError = ref('');
 
 // Customer & Admin Edit Order State
+const editingCustomerOrder = ref(null);
 const isEditOrderModalOpen = ref(false);
 const editingOrder = ref(null);
 const editOrderItems = ref([]);
@@ -5057,8 +5695,8 @@ const filteredCustomerOrders = computed(() => {
 const searchQuery = ref('');
 const selectedCategory = ref('all');
 const adminSelectedCategoryFilter = ref('all');
-const products = ref([]);
-const categories = ref([]);
+const products = ref(getInitialProducts());
+const categories = ref(getInitialCategories());
 const adminCategoriesList = ref([]);
 const adminProductsList = ref([]);
 
@@ -5070,15 +5708,15 @@ const cart = ref(JSON.parse(localStorage.getItem('bfm_cart') || '[]'));
 
 // Checkout Form
 const orderForm = ref({
-  name: '',
-  phone: '',
+  name: currentUser.value?.name || '',
+  phone: currentUser.value?.phone || '',
   houseFlat: '',
   streetRoad: '',
   landmark: '',
-  address: '',
+  address: currentUser.value?.address || '',
   areaZone: '',
-  latitude: '',
-  longitude: '',
+  latitude: currentUser.value?.latitude || '',
+  longitude: currentUser.value?.longitude || '',
   slot: 'Morning Slot (7:30 AM - 10:00 AM)',
   paymentMethod: 'Cash on Delivery'
 });
@@ -5144,7 +5782,7 @@ const activeDeliverySlots = computed(() => {
 });
 
 const isTodayClosed = computed(() => {
-  const now = new Date();
+  const now = getKolkataDate();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
   const cutoffStr = storeSettings.value.same_day_cutoff_time || '18:30';
   const [h, m] = cutoffStr.split(':').map(Number);
@@ -5154,16 +5792,16 @@ const isTodayClosed = computed(() => {
 
 const availableDeliveryOptions = computed(() => {
   const options = [];
-  const now = new Date();
+  const now = getKolkataDate();
   
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const todayDateStr = `${now.getDate()} ${monthNames[now.getMonth()]}`;
   
-  const tomorrow = new Date(now);
+  const tomorrow = getKolkataDate(now);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowDateStr = `${tomorrow.getDate()} ${monthNames[tomorrow.getMonth()]}`;
 
-  const dayAfterTomorrow = new Date(now);
+  const dayAfterTomorrow = getKolkataDate(now);
   dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
   const dayAfterTomorrowDateStr = `${dayAfterTomorrow.getDate()} ${monthNames[dayAfterTomorrow.getMonth()]}`;
 
@@ -5569,47 +6207,142 @@ function openCombinedGoogleRoute() {
   window.open(mapsUrl, '_blank');
 }
 
+// Mobile Keypad & Viewport Optimization (Prevents bottom nav overlap and broken layout when phone keyboard opens)
+function setupKeyboardListeners() {
+  if (typeof window === 'undefined') return;
+
+  const isFormInputElement = (el) => {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const type = (el.getAttribute('type') || 'text').toLowerCase();
+      return !['checkbox', 'radio', 'submit', 'button', 'reset', 'file', 'image'].includes(type);
+    }
+    return false;
+  };
+
+  window.addEventListener('focusin', (e) => {
+    if (isFormInputElement(e.target)) {
+      isKeyboardOpen.value = true;
+      document.body.classList.add('keyboard-open');
+
+      if (window.innerWidth < 768 && typeof e.target.scrollIntoView === 'function') {
+        setTimeout(() => {
+          try {
+            e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (err) {}
+        }, 280);
+      }
+    }
+  });
+
+  window.addEventListener('focusout', (e) => {
+    if (isFormInputElement(e.target)) {
+      setTimeout(() => {
+        if (!isFormInputElement(document.activeElement)) {
+          isKeyboardOpen.value = false;
+          document.body.classList.remove('keyboard-open');
+        }
+      }, 150);
+    }
+  });
+
+  if (window.visualViewport) {
+    const checkViewport = () => {
+      const currentHeight = window.visualViewport.height;
+      const heightDifference = window.innerHeight - currentHeight;
+      const hasInputFocus = isFormInputElement(document.activeElement);
+      if (heightDifference > 140) {
+        isKeyboardOpen.value = true;
+        document.body.classList.add('keyboard-open');
+      } else if (!hasInputFocus) {
+        isKeyboardOpen.value = false;
+        document.body.classList.remove('keyboard-open');
+      }
+    };
+    window.visualViewport.addEventListener('resize', checkViewport);
+  }
+}
+
 // Lifecycle
 onMounted(async () => {
-  await fetchSettings();
-  await fetchCategories();
-  await fetchProducts();
-
-  if (availableDeliveryOptions.value.length > 0) {
-    orderForm.value.slot = availableDeliveryOptions.value[0].value;
-  }
-
-  if (currentRoute.value === 'admin') {
-    const savedAdmin = localStorage.getItem('bfm_admin_user');
-    if (savedAdmin && adminToken.value) {
-      adminUser.value = JSON.parse(savedAdmin);
-      fetchAdminOrders();
-      fetchAdminStats();
-      fetchAdminCategories();
-      fetchAdminProducts();
-      fetchAdminCustomers();
+  setupKeyboardListeners();
+  const savedEditingOrder = localStorage.getItem('bfm_editing_order');
+  if (savedEditingOrder) {
+    try {
+      editingCustomerOrder.value = JSON.parse(savedEditingOrder);
+      if (editingCustomerOrder.value) {
+        if (editingCustomerOrder.value.address) populateAddressFields(editingCustomerOrder.value.address);
+        if (editingCustomerOrder.value.latitude) orderForm.value.latitude = editingCustomerOrder.value.latitude;
+        if (editingCustomerOrder.value.longitude) orderForm.value.longitude = editingCustomerOrder.value.longitude;
+        if (editingCustomerOrder.value.slot) orderForm.value.slot = editingCustomerOrder.value.slot;
+        if (editingCustomerOrder.value.customer_name) orderForm.value.name = editingCustomerOrder.value.customer_name;
+        if (editingCustomerOrder.value.phone) orderForm.value.phone = editingCustomerOrder.value.phone;
+        if (editingCustomerOrder.value.payment_method) orderForm.value.paymentMethod = editingCustomerOrder.value.payment_method;
+      }
+    } catch (e) {}
+  } else if (currentUser.value) {
+    if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
+    if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
+    if (currentUser.value.address && !orderForm.value.address) {
+      populateAddressFields(currentUser.value.address);
+    } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
+      populateAddressFields(orderForm.value.address);
     }
   }
 
-  const savedCustomer = localStorage.getItem('bfm_customer_user');
-  if (savedCustomer && customerToken.value) {
-    currentUser.value = JSON.parse(savedCustomer);
+  // Pre-load customer & admin data immediately in background without awaiting settings/products
+  if (currentUser.value && customerToken.value) {
     fetchCustomerOrders();
   }
+
+  if (currentRoute.value === 'admin' && adminUser.value && adminToken.value) {
+    fetchAdminOrders();
+    fetchAdminStats();
+    fetchAdminCategories();
+    fetchAdminProducts();
+    fetchAdminCustomers();
+  }
+
+  // Fetch latest settings, categories, and products from server asynchronously
+  Promise.allSettled([
+    fetchSettings(),
+    fetchCategories(),
+    fetchProducts()
+  ]).then(() => {
+    if (availableDeliveryOptions.value.length > 0 && !orderForm.value.slot) {
+      orderForm.value.slot = availableDeliveryOptions.value[0].value;
+    }
+  });
+
 
   // Handle browser back / forward buttons seamlessly
   if (typeof window !== 'undefined') {
     window.addEventListener('popstate', () => {
-      if (window.location.pathname === '/my-orders') {
+      const path = window.location.pathname;
+      if (path === '/my-orders') {
         customerView.value = 'my_orders';
         if (currentUser.value) fetchCustomerOrders();
-      } else if (window.location.pathname.startsWith('/admin')) {
+      } else if (path === '/cart') {
+        customerView.value = 'cart';
+      } else if (path === '/checkout') {
+        customerView.value = 'checkout';
+        setTimeout(() => initCheckoutMap(), 200);
+      } else if (path === '/order-confirmed') {
+        customerView.value = 'order_confirmed';
+      } else if (path.startsWith('/admin')) {
         currentRoute.value = 'admin';
       } else {
         customerView.value = 'shop';
       }
     });
+
+    if (customerView.value === 'checkout') {
+      setTimeout(() => initCheckoutMap(), 350);
+    }
   }
+
 });
 
 // Unit Selection Helpers
@@ -5709,9 +6442,19 @@ function decreaseCartByKey(cartKey) {
 
 function clearFullCart() {
   if (cart.value.length === 0) return;
-  cart.value = [];
-  saveCart();
-  showToast('🛒 Basket has been completely cleared.');
+  showConfirmPopup({
+    title: 'Clear Basket? (થેલી ખાલી કરવી?)',
+    message: 'Are you sure you want to remove all vegetables from your shopping basket?',
+    type: 'warning',
+    confirmText: 'Yes, Clear Basket',
+    cancelText: 'Keep Items',
+    confirmColor: 'danger',
+    onConfirm: () => {
+      cart.value = [];
+      saveCart();
+      showToast('🛒 Basket has been completely cleared.');
+    }
+  });
 }
 
 function updateCartItemQty(cartKey, val) {
@@ -5767,39 +6510,104 @@ function saveCart() {
   localStorage.setItem('bfm_cart', JSON.stringify(cart.value));
 }
 
-function openCheckout() {
-  const isClosed = storeSettings.value.is_store_closed;
-  const closureType = storeSettings.value.store_closure_type || 'immediate';
-  const allowAdvance = storeSettings.value.allow_advance_orders;
+function navigateCustomerView(view, replace = false) {
+  customerView.value = view;
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem('bfm_customer_view', view);
+    } catch (e) {}
 
-  if (isClosed && ((closureType === 'immediate' && !allowAdvance) || (closureType === 'holiday_advance' && !allowAdvance) || availableDeliveryOptions.value.length === 0)) {
-    showToast(`Store is closed: ${storeSettings.value.store_closed_reason || 'Market Holiday'}. Next opening: ${storeSettings.value.store_reopen_date || 'Soon'}`);
-    return;
-  }
-  if (!currentUser.value) {
-    isCartOpen.value = false;
-    openAuthModal();
-    showToast('Please login to complete your order.');
-    return;
-  }
-  orderForm.value.name = currentUser.value.name || '';
-  orderForm.value.phone = currentUser.value.phone || '';
-  if (currentUser.value.address) {
-    orderForm.value.address = currentUser.value.address;
-  }
-  if (availableDeliveryOptions.value.length > 0) {
-    const found = availableDeliveryOptions.value.find(o => o.value === orderForm.value.slot);
-    if (!found) {
-      orderForm.value.slot = availableDeliveryOptions.value[0].value;
+    let targetPath = '/';
+    if (view === 'cart') targetPath = '/cart';
+    else if (view === 'checkout') targetPath = '/checkout';
+    else if (view === 'order_confirmed') targetPath = '/order-confirmed';
+    else if (view === 'my_orders') targetPath = '/my-orders';
+
+    if (window.location.pathname !== targetPath) {
+      if (replace) {
+        window.history.replaceState({ view }, '', targetPath);
+      } else {
+        window.history.pushState({ view }, '', targetPath);
+      }
     }
   }
-  isCartOpen.value = false;
-  isCheckoutModalOpen.value = true;
 
-  // Mount Leaflet map with small delay for modal animation
-  setTimeout(() => {
-    initCheckoutMap();
-  }, 220);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (view === 'checkout') {
+    if (currentUser.value) {
+      if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
+      if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
+      if (!orderForm.value.address && currentUser.value.address) {
+        populateAddressFields(currentUser.value.address);
+      } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
+        populateAddressFields(orderForm.value.address);
+      }
+    }
+    setTimeout(() => {
+      initCheckoutMap();
+    }, 200);
+  } else if (view === 'my_orders') {
+    if (currentUser.value) fetchCustomerOrders();
+  }
+}
+
+function goToShop() {
+  navigateCustomerView('shop');
+}
+
+function goToCart() {
+  navigateCustomerView('cart');
+}
+
+function openCheckout() {
+  goToCheckout();
+}
+
+function goToCheckout() {
+  if (cart.value.length === 0) {
+    showToast('Your cart is empty. Please add items to checkout.');
+    goToShop();
+    return;
+  }
+  // Auto-fill orderForm from current customer
+  if (currentUser.value) {
+    if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
+    if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
+    if (!orderForm.value.address && currentUser.value.address) {
+      populateAddressFields(currentUser.value.address);
+    } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
+      populateAddressFields(orderForm.value.address);
+    }
+    if (!orderForm.value.latitude && currentUser.value.latitude) orderForm.value.latitude = currentUser.value.latitude;
+    if (!orderForm.value.longitude && currentUser.value.longitude) orderForm.value.longitude = currentUser.value.longitude;
+  } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
+    populateAddressFields(orderForm.value.address);
+  }
+  // Auto-fill delivery slot if available
+  if (!orderForm.value.slot && availableDeliveryOptions.value.length > 0) {
+    orderForm.value.slot = availableDeliveryOptions.value[0].label;
+  }
+  navigateCustomerView('checkout');
+}
+
+function goToOrderConfirmed(order) {
+  if (order) {
+    lastConfirmedOrder.value = order;
+    try {
+      localStorage.setItem('bfm_last_confirmed_order', JSON.stringify(order));
+    } catch (e) {}
+  }
+  navigateCustomerView('order_confirmed');
+}
+
+function openMyOrders() {
+  goToMyOrders();
+}
+
+function goToMyOrders() {
+  isProfileModalOpen.value = false;
+  navigateCustomerView('my_orders');
 }
 
 function openPackingListModal() {
@@ -5838,30 +6646,6 @@ function getFallbackImage(name) {
   return 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80';
 }
 
-function openMyOrders() {
-  goToMyOrders();
-}
-
-function goToMyOrders() {
-  customerView.value = 'my_orders';
-  isProfileModalOpen.value = false;
-  if (typeof window !== 'undefined') {
-    window.history.pushState(null, '', '/my-orders');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  if (currentUser.value) {
-    fetchCustomerOrders();
-  }
-}
-
-function goToShop() {
-  customerView.value = 'shop';
-  if (typeof window !== 'undefined') {
-    window.history.pushState(null, '', '/');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-}
-
 function reorderItems(order) {
   const items = getOrderItems(order);
   if (!items || items.length === 0) return;
@@ -5881,7 +6665,7 @@ function reorderItems(order) {
     }
   });
   saveCart();
-  isCartOpen.value = true;
+  goToCart();
   showToast(`🛒 ${items.length} items added to your basket from #${order.order_code}!`);
 }
 
@@ -5911,8 +6695,10 @@ function isOrderCutoffPassed(order) {
     }
   }
 
-  const now = new Date();
-  const orderDate = order.created_at ? new Date(order.created_at) : new Date();
+
+  const now = getKolkataDate();
+  const rawDate = order.created_at ? new Date(order.created_at) : new Date();
+  const orderDate = getKolkataDate(rawDate);
   if (slotText.toLowerCase().includes('tomorrow') && !slotText.toLowerCase().includes('day after')) {
     orderDate.setDate(orderDate.getDate() + 1);
   } else if (slotText.toLowerCase().includes('day after')) {
@@ -5926,24 +6712,75 @@ function isOrderCutoffPassed(order) {
 }
 
 function openEditOrderModal(order) {
+  startEditingOrder(order);
+}
+
+function startEditingOrder(order) {
+  if (!order) return;
   if (isOrderCutoffPassed(order)) {
     const phone = storeSettings.value.support_phone || '9876543210';
-    showToast(`Cutoff closing time for this slot has passed. Please contact Chandreshbhai at +91 ${phone} to modify this order.`);
+    showAlertPopup({
+      title: 'Cutoff Closing Time Passed (સમય પૂરો થયો છે)',
+      message: `Cutoff closing time for this slot has passed. Please contact Chandreshbhai at +91 ${phone} to modify this order.`,
+      type: 'warning'
+    });
     return;
   }
-  editingOrder.value = JSON.parse(JSON.stringify(order));
-  editOrderItems.value = getOrderItems(order).map(it => ({
-    id: it.id,
-    name: it.name,
-    price: Number(it.price),
-    unit: it.unit || '1 kg',
-    image: it.image || getFallbackImage(it.name),
-    qty: Number(it.qty) || 1
-  }));
-  editOrderAddress.value = order.address || '';
-  editOrderSlot.value = order.slot || '';
-  editOrderSelectedProductToAdd.value = null;
-  isEditOrderModalOpen.value = true;
+
+  editingCustomerOrder.value = JSON.parse(JSON.stringify(order));
+  try {
+    localStorage.setItem('bfm_editing_order', JSON.stringify(order));
+  } catch (e) {}
+
+  // Populate cart with existing items from this order so customer can edit inline
+  const orderItems = getOrderItems(order);
+  cart.value = orderItems.map(it => {
+    const pMatch = products.value.find(p => p.id === it.id || p.name === it.name);
+    return {
+      id: it.id || pMatch?.id || Math.floor(Math.random() * 10000),
+      name: it.name,
+      price: Number(it.price) || (pMatch ? Number(pMatch.price) : 0),
+      unit: it.unit || pMatch?.unit || '1 kg',
+      image: it.image || pMatch?.image || getFallbackImage(it.name),
+      qty: Number(it.qty) || 1,
+      cartKey: `${it.id || pMatch?.id || it.name}_${it.unit || '1 kg'}`
+    };
+  });
+  saveCart();
+
+  // Populate delivery form with order's details
+  if (order.address) populateAddressFields(order.address);
+  if (order.latitude) orderForm.value.latitude = order.latitude;
+  if (order.longitude) orderForm.value.longitude = order.longitude;
+  if (order.slot) orderForm.value.slot = order.slot;
+  if (order.customer_name) orderForm.value.name = order.customer_name;
+  if (order.phone) orderForm.value.phone = order.phone;
+  if (order.payment_method) orderForm.value.paymentMethod = order.payment_method;
+
+  showToast(`✏️ Loaded Order #${order.order_code}. Adjust items or add more vegetables, then confirm!`, 'info', '✏️ Edit Order Active');
+  goToCart();
+}
+
+function cancelOrderEditing() {
+  const code = editingCustomerOrder.value?.order_code;
+  showConfirmPopup({
+    title: `Cancel Editing Order #${code || ''}?`,
+    message: 'Are you sure you want to exit edit mode? Any changes you made to items will be discarded.',
+    type: 'warning',
+    confirmText: 'Discard Changes',
+    cancelText: 'Keep Editing',
+    confirmColor: 'danger',
+    onConfirm: () => {
+      editingCustomerOrder.value = null;
+      try {
+        localStorage.removeItem('bfm_editing_order');
+      } catch (e) {}
+      cart.value = [];
+      saveCart();
+      showToast(`Order editing for #${code || ''} cancelled.`);
+      goToMyOrders();
+    }
+  });
 }
 
 function editOrderIncrementItem(idx) {
@@ -5961,6 +6798,7 @@ function editOrderDecrementItem(idx) {
       editOrderRemoveItem(idx);
     }
   }
+
 }
 
 function editOrderRemoveItem(idx) {
@@ -6032,34 +6870,59 @@ async function saveOrderEdits() {
 }
 
 async function cancelCustomerOrder(order) {
+  if (!order) return;
   if (isOrderCutoffPassed(order)) {
     const phone = storeSettings.value.support_phone || '9876543210';
-    showToast(`Cutoff time passed. Please contact Chandreshbhai at +91 ${phone} to cancel.`);
-    return;
-  }
-  if (!confirm(`Are you sure you want to cancel Order #${order.order_code}? This will cancel scheduled delivery.`)) {
-    return;
-  }
-  try {
-    const token = customerToken.value || adminToken.value;
-    const res = await fetch(`/api/orders/${order.id}`, {
-      method: 'DELETE',
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': `Bearer ${token}`
-      }
+    showAlertPopup({
+      title: 'Cutoff Closing Time Passed (સમય પૂરો થયો છે)',
+      message: `Cutoff closing time for this slot has passed. Please contact Chandreshbhai at +91 ${phone} directly to cancel or modify this order.`,
+      type: 'warning'
     });
-    const data = await res.json();
-    if (data.success) {
-      showToast(`Order #${order.order_code} cancelled successfully.`);
-      await fetchCustomerOrders();
-      if (adminToken.value) fetchAdminOrders();
-    } else {
-      showToast(data.message || 'Failed to cancel order.');
-    }
-  } catch (e) {
-    showToast('Failed to cancel order.');
+    return;
   }
+
+  showConfirmPopup({
+    title: `Cancel Order #${order.order_code}?`,
+    message: 'Are you sure you want to cancel this order? This will cancel scheduled doorstep delivery and release your reserved fresh produce.',
+    type: 'warning',
+    confirmText: 'Yes, Cancel Order',
+    cancelText: 'Keep Order',
+    confirmColor: 'danger',
+    onConfirm: async () => {
+      try {
+        const token = customerToken.value || adminToken.value;
+        const res = await fetch(`/api/orders/${order.id}`, {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlertPopup({
+            title: 'Order Cancelled (ઓર્ડર રદ થયો)',
+            message: `Order #${order.order_code} has been cancelled successfully.`,
+            type: 'success'
+          });
+          await fetchCustomerOrders();
+          if (adminToken.value) fetchAdminOrders();
+        } else {
+          showAlertPopup({
+            title: 'Cancellation Failed',
+            message: data.message || 'Failed to cancel order.',
+            type: 'error'
+          });
+        }
+      } catch (e) {
+        showAlertPopup({
+          title: 'Connection Error',
+          message: 'Failed to cancel order. Please check your internet connection.',
+          type: 'error'
+        });
+      }
+    }
+  });
 }
 
 function openProfileModal() {
@@ -6121,9 +6984,11 @@ async function triggerOtpSend() {
     if (data.req_id) {
       authReqId.value = data.req_id;
     }
-    if (data.otp) {
-      devOtpHint.value = data.otp;
-      authOtp.value = data.otp;
+    const otpCode = data.dev_otp || data.otp;
+    if (otpCode) {
+      devOtpHint.value = String(otpCode);
+      authOtp.value = String(otpCode);
+      showToast(`Demo Mode: OTP is ${otpCode} (Auto-filled)`, 'info', '🔑 Demo Mode OTP');
     }
   } catch (err) {
     authLoading.value = false;
@@ -6132,6 +6997,12 @@ async function triggerOtpSend() {
 
 async function handleRegisterWithOtp() {
   authError.value = '';
+  const cleanOtp = String(authOtp.value || '').replace(/\D/g, '').slice(0, 4);
+  authOtp.value = cleanOtp;
+  if (!cleanOtp || cleanOtp.length !== 4) {
+    authError.value = 'કૃપા કરીને 4-અંકનો સાચો OTP દાખલ કરો (Please enter 4-digit numeric OTP).';
+    return;
+  }
   authLoading.value = true;
   try {
     const res = await fetch('/api/auth/register', {
@@ -6192,6 +7063,12 @@ async function handleSendLoginOtp() {
 
 async function handleLoginWithOtp() {
   authError.value = '';
+  const cleanOtp = String(authOtp.value || '').replace(/\D/g, '').slice(0, 4);
+  authOtp.value = cleanOtp;
+  if (!cleanOtp || cleanOtp.length !== 4) {
+    authError.value = 'કૃપા કરીને 4-અંકનો સાચો OTP દાખલ કરો (Please enter 4-digit numeric OTP).';
+    return;
+  }
   authLoading.value = true;
   try {
     const res = await fetch('/api/auth/login-otp', {
@@ -6224,6 +7101,12 @@ async function handleSendForgotOtp() {
 
 async function handleResetPassword() {
   authError.value = '';
+  const cleanOtp = String(authOtp.value || '').replace(/\D/g, '').slice(0, 4);
+  authOtp.value = cleanOtp;
+  if (!cleanOtp || cleanOtp.length !== 4) {
+    authError.value = 'કૃપા કરીને 4-અંકનો સાચો OTP દાખલ કરો (Please enter 4-digit numeric OTP).';
+    return;
+  }
   authLoading.value = true;
   try {
     const res = await fetch('/api/auth/reset-password', {
@@ -6273,6 +7156,10 @@ function handleCustomerLogout() {
   customerToken.value = '';
   localStorage.removeItem('bfm_customer_user');
   localStorage.removeItem('bfm_customer_token');
+  try {
+    localStorage.removeItem('bfm_cached_customer_orders');
+  } catch (e) {}
+  customerOrders.value = [];
   isProfileModalOpen.value = false;
   showToast('સફળતાપૂર્વક લૉગ આઉટ થયા.');
 }
@@ -6322,6 +7209,41 @@ function syncFullAddress() {
   }
   parts.push('Rajkot');
   orderForm.value.address = parts.join(', ');
+}
+
+function populateAddressFields(rawAddress) {
+  if (!rawAddress || typeof rawAddress !== 'string') return;
+  const raw = rawAddress.trim();
+  orderForm.value.address = raw;
+
+  const rawParts = raw.split(',').map(s => s.trim()).filter(Boolean);
+  if (rawParts.length === 0) return;
+
+  let landmarkVal = '';
+  const filteredParts = [];
+
+  for (const part of rawParts) {
+    if (/^landmark:\s*/i.test(part)) {
+      landmarkVal = part.replace(/^landmark:\s*/i, '').trim();
+    } else if (part.toLowerCase() === 'rajkot' || /^\d{6}$/.test(part)) {
+      // trailing city or pincode
+    } else {
+      filteredParts.push(part);
+    }
+  }
+
+  orderForm.value.landmark = landmarkVal;
+
+  if (filteredParts.length >= 2) {
+    orderForm.value.houseFlat = filteredParts[0];
+    orderForm.value.streetRoad = filteredParts.slice(1).join(', ');
+  } else if (filteredParts.length === 1) {
+    orderForm.value.houseFlat = filteredParts[0];
+    orderForm.value.streetRoad = filteredParts[0];
+  } else {
+    orderForm.value.houseFlat = rawParts[0] || '';
+    orderForm.value.streetRoad = rawParts[1] || rawParts[0] || '';
+  }
 }
 
 function initCheckoutMap() {
@@ -6469,8 +7391,61 @@ function detectLocationFree() {
 
 // Order Submission
 async function submitOrder() {
+  if (!orderForm.value.address && (orderForm.value.houseFlat || orderForm.value.streetRoad)) {
+    syncFullAddress();
+  }
   orderSubmitting.value = true;
 
+  const itemsPayload = cart.value.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price, unit: c.unit, image: c.image }));
+
+  // 1. If modifying an existing customer order (Inline Edit without modal)
+  if (editingCustomerOrder.value) {
+    const editPayload = {
+      items: itemsPayload,
+      subtotal: cartTotalPrice.value,
+      delivery_fee: computedDeliveryFee.value,
+      total_amount: grandTotal.value,
+      address: orderForm.value.address,
+      latitude: orderForm.value.latitude || null,
+      longitude: orderForm.value.longitude || null,
+      slot: orderForm.value.slot,
+      payment_method: orderForm.value.paymentMethod
+    };
+
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (customerToken.value) {
+        headers['Authorization'] = `Bearer ${customerToken.value}`;
+      }
+
+      const res = await fetch(`/api/orders/${editingCustomerOrder.value.id}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(editPayload)
+      });
+      const data = await res.json();
+      orderSubmitting.value = false;
+
+      if (data.success) {
+        const updated = data.order || editingCustomerOrder.value;
+        editingCustomerOrder.value = null;
+        try { localStorage.removeItem('bfm_editing_order'); } catch (e) {}
+        cart.value = [];
+        saveCart();
+        showToast(`🎉 Order #${updated.order_code} updated successfully!`);
+        fetchCustomerOrders();
+        goToOrderConfirmed(updated);
+      } else {
+        showToast(data.message || 'Error updating order.');
+      }
+    } catch (err) {
+      orderSubmitting.value = false;
+      showToast('Error updating order.');
+    }
+    return;
+  }
+
+  // 2. Normal New Order Submission
   const payload = {
     customer_name: orderForm.value.name,
     phone: orderForm.value.phone,
@@ -6478,7 +7453,7 @@ async function submitOrder() {
     latitude: orderForm.value.latitude || null,
     longitude: orderForm.value.longitude || null,
     slot: orderForm.value.slot,
-    items: cart.value.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price, unit: c.unit, image: c.image })),
+    items: itemsPayload,
     subtotal: cartTotalPrice.value,
     delivery_fee: computedDeliveryFee.value,
     total_amount: grandTotal.value,
@@ -6500,12 +7475,16 @@ async function submitOrder() {
     orderSubmitting.value = false;
 
     if (data.success) {
+      lastConfirmedOrder.value = data.order;
+      try {
+        localStorage.setItem('bfm_last_confirmed_order', JSON.stringify(data.order));
+      } catch (e) {}
       cart.value = [];
       saveCart();
       isCheckoutModalOpen.value = false;
       showToast(`🎉 Order #${data.order.order_code} placed! Delivery for ${orderForm.value.slot}.`);
       fetchCustomerOrders();
-      goToMyOrders();
+      goToOrderConfirmed(data.order);
     } else {
       showToast(data.message || 'Error placing order.');
     }
@@ -6646,8 +7625,11 @@ async function handleAdminResetPasswordWithOtp() {
   adminForgotError.value = '';
   adminForgotSuccess.value = '';
 
-  if (!adminForgotForm.value.otp || adminForgotForm.value.otp.length !== 4) {
-    adminForgotError.value = 'Please enter the 4-digit OTP code.';
+  const cleanOtp = String(adminForgotForm.value.otp || '').replace(/\D/g, '').slice(0, 4);
+  adminForgotForm.value.otp = cleanOtp;
+
+  if (!cleanOtp || cleanOtp.length !== 4) {
+    adminForgotError.value = 'Please enter a valid 4-digit numeric OTP code.';
     return;
   }
   if (!adminForgotForm.value.new_password || adminForgotForm.value.new_password.length < 4) {
@@ -6887,22 +7869,41 @@ async function toggleCategoryActive(cat) {
 }
 
 async function deleteCategory(id) {
-  if (!confirm('Are you sure you want to delete this category? Products linked to this category may lose their category reference.')) return;
-  try {
-    const res = await fetch(`/api/admin/categories/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${adminToken.value}` }
-    });
-    const data = await res.json();
-    if (data.success) {
-      showToast('Category deleted successfully.');
-      await fetchAdminCategories();
-      await fetchCategories();
-      await fetchProducts();
+  showConfirmPopup({
+    title: 'Delete Category?',
+    message: 'Are you sure you want to delete this category? Products linked to this category may lose their category reference.',
+    type: 'warning',
+    confirmText: 'Yes, Delete Category',
+    cancelText: 'Cancel',
+    confirmColor: 'danger',
+    onConfirm: async () => {
+      try {
+        const res = await fetch(`/api/admin/categories/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${adminToken.value}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Category deleted successfully.');
+          await fetchAdminCategories();
+          await fetchCategories();
+          await fetchProducts();
+        } else {
+          showAlertPopup({
+            title: 'Delete Failed',
+            message: data.message || 'Failed to delete category.',
+            type: 'error'
+          });
+        }
+      } catch (err) {
+        showAlertPopup({
+          title: 'Error',
+          message: 'Failed to delete category. Please check your connection.',
+          type: 'error'
+        });
+      }
     }
-  } catch (err) {
-    showToast('Failed to delete category');
-  }
+  });
 }
 
 // Product Management (Admin)
@@ -7012,16 +8013,31 @@ async function toggleProductStock(item) {
 }
 
 async function deleteProduct(id) {
-  if (!confirm('Are you sure you want to delete this product from catalog?')) return;
-  try {
-    await fetch(`/api/admin/products/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${adminToken.value}` }
-    });
-    adminProductsList.value = adminProductsList.value.filter(p => p.id !== id);
-    products.value = products.value.filter(p => p.id !== id);
-    showToast('Product deleted successfully.');
-  } catch (err) {}
+  showConfirmPopup({
+    title: 'Delete Product?',
+    message: 'Are you sure you want to delete this product from the store catalog?',
+    type: 'warning',
+    confirmText: 'Yes, Delete Product',
+    cancelText: 'Cancel',
+    confirmColor: 'danger',
+    onConfirm: async () => {
+      try {
+        await fetch(`/api/admin/products/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${adminToken.value}` }
+        });
+        adminProductsList.value = adminProductsList.value.filter(p => p.id !== id);
+        products.value = products.value.filter(p => p.id !== id);
+        showToast('Product deleted successfully.');
+      } catch (err) {
+        showAlertPopup({
+          title: 'Error',
+          message: 'Failed to delete product. Please check your connection.',
+          type: 'error'
+        });
+      }
+    }
+  });
 }
 
 // Admin Authentication Verification Helper
@@ -7128,6 +8144,9 @@ async function fetchCategories() {
     const data = await res.json();
     if (data.categories) {
       categories.value = data.categories;
+      try {
+        localStorage.setItem('bfm_cached_categories', JSON.stringify(data.categories));
+      } catch (e) {}
       if (adminCategoriesList.value.length === 0) {
         adminCategoriesList.value = data.categories;
       }
@@ -7135,14 +8154,50 @@ async function fetchCategories() {
   } catch (err) {}
 }
 
-async function fetchProducts() {
+const isProductSearching = ref(false);
+let productSearchTimer = null;
+
+async function fetchProducts(search = '') {
+  isProductSearching.value = true;
   try {
-    const res = await fetch('/api/products');
+    const params = new URLSearchParams();
+    if (search && search.trim()) {
+      params.append('search', search.trim());
+    }
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const res = await fetch(`/api/products${qs}`);
     const data = await res.json();
     if (data.products) {
       products.value = data.products;
+      if (!search || !search.trim()) {
+        try {
+          localStorage.setItem('bfm_cached_products', JSON.stringify(data.products));
+        } catch (e) {}
+      }
     }
-  } catch (err) {}
+  } catch (err) {
+  } finally {
+    isProductSearching.value = false;
+  }
+}
+
+function debounceSearchProducts() {
+  clearTimeout(productSearchTimer);
+  productSearchTimer = setTimeout(() => {
+    fetchProducts(searchQuery.value);
+  }, 350);
+}
+
+function clearProductSearch() {
+  searchQuery.value = '';
+  clearTimeout(productSearchTimer);
+  fetchProducts('');
+}
+
+function resetFilters() {
+  selectedCategory.value = 'all';
+  clearProductSearch();
+  goToShop();
 }
 
 async function fetchCustomerOrders() {
@@ -7154,6 +8209,9 @@ async function fetchCustomerOrders() {
     const data = await res.json();
     if (data.orders) {
       customerOrders.value = data.orders;
+      try {
+        localStorage.setItem('bfm_cached_customer_orders', JSON.stringify(data.orders));
+      } catch (e) {}
     }
   } catch (err) {}
 }
@@ -7165,6 +8223,9 @@ async function fetchSettings() {
     if (data) {
       storeSettings.value = { ...storeSettings.value, ...data };
       settingsForm.value = JSON.parse(JSON.stringify(storeSettings.value));
+      try {
+        localStorage.setItem('bfm_store_settings', JSON.stringify(storeSettings.value));
+      } catch (e) {}
     }
   } catch (err) {}
 }
@@ -7184,6 +8245,9 @@ async function saveStoreSettings() {
     settingsSaving.value = false;
     if (data.success) {
       storeSettings.value = { ...storeSettings.value, ...data.settings };
+      try {
+        localStorage.setItem('bfm_store_settings', JSON.stringify(storeSettings.value));
+      } catch (e) {}
       showToast('Delivery slots & per-km settings saved successfully! ✓');
     } else {
       showToast(data.message || 'Failed to save settings.');
@@ -7215,12 +8279,6 @@ async function updateOrderStatus(orderId, status) {
   }
 }
 
-function resetFilters() {
-  selectedCategory.value = 'all';
-  searchQuery.value = '';
-  goToShop();
-}
-
 function getOrderStatusClass(status) {
   switch (status) {
     case 'Pending': return 'bg-amber-100 text-amber-900 border-amber-300';
@@ -7235,15 +8293,119 @@ function getOrderStatusClass(status) {
 function formatDate(iso) {
   if (!iso) return 'Recent';
   const d = new Date(iso);
-  return d.toLocaleDateString('gu-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('gu-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
 }
 
-function showToast(msg) {
+// Proper Popup Dialog System (Replaces all browser alerts & confirms)
+function showConfirmPopup({ title, message, confirmText = 'Yes, Confirm', cancelText = 'Cancel', confirmColor = 'danger', onConfirm, onCancel, type = 'warning' }) {
+  appPopup.value = {
+    isOpen: true,
+    isConfirm: true,
+    type,
+    title,
+    message,
+    confirmText,
+    cancelText,
+    confirmColor,
+    onConfirm,
+    onCancel
+  };
+}
+
+function showAlertPopup({ title, message, type = 'info', confirmText = 'OK, Got it (સમજાઈ ગયું)', onConfirm }) {
+  appPopup.value = {
+    isOpen: true,
+    isConfirm: false,
+    type,
+    title,
+    message,
+    confirmText,
+    cancelText: '',
+    confirmColor: type === 'error' ? 'danger' : (type === 'warning' ? 'amber' : 'emerald'),
+    onConfirm,
+    onCancel: null
+  };
+}
+
+function handlePopupConfirm() {
+  const cb = appPopup.value.onConfirm;
+  appPopup.value.isOpen = false;
+  if (typeof cb === 'function') {
+    cb();
+  }
+}
+
+function handlePopupCancel() {
+  const cb = appPopup.value.onCancel;
+  appPopup.value.isOpen = false;
+  if (typeof cb === 'function') {
+    cb();
+  }
+}
+
+function handlePopupBackdrop() {
+  // Clicking outside NEVER executes destructive actions! Always safely closes/cancels.
+  handlePopupCancel();
+}
+
+function hideToast() {
+  toast.value.show = false;
+  if (toast.value.timer) {
+    clearTimeout(toast.value.timer);
+    toast.value.timer = null;
+  }
+}
+
+function showToast(msg, explicitType = null, explicitTitle = null) {
+  if (!msg) return;
   toastMessage.value = msg;
-  setTimeout(() => {
-    if (toastMessage.value === msg) {
-      toastMessage.value = '';
+  if (toast.value.timer) {
+    clearTimeout(toast.value.timer);
+    toast.value.timer = null;
+  }
+
+  // Determine type automatically if not explicitly given
+  let type = explicitType;
+  const lower = String(msg).toLowerCase();
+  if (!type) {
+    if (msg.includes('❌') || lower.includes('error') || lower.includes('failed') || lower.includes('invalid') || lower.includes('expired') || lower.includes('wrong') || lower.includes('નિષ્ફળ') || lower.includes('ક્ષતિ')) {
+      type = 'error';
+    } else if (msg.includes('🎉') || msg.includes('✅') || msg.includes('✓') || lower.includes('success') || lower.includes('placed') || lower.includes('added') || lower.includes('saved') || lower.includes('updated') || lower.includes('cleared') || lower.includes('સફળ') || lower.includes('કન્ફર્મ')) {
+      type = 'success';
+    } else if (msg.includes('⚠️') || lower.includes('warning') || lower.includes('closed') || lower.includes('holiday') || lower.includes('cutoff') || lower.includes('notice') || lower.includes('રજા') || lower.includes('બંધ')) {
+      type = 'warning';
+    } else {
+      type = 'info';
     }
-  }, 3500);
+  }
+
+
+  let title = explicitTitle;
+  if (!title) {
+    if (type === 'success') title = 'Success (સફળ)';
+    else if (type === 'error') title = 'Error (ક્ષતિ)';
+    else if (type === 'warning') title = 'Notice (ધ્યાન આપો)';
+    else title = 'Notification';
+  }
+
+  toast.value = {
+    show: true,
+    message: String(msg).trim(),
+    title,
+    type,
+    timer: null
+  };
+
+  toast.value.timer = setTimeout(() => {
+    toast.value.show = false;
+  }, 4200);
 }
 </script>

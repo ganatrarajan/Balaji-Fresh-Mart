@@ -18,16 +18,25 @@ html, body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Prevent unwanted zoom on inputs on iOS Safari */
+/* Prevent unwanted zoom on inputs on iOS Safari (Requires minimum 16px font-size) */
 @media screen and (max-width: 768px) {
     input[type="text"],
     input[type="tel"],
     input[type="password"],
     input[type="number"],
+    input[type="search"],
+    input[type="email"],
+    input[type="url"],
     select,
     textarea {
-        font-size: 15px !important;
+        font-size: 16px !important;
     }
+}
+
+/* Hide fixed bottom navigation when keypad is active */
+body.keyboard-open .mobile-bottom-nav,
+body.keyboard-open .floating-cart-bar {
+    display: none !important;
 }
 
 /* Safe area insets for mobile screens (iPhone home bar, etc.) */

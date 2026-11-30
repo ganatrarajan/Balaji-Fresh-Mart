@@ -17,16 +17,29 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $showAll = $request->boolean('all');
+        $search = trim($request->get('search', ''));
+        $categoryId = $request->get('category');
 
-        if ($showAll) {
-            $products = Product::orderBy('category_id')->orderBy('id', 'desc')->get();
-        } else {
+        $query = Product::query();
+
+        if (!$showAll) {
             $activeCategorySlugs = Category::where('is_active', true)->pluck('slug')->toArray();
-            $products = Product::whereIn('category_id', $activeCategorySlugs)
-                ->orderBy('category_id')
-                ->orderBy('id', 'desc')
-                ->get();
+            $query->whereIn('category_id', $activeCategorySlugs);
         }
+
+        if ($categoryId && $categoryId !== 'all') {
+            $query->where('category_id', $categoryId);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('category_name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $products = $query->orderBy('category_id')->orderBy('id', 'desc')->get();
 
         return response()->json([
             'success' => true,
