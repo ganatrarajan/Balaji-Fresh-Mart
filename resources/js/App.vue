@@ -3180,13 +3180,13 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 4-Digit OTP *</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enter OTP Code *</label>
               <input 
                 v-model="authOtp" 
                 type="text" 
-                maxlength="4" 
+                maxlength="6" 
                 required 
-                placeholder="OTP" 
+                placeholder="Enter OTP" 
                 class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
               />
             </div>
@@ -3290,13 +3290,13 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 4-Digit OTP</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enter OTP Code *</label>
               <input 
                 v-model="authOtp" 
                 type="text" 
-                maxlength="4" 
+                maxlength="6" 
                 required 
-                placeholder="OTP" 
+                placeholder="Enter OTP" 
                 class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
               />
             </div>
@@ -3328,13 +3328,13 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Enter 4-Digit OTP *</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enter OTP Code *</label>
               <input 
                 v-model="authOtp" 
                 type="text" 
-                maxlength="4" 
+                maxlength="6" 
                 required 
-                placeholder="OTP" 
+                placeholder="Enter OTP" 
                 class="w-full text-center tracking-widest text-lg font-black py-2 border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden"
               />
             </div>

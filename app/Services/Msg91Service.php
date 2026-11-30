@@ -114,7 +114,44 @@ class Msg91Service
         }
 
         try {
-            // MSG91 OTP Endpoint with widget_id POST payload (Exact production proven pattern)
+            // 1. Primary MSG91 Widget sendOtp API (Identical to mobile-shop-profit)
+            if (!empty($config['widget_id'])) {
+                $widgetUrl = 'https://api.msg91.com/api/v5/widget/sendOtp';
+                $widgetPayload = [
+                    'widgetId'   => $config['widget_id'],
+                    'identifier' => $formattedMobile,
+                ];
+                if (!empty($config['template_id'])) {
+                    $widgetPayload['templateId'] = $config['template_id'];
+                }
+                if (!empty($otp)) {
+                    $widgetPayload['otp'] = $otp;
+                }
+
+                Log::info("MSG91 Calling Primary Widget API for {$formattedMobile}", $widgetPayload);
+
+                $wResponse = Http::timeout(8)->withHeaders([
+                    'authkey'      => $config['auth_key'],
+                    'Content-Type' => 'application/json',
+                ])->post($widgetUrl, $widgetPayload);
+
+                $wData = $wResponse->json();
+                Log::info("MSG91 Widget API Response: HTTP {$wResponse->status()}", ['body' => $wData]);
+
+                if ($wResponse->successful() && isset($wData['type']) && strtolower($wData['type']) !== 'error') {
+                    $reqId = $wData['reqId'] ?? $wData['request_id'] ?? (isset($wData['message']) && $wData['message'] !== 'OTP sent successfully' ? $wData['message'] : null);
+                    Log::info("MSG91 Widget OTP sent successfully to {$formattedMobile} (req_id: {$reqId})");
+
+                    return [
+                        'success' => true,
+                        'mode'    => 'msg91',
+                        'req_id'  => $reqId,
+                        'message' => 'OTP sent successfully via MSG91 Widget.'
+                    ];
+                }
+            }
+
+            // 2. Fallback to control.msg91.com OTP API
             $url = "https://control.msg91.com/api/v5/otp?template_id={$config['template_id']}&mobile={$formattedMobile}&otp={$otp}";
             
             $payload = [
@@ -123,7 +160,7 @@ class Msg91Service
                 'otp'       => $otp,
             ];
 
-            Log::info("MSG91 Dispatching OTP to {$formattedMobile} with template {$config['template_id']} (widget_id: {$config['widget_id']})");
+            Log::info("MSG91 Dispatching OTP via Fallback API to {$formattedMobile} with template {$config['template_id']}");
 
             $response = Http::timeout(10)->withHeaders([
                 'authkey'      => $config['auth_key'],
@@ -132,7 +169,7 @@ class Msg91Service
             ])->post($url, $payload);
 
             $resData = $response->json();
-            Log::info("MSG91 Response: HTTP {$response->status()}", ['body' => $resData]);
+            Log::info("MSG91 Fallback Response: HTTP {$response->status()}", ['body' => $resData]);
 
             // Check if response was successful
             if ($response->successful() && (!isset($resData['type']) || strtolower($resData['type']) !== 'error')) {
@@ -193,6 +230,88 @@ class Msg91Service
                 'mode'    => 'msg91',
                 'req_id'  => null,
                 'message' => 'SMS Gateway Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Verify OTP with MSG91 SMS gateway (Supports Widget verify & standard OTP verify)
+     *
+     * @param string $phone
+     * @param string $otp
+     * @param string|null $reqId
+     * @return array ['success' => bool, 'message' => string]
+     */
+    public function verifyOtp(string $phone, string $otp, ?string $reqId = null): array
+    {
+        $config = $this->getConfig();
+
+        if (!$this->isLiveMode()) {
+            return [
+                'success' => true,
+                'message' => 'OTP verified (Demo Mode).'
+            ];
+        }
+
+        $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
+        if (strlen($cleanPhone) === 10) {
+            $formattedMobile = '91' . $cleanPhone;
+        } else {
+            $formattedMobile = $cleanPhone;
+        }
+
+        try {
+            // 1. Primary MSG91 Widget Verify API endpoint (if reqId is available)
+            if (!empty($config['widget_id']) && !empty($reqId) && strlen($reqId) > 10) {
+                $widgetUrl = 'https://api.msg91.com/api/v5/widget/verifyOtp';
+                $widgetPayload = [
+                    'widgetId' => $config['widget_id'],
+                    'reqId'    => $reqId,
+                    'otp'      => $otp,
+                ];
+
+                $response = Http::timeout(8)->withHeaders([
+                    'authkey'      => $config['auth_key'],
+                    'Content-Type' => 'application/json',
+                ])->post($widgetUrl, $widgetPayload);
+
+                $resData = $response->json();
+                Log::info("MSG91 Widget Verify Response: HTTP {$response->status()}", ['body' => $resData]);
+
+                if ($response->successful() && isset($resData['type']) && strtolower($resData['type']) === 'success') {
+                    return [
+                        'success' => true,
+                        'message' => 'OTP verified successfully via MSG91 Widget.'
+                    ];
+                }
+            }
+
+            // 2. Standard control.msg91.com OTP verify endpoint (GET method)
+            $url = "https://control.msg91.com/api/v5/otp/verify?mobile={$formattedMobile}&otp={$otp}";
+
+            $response = Http::timeout(8)->withHeaders([
+                'authkey' => $config['auth_key'],
+            ])->get($url);
+
+            $resData = $response->json();
+            Log::info("MSG91 OTP Verify Response: HTTP {$response->status()}", ['body' => $resData]);
+
+            if ($response->successful() && isset($resData['type']) && strtolower($resData['type']) === 'success') {
+                return [
+                    'success' => true,
+                    'message' => 'OTP verified successfully via MSG91.'
+                ];
+            }
+
+            return [
+                'success' => false,
+                'message' => $resData['message'] ?? 'Invalid OTP code.'
+            ];
+        } catch (\Throwable $e) {
+            Log::error("MSG91 Verify Exception: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'SMS verification error: ' . $e->getMessage()
             ];
         }
     }

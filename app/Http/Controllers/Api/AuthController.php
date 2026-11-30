@@ -78,6 +78,35 @@ class AuthController extends Controller
     }
 
     /**
+     * Check if OTP code is valid (Local DB or MSG91 Gateway)
+     */
+    private function verifyOtpCode(string $phone, string $otp): bool
+    {
+        // 1. Check local database OTP records
+        $otpRecord = Otp::where('phone', $phone)
+            ->where('otp', $otp)
+            ->where('expires_at', '>', Carbon::now())
+            ->latest()
+            ->first();
+
+        if ($otpRecord) {
+            $otpRecord->update(['verified' => true]);
+            return true;
+        }
+
+        // 2. Check MSG91 SMS gateway verification (if gateway generated custom OTP)
+        $msg91 = new \App\Services\Msg91Service();
+        $msg91Result = $msg91->verifyOtp($phone, $otp);
+
+        if ($msg91Result['success']) {
+            Otp::where('phone', $phone)->latest()->first()?->update(['verified' => true]);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Verify OTP & Register New Customer with Password
      */
     public function registerWithOtp(Request $request)
@@ -86,23 +115,15 @@ class AuthController extends Controller
             'phone' => 'required|digits:10|unique:users,phone',
             'name' => 'required|string|max:100',
             'password' => 'required|string|min:4',
-            'otp' => 'required|string|size:4'
+            'otp' => 'required|string|min:4|max:6'
         ]);
 
-        $otpRecord = Otp::where('phone', $request->phone)
-            ->where('otp', $request->otp)
-            ->where('expires_at', '>', Carbon::now())
-            ->latest()
-            ->first();
-
-        if (!$otpRecord) {
+        if (!$this->verifyOtpCode($request->phone, $request->otp)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired OTP. Please try again.'
             ], 422);
         }
-
-        $otpRecord->update(['verified' => true]);
 
         $user = User::create([
             'name' => $request->name,
@@ -171,23 +192,15 @@ class AuthController extends Controller
     {
         $request->validate([
             'phone' => 'required|digits:10',
-            'otp' => 'required|string|size:4'
+            'otp' => 'required|string|min:4|max:6'
         ]);
 
-        $otpRecord = Otp::where('phone', $request->phone)
-            ->where('otp', $request->otp)
-            ->where('expires_at', '>', Carbon::now())
-            ->latest()
-            ->first();
-
-        if (!$otpRecord) {
+        if (!$this->verifyOtpCode($request->phone, $request->otp)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired OTP. Please try again.'
             ], 422);
         }
-
-        $otpRecord->update(['verified' => true]);
 
         $user = User::where('phone', $request->phone)->first();
         if (!$user) {
@@ -222,17 +235,11 @@ class AuthController extends Controller
     {
         $request->validate([
             'phone' => 'required|digits:10',
-            'otp' => 'required|string|size:4',
+            'otp' => 'required|string|min:4|max:6',
             'new_password' => 'required|string|min:4'
         ]);
 
-        $otpRecord = Otp::where('phone', $request->phone)
-            ->where('otp', $request->otp)
-            ->where('expires_at', '>', Carbon::now())
-            ->latest()
-            ->first();
-
-        if (!$otpRecord) {
+        if (!$this->verifyOtpCode($request->phone, $request->otp)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired OTP.'
