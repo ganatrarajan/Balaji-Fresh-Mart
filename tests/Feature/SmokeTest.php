@@ -97,7 +97,7 @@ class SmokeTest extends TestCase
             'phone' => '9876543210'
         ]);
         $sendOtpRes->assertStatus(200);
-        $otp = $sendOtpRes->json('otp');
+        $otp = $sendOtpRes->json('otp') ?: \App\Models\Otp::where('phone', '9876543210')->latest()->first()->otp;
 
         // 2. Register with OTP
         $regRes = $this->postJson('/api/auth/register', [

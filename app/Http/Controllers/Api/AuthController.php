@@ -63,8 +63,9 @@ class AuthController extends Controller
         $response = [
             'success' => true,
             'mode' => $result['mode'],
+            'req_id' => $result['req_id'] ?? null,
             'message' => $result['mode'] === 'msg91' 
-                ? 'OTP sent via SMS to +91 ' . $request->phone 
+                ? 'OTP sent via SMS to +91 ' . $request->phone . (!empty($result['req_id']) ? ' (Req: ' . $result['req_id'] . ')' : '')
                 : 'Demo Mode: OTP sent to +91 ' . $request->phone
         ];
 

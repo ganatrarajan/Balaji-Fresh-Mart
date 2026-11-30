@@ -54,7 +54,8 @@ class SettingController extends Controller
             'slot_date_overrides' => json_decode(Setting::get('slot_date_overrides', '[]'), true) ?: [],
             'otp_mode' => Setting::get('otp_mode', env('OTP_MODE', 'demo')), // 'demo' or 'msg91'
             'msg91_auth_key' => Setting::get('msg91_auth_key', env('MSG91_AUTH_KEY', '')),
-            'msg91_template_id' => Setting::get('msg91_template_id', env('MSG91_TEMPLATE_ID', '')),
+            'msg91_widget_id' => Setting::get('msg91_widget_id', env('MSG91_WIDGET_ID', '')),
+            'msg91_template_id' => Setting::get('msg91_template_id', env('MSG91_TEMPLATE_ID', env('MSG91_OTP_TEMPLATE_ID', ''))),
             'msg91_sender_id' => Setting::get('msg91_sender_id', env('MSG91_SENDER_ID', 'BFMART')),
             'rajkot_areas' => [
                 'Gundavadi / Dhebar Road / Bhaktinagar',
@@ -103,6 +104,7 @@ class SettingController extends Controller
             'delivery_slots.*.active' => 'required_with:delivery_slots|boolean',
             'otp_mode' => 'nullable|string|in:demo,msg91',
             'msg91_auth_key' => 'nullable|string',
+            'msg91_widget_id' => 'nullable|string',
             'msg91_template_id' => 'nullable|string',
             'msg91_sender_id' => 'nullable|string',
         ]);
@@ -147,6 +149,7 @@ class SettingController extends Controller
         }
         if (isset($validated['otp_mode'])) Setting::set('otp_mode', $validated['otp_mode']);
         if (array_key_exists('msg91_auth_key', $validated)) Setting::set('msg91_auth_key', (string)$validated['msg91_auth_key']);
+        if (array_key_exists('msg91_widget_id', $validated)) Setting::set('msg91_widget_id', (string)$validated['msg91_widget_id']);
         if (array_key_exists('msg91_template_id', $validated)) Setting::set('msg91_template_id', (string)$validated['msg91_template_id']);
         if (array_key_exists('msg91_sender_id', $validated)) Setting::set('msg91_sender_id', (string)$validated['msg91_sender_id']);
 
@@ -180,8 +183,9 @@ class SettingController extends Controller
         return response()->json([
             'success' => true,
             'mode' => $result['mode'],
+            'req_id' => $result['req_id'] ?? null,
             'message' => $result['mode'] === 'msg91' 
-                ? 'Test SMS sent successfully to +91 ' . $request->phone . ' via MSG91! 📲' 
+                ? 'Test SMS sent successfully to +91 ' . $request->phone . ' via MSG91! 📲' . (!empty($result['req_id']) ? ' (MSG91 Req ID: ' . $result['req_id'] . ')' : '')
                 : 'Demo Mode: Test OTP generated as ' . $testOtp
         ]);
     }

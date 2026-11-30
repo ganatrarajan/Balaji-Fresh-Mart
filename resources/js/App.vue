@@ -1983,13 +1983,22 @@
                       />
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div>
-                        <label class="block text-[11px] font-bold text-slate-700 mb-1">DLT Template ID</label>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">MSG91 Widget ID</label>
+                        <input 
+                          v-model="settingsForm.msg91_widget_id" 
+                          type="text" 
+                          placeholder="e.g. 3669756c..." 
+                          class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl outline-hidden font-mono focus:border-emerald-500 font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">OTP Template ID</label>
                         <input 
                           v-model="settingsForm.msg91_template_id" 
                           type="text" 
-                          placeholder="e.g. 64b8a21f9..." 
+                          placeholder="e.g. 573619T..." 
                           class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl outline-hidden font-mono focus:border-emerald-500 font-bold"
                         />
                       </div>
@@ -4725,6 +4734,7 @@ const storeSettings = ref({
   slot_date_overrides: [],
   otp_mode: 'demo',
   msg91_auth_key: '',
+  msg91_widget_id: '',
   msg91_template_id: '',
   msg91_sender_id: 'BFMART',
   rajkot_areas: [
