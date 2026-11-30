@@ -2527,11 +2527,15 @@
 
         <!-- PRODUCT CARDS WITH REAL MULTI-WEIGHT OPTIONS (500g, 1kg) -->
         <section class="mb-10">
-          <div v-if="filteredProducts.length === 0" class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-2xs">
+          <div v-if="filteredProducts.length === 0" class="bg-white rounded-3xl p-8 sm:p-10 text-center border border-slate-200 shadow-2xs">
             <div class="text-5xl mb-2">🥗</div>
-            <h3 class="text-base font-bold text-slate-700">No items available in this category</h3>
-            <p class="text-xs text-slate-500 mt-1 mb-4">Please check other categories or browse all fresh items.</p>
-            <button @click="resetFilters" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 cursor-pointer">
+            <h3 class="text-base font-bold text-slate-700">
+              {{ searchQuery ? `No items found matching "${searchQuery}"` : 'No items available in this category' }}
+            </h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">
+              {{ searchQuery ? 'Please check other fresh categories or clear search.' : 'Please check other categories or browse all fresh items.' }}
+            </p>
+            <button @click="resetFilters" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 cursor-pointer transition-all active:scale-95 shadow-xs">
               View All Products
             </button>
           </div>
@@ -3400,8 +3404,11 @@
                   <div class="flex items-center gap-2">
                     <span class="text-lg">🗺️</span>
                     <div>
-                      <h3 class="text-xs sm:text-sm font-black text-slate-900">Pin Home Location (ગુંદાવડીથી રૂટ)</h3>
-                      <p class="text-[11px] text-slate-500">Drag marker or tap map to pin exact doorstep location</p>
+                      <h3 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-1.5">
+                        <span>Pin Home Location (ગુંદાવડીથી રૂટ)</span>
+                        <span class="text-rose-500 font-extrabold">*</span>
+                      </h3>
+                      <p class="text-[11px] text-slate-500">Drag marker or tap map to pin exact doorstep location (Required / ફરજિયાત છે)</p>
                     </div>
                   </div>
                   <button 
@@ -3442,7 +3449,11 @@
 
                 <div v-if="orderForm.latitude && orderForm.longitude" class="text-[11px] text-emerald-700 font-semibold flex items-center justify-between px-1">
                   <span>✓ Exact GPS: {{ String(orderForm.latitude).slice(0, 8) }}, {{ String(orderForm.longitude).slice(0, 8) }}</span>
-                  <span class="text-emerald-600">Reverse geocoded ✓</span>
+                  <span class="text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-md">Location Pinned ✓</span>
+                </div>
+                <div v-else class="text-xs text-rose-700 bg-rose-50 border border-rose-300 p-2.5 rounded-2xl font-bold flex items-center gap-2">
+                  <span class="text-base">📍</span>
+                  <span>Map Location Required: Please drag the pin or click on the map to set your doorstep delivery location. (મેપ પર લોકેશન સિલેક્ટ કરવું જરૂરી છે)</span>
                 </div>
               </div>
 
@@ -3484,47 +3495,55 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Flat / House No. / Building *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                      Flat / House No. / Building (મકાન / ફ્લેટ નં.) <span class="text-rose-500 font-extrabold">*</span>
+                    </label>
                     <input 
                       v-model="orderForm.houseFlat" 
                       @input="syncFullAddress"
                       type="text" 
-                      :required="!orderForm.address"
+                      required
                       placeholder="e.g. Flat 302, Gokul Heights" 
                       class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Landmark (ઓળખાણ - Optional)</label>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">
+                      Landmark (ઓળખાણ - Optional)
+                    </label>
                     <input 
                       v-model="orderForm.landmark" 
                       @input="syncFullAddress"
                       type="text" 
-                      placeholder="e.g. Near Swaminarayan Temple" 
-                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden"
+                      placeholder="e.g. Near Swaminarayan Temple (Optional)" 
+                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden text-slate-600"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">Society / Street / Road (Auto-filled from map) *</label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">
+                    Society / Street / Road (સોસાયટી / શેરી / રોડ) <span class="text-rose-500 font-extrabold">*</span>
+                  </label>
                   <input 
                     v-model="orderForm.streetRoad" 
                     @input="syncFullAddress"
                     type="text" 
-                    :required="!orderForm.address" 
+                    required 
                     placeholder="e.g. Dhebar Road, Near Bhaktinagar Circle" 
                     class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-500 mb-1">Final Delivery Address Preview (Editable)</label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">
+                    Final Delivery Address Preview (સંપૂર્ણ સરનામું) <span class="text-rose-500 font-extrabold">*</span>
+                  </label>
                   <textarea 
                     v-model="orderForm.address" 
                     rows="2" 
                     required 
-                    class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden leading-tight font-medium"
+                    class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-slate-50 text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden leading-tight font-medium"
                   ></textarea>
                 </div>
               </div>
@@ -3696,6 +3715,12 @@
                   <span>{{ editingCustomerOrder ? `Save Updates to Order #${editingCustomerOrder.order_code}` : 'Confirm Order (ઓર્ડર કન્ફર્મ કરો)' }} • ₹{{ grandTotal }} 🚀</span>
                 </button>
 
+                <!-- Location Missing Hint -->
+                <p v-if="!orderForm.latitude || !orderForm.longitude" class="text-xs text-rose-600 font-bold text-center flex items-center justify-center gap-1">
+                  <span>📍</span>
+                  <span>Please pin delivery location on map above before confirming (મેપ પર લોકેશન જરૂરી છે)</span>
+                </p>
+
                 <!-- Reassurance -->
                 <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-center space-y-1">
                   <p class="text-[11px] font-bold text-slate-800">
@@ -3818,7 +3843,7 @@
       <!-- BLINKIT / ZOMATO STYLE FLOATING BOTTOM CART BAR (ALL SCREENS: MOBILE, TABLET & DESKTOP) -->
       <div 
         v-if="cartTotalCount > 0 && customerView === 'shop' && !isKeyboardOpen" 
-        class="floating-cart-bar fixed bottom-[68px] md:bottom-6 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 w-auto md:w-full md:max-w-xl animate-in slide-in-from-bottom-5 duration-200"
+        class="floating-cart-bar fixed bottom-[72px] md:bottom-6 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 w-auto md:w-full md:max-w-xl animate-in slide-in-from-bottom-5 duration-200"
       >
         <div 
           @click="goToCart"
@@ -3858,7 +3883,6 @@
 
       <!-- MOBILE BOTTOM APP BAR (BLINKIT / ZEPTO PRODUCTION STYLE) -->
       <nav 
-        v-show="!isKeyboardOpen"
         class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 flex items-center justify-around h-16 safe-bottom shadow-[0_-4px_25px_rgba(0,0,0,0.07)] text-[10px] transition-all duration-150"
       >
         <button 
@@ -3911,7 +3935,10 @@
       </nav>
 
       <!-- Customer Footer (Fixed on Bottom with mt-auto) -->
-      <footer class="mt-auto border-t border-slate-200 bg-white py-6 pb-24 md:pb-6 text-center text-xs text-slate-500 shadow-2xs">
+      <footer 
+        class="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 shadow-2xs transition-all duration-150"
+        :class="(cartTotalCount > 0 && customerView === 'shop') ? 'pb-40 md:pb-24' : 'pb-20 md:pb-6'"
+      >
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
             <span class="font-bold text-slate-800">Balaji Fresh Mart</span>
@@ -5704,7 +5731,15 @@ const adminProductsList = ref([]);
 const selectedProductUnits = ref({});
 
 // Cart
-const cart = ref(JSON.parse(localStorage.getItem('bfm_cart') || '[]'));
+const rawSavedCart = JSON.parse(localStorage.getItem('bfm_cart') || '[]');
+if (Array.isArray(rawSavedCart)) {
+  rawSavedCart.forEach(c => {
+    if (!c.cartKey && c.id) {
+      c.cartKey = `${c.id}_${c.unit || '1 kg'}`;
+    }
+  });
+}
+const cart = ref(rawSavedCart);
 
 // Checkout Form
 const orderForm = ref({
@@ -5717,7 +5752,7 @@ const orderForm = ref({
   areaZone: '',
   latitude: currentUser.value?.latitude || '',
   longitude: currentUser.value?.longitude || '',
-  slot: 'Morning Slot (7:30 AM - 10:00 AM)',
+  slot: '',
   paymentMethod: 'Cash on Delivery'
 });
 
@@ -6224,10 +6259,7 @@ function setupKeyboardListeners() {
 
   window.addEventListener('focusin', (e) => {
     if (isFormInputElement(e.target)) {
-      isKeyboardOpen.value = true;
-      document.body.classList.add('keyboard-open');
-
-      if (window.innerWidth < 768 && typeof e.target.scrollIntoView === 'function') {
+      if (e.target !== mobileSearchInput.value && window.innerWidth < 768 && typeof e.target.scrollIntoView === 'function') {
         setTimeout(() => {
           try {
             e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -6242,7 +6274,6 @@ function setupKeyboardListeners() {
       setTimeout(() => {
         if (!isFormInputElement(document.activeElement)) {
           isKeyboardOpen.value = false;
-          document.body.classList.remove('keyboard-open');
         }
       }, 150);
     }
@@ -6252,13 +6283,10 @@ function setupKeyboardListeners() {
     const checkViewport = () => {
       const currentHeight = window.visualViewport.height;
       const heightDifference = window.innerHeight - currentHeight;
-      const hasInputFocus = isFormInputElement(document.activeElement);
-      if (heightDifference > 140) {
+      if (heightDifference > 140 && window.innerWidth < 768) {
         isKeyboardOpen.value = true;
-        document.body.classList.add('keyboard-open');
-      } else if (!hasInputFocus) {
+      } else {
         isKeyboardOpen.value = false;
-        document.body.classList.remove('keyboard-open');
       }
     };
     window.visualViewport.addEventListener('resize', checkViewport);
@@ -6347,17 +6375,45 @@ onMounted(async () => {
 
 // Unit Selection Helpers
 function getProductUnitOptions(item) {
+  let opts = [];
   if (Array.isArray(item.unit_options) && item.unit_options.length > 0) {
-    return item.unit_options;
+    opts = [...item.unit_options];
+  } else {
+    opts = [{ unit: item.unit || '1 kg', price: item.price, original_price: item.original_price }];
   }
-  return [{ unit: item.unit || '1 kg', price: item.price, original_price: item.original_price }];
+
+  // If cart contains this product with a specific unit (e.g. 2 kg), include it in the product's options
+  if (cart.value && cart.value.length > 0) {
+    const inCart = cart.value.filter(c => c.id === item.id || (c.name && item.name && c.name.toLowerCase().trim() === item.name.toLowerCase().trim()));
+    inCart.forEach(c => {
+      if (c.unit && !opts.some(o => o.unit.toLowerCase().replace(/\s+/g, '') === c.unit.toLowerCase().replace(/\s+/g, ''))) {
+        opts.push({ unit: c.unit, price: c.price, original_price: c.original_price || null });
+      }
+    });
+  }
+
+  return opts;
 }
 
 function getSelectedUnit(item) {
   if (selectedProductUnits.value[item.id]) {
     return selectedProductUnits.value[item.id];
   }
+
   const opts = getProductUnitOptions(item);
+
+  // If this product is in the basket, automatically select the unit in the basket!
+  if (cart.value && cart.value.length > 0) {
+    const cartItem = cart.value.find(c => c.id === item.id || (c.name && item.name && c.name.toLowerCase().trim() === item.name.toLowerCase().trim()));
+    if (cartItem && cartItem.unit) {
+      const matched = opts.find(u => u.unit === cartItem.unit || u.unit.toLowerCase().replace(/\s+/g, '') === cartItem.unit.toLowerCase().replace(/\s+/g, ''));
+      if (matched) {
+        selectedProductUnits.value[item.id] = matched;
+        return matched;
+      }
+    }
+  }
+
   return opts[0];
 }
 
@@ -6380,8 +6436,8 @@ function getCartItemKey(productId, unit) {
 
 function getCartItemQty(productId, unit) {
   const key = getCartItemKey(productId, unit);
-  const found = cart.value.find(c => c.cartKey === key);
-  return found ? found.qty : 0;
+  const found = cart.value.find(c => c.cartKey === key || (c.id === productId && c.unit === unit));
+  return found ? (Number(found.qty) || 0) : 0;
 }
 
 function handleAddToCart(product) {
@@ -6394,10 +6450,11 @@ function handleAddToCart(product) {
 
   const unitOpt = getSelectedUnit(product);
   const key = getCartItemKey(product.id, unitOpt.unit);
-  const existing = cart.value.find(i => i.cartKey === key);
+  const existing = cart.value.find(i => i.cartKey === key || (i.id === product.id && i.unit === unitOpt.unit));
 
   if (existing) {
     existing.qty++;
+    existing.cartKey = key;
   } else {
     cart.value.push({
       cartKey: key,
@@ -6424,7 +6481,16 @@ function increaseCartByKey(cartKey) {
 
 function decreaseSpecificCart(productId, unit) {
   const key = getCartItemKey(productId, unit);
-  decreaseCartByKey(key);
+  const index = cart.value.findIndex(i => i.cartKey === key || (i.id === productId && i.unit === unit));
+  if (index !== -1) {
+    if (cart.value[index].qty > 1) {
+      cart.value[index].qty--;
+    } else {
+      cart.value.splice(index, 1);
+      showToast('Item removed from basket');
+    }
+    saveCart();
+  }
 }
 
 function decreaseCartByKey(cartKey) {
@@ -6475,7 +6541,7 @@ function updateCartItemQty(cartKey, val) {
 function setCartItemQty(productId, unit, val) {
   const qty = parseInt(val, 10);
   const key = getCartItemKey(productId, unit);
-  const index = cart.value.findIndex(i => i.cartKey === key);
+  const index = cart.value.findIndex(i => i.cartKey === key || (i.id === productId && i.unit === unit));
   if (isNaN(qty) || qty <= 0) {
     if (index !== -1) {
       cart.value.splice(index, 1);
@@ -6485,6 +6551,7 @@ function setCartItemQty(productId, unit, val) {
   } else {
     if (index !== -1) {
       cart.value[index].qty = Math.min(qty, 99);
+      cart.value[index].cartKey = key;
     } else {
       const product = products.value.find(p => p.id === productId);
       if (product) {
@@ -6586,7 +6653,7 @@ function goToCheckout() {
   }
   // Auto-fill delivery slot if available
   if (!orderForm.value.slot && availableDeliveryOptions.value.length > 0) {
-    orderForm.value.slot = availableDeliveryOptions.value[0].label;
+    orderForm.value.slot = availableDeliveryOptions.value[0].value;
   }
   navigateCustomerView('checkout');
 }
@@ -6649,21 +6716,46 @@ function getFallbackImage(name) {
 function reorderItems(order) {
   const items = getOrderItems(order);
   if (!items || items.length === 0) return;
+
   items.forEach(item => {
-    const existing = cart.value.find(c => c.id === item.id);
+    // 1. Match product in product catalog
+    const product = products.value.find(p => p.id === item.id) 
+      || products.value.find(p => p.name && item.name && p.name.toLowerCase().trim() === item.name.toLowerCase().trim());
+
+    const prodId = product ? product.id : (item.id || Math.floor(Math.random() * 10000));
+    const prodName = product ? product.name : item.name;
+    const unitStr = item.unit || product?.unit || '1 kg';
+
+    // 2. Find unit option & price
+    const unitOpts = product ? getProductUnitOptions(product) : [];
+    const matchedUnit = unitOpts.find(u => u.unit === unitStr || u.unit.toLowerCase().replace(/\s+/g, '') === unitStr.toLowerCase().replace(/\s+/g, '')) 
+      || { unit: unitStr, price: Number(item.price) || (product ? Number(product.price) : 0) };
+
+    // 3. Auto-select this weight option for the product card so the home page highlights it
+    if (product) {
+      selectedProductUnits.value[product.id] = matchedUnit;
+    }
+
+    // 4. Set cartKey and add/update item in cart
+    const key = getCartItemKey(prodId, matchedUnit.unit);
+    const existing = cart.value.find(c => c.cartKey === key || (c.id === prodId && c.unit === matchedUnit.unit));
+
     if (existing) {
-      existing.qty += (item.qty || 1);
+      existing.qty = (Number(existing.qty) || 0) + (Number(item.qty) || 1);
+      existing.cartKey = key;
     } else {
       cart.value.push({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        unit: item.unit || '1 kg',
-        image: item.image || getFallbackImage(item.name),
-        qty: item.qty || 1
+        cartKey: key,
+        id: prodId,
+        name: prodName,
+        price: Number(matchedUnit.price || item.price || (product ? product.price : 0)),
+        unit: matchedUnit.unit,
+        image: product?.image || item.image || getFallbackImage(prodName),
+        qty: Number(item.qty) || 1
       });
     }
   });
+
   saveCart();
   goToCart();
   showToast(`🛒 ${items.length} items added to your basket from #${order.order_code}!`);
@@ -6695,18 +6787,29 @@ function isOrderCutoffPassed(order) {
     }
   }
 
-
+  const [cutoffH, cutoffM] = (cutoff || '18:30').split(':').map(Number);
   const now = getKolkataDate();
   const rawDate = order.created_at ? new Date(order.created_at) : new Date();
-  const orderDate = getKolkataDate(rawDate);
-  if (slotText.toLowerCase().includes('tomorrow') && !slotText.toLowerCase().includes('day after')) {
-    orderDate.setDate(orderDate.getDate() + 1);
-  } else if (slotText.toLowerCase().includes('day after')) {
+  const createdDate = getKolkataDate(rawDate);
+  const orderDate = new Date(createdDate.getTime());
+
+  if (slotText.toLowerCase().includes('day after')) {
     orderDate.setDate(orderDate.getDate() + 2);
+  } else if (slotText.toLowerCase().includes('tomorrow')) {
+    orderDate.setDate(orderDate.getDate() + 1);
+  } else if (slotText.toLowerCase().includes('today')) {
+    // Explicitly for Today, do not add day
+  } else {
+    // If slot label does not explicitly have Today/Tomorrow/Day After (e.g. plain "Morning Slot (7:30 AM - 10:00 AM)"),
+    // check if order was placed past this slot's cutoff time on creation day.
+    // e.g. Customer placed a Morning Slot order at 6:00 PM today -> target delivery is TOMORROW morning.
+    const createdCutoff = new Date(createdDate.getFullYear(), createdDate.getMonth(), createdDate.getDate(), cutoffH || 18, cutoffM || 30, 0, 0);
+    if (createdDate > createdCutoff) {
+      orderDate.setDate(orderDate.getDate() + 1);
+    }
   }
 
-  const [h, m] = (cutoff || '18:30').split(':').map(Number);
-  orderDate.setHours(h || 18, m || 30, 0, 0);
+  orderDate.setHours(cutoffH || 18, cutoffM || 30, 0, 0);
 
   return now > orderDate;
 }
@@ -6735,15 +6838,23 @@ function startEditingOrder(order) {
   // Populate cart with existing items from this order so customer can edit inline
   const orderItems = getOrderItems(order);
   cart.value = orderItems.map(it => {
-    const pMatch = products.value.find(p => p.id === it.id || p.name === it.name);
+    const pMatch = products.value.find(p => p.id === it.id || (p.name && it.name && p.name.toLowerCase().trim() === it.name.toLowerCase().trim()));
+    const prodId = it.id || pMatch?.id || Math.floor(Math.random() * 10000);
+    const unitStr = it.unit || pMatch?.unit || '1 kg';
+    if (pMatch) {
+      const opts = getProductUnitOptions(pMatch);
+      const matched = opts.find(u => u.unit === unitStr || u.unit.toLowerCase().replace(/\s+/g, '') === unitStr.toLowerCase().replace(/\s+/g, ''))
+        || { unit: unitStr, price: Number(it.price) || (pMatch ? Number(pMatch.price) : 0) };
+      selectedProductUnits.value[pMatch.id] = matched;
+    }
     return {
-      id: it.id || pMatch?.id || Math.floor(Math.random() * 10000),
+      id: prodId,
       name: it.name,
       price: Number(it.price) || (pMatch ? Number(pMatch.price) : 0),
-      unit: it.unit || pMatch?.unit || '1 kg',
+      unit: unitStr,
       image: it.image || pMatch?.image || getFallbackImage(it.name),
       qty: Number(it.qty) || 1,
-      cartKey: `${it.id || pMatch?.id || it.name}_${it.unit || '1 kg'}`
+      cartKey: getCartItemKey(prodId, unitStr)
     };
   });
   saveCart();
@@ -7391,9 +7502,71 @@ function detectLocationFree() {
 
 // Order Submission
 async function submitOrder() {
-  if (!orderForm.value.address && (orderForm.value.houseFlat || orderForm.value.streetRoad)) {
-    syncFullAddress();
+  // 1. Validate Map Location (Required)
+  if (!orderForm.value.latitude || !orderForm.value.longitude) {
+    showAlertPopup({
+      title: 'Map Location Required (મેપ લોકેશન જરૂરી છે)',
+      message: 'કૃપા કરીને મેપ પર તમારું ડિલિવરી સ્થળ સિલેક્ટ કરો અથવા "Auto Detect GPS" બટન દબાવો જેથી ડિલિવરી બોય તમારા સરનામે પહોંચી શકે.',
+      type: 'warning'
+    });
+    const mapEl = document.getElementById('checkout-leaflet-map');
+    if (mapEl) {
+      mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
   }
+
+  // 2. Validate Flat / House No / Building (Required)
+  if (!orderForm.value.houseFlat || !orderForm.value.houseFlat.trim()) {
+    showAlertPopup({
+      title: 'Flat / House No. Required (મકાન / ફ્લેટ નં.)',
+      message: 'કૃપા કરીને તમારો ફ્લેટ અથવા મકાન નંબર દાખલ કરો (Flat / House No. / Building).',
+      type: 'warning'
+    });
+    return;
+  }
+
+  // 3. Validate Society / Street / Road (Required)
+  if (!orderForm.value.streetRoad || !orderForm.value.streetRoad.trim()) {
+    showAlertPopup({
+      title: 'Society / Street Required (સોસાયટી / શેરી / રોડ)',
+      message: 'કૃપા કરીને તમારી સોસાયટી અથવા શેરી/રોડનું નામ દાખલ કરો (Society / Street / Road).',
+      type: 'warning'
+    });
+    return;
+  }
+
+  // 4. Ensure Full Address is synced & validated
+  syncFullAddress();
+  if (!orderForm.value.address || !orderForm.value.address.trim()) {
+    showAlertPopup({
+      title: 'Address Required (સરનામું જરૂરી છે)',
+      message: 'કૃપા કરીને પૂરું ડિલિવરી સરનામું દાખલ કરો.',
+      type: 'warning'
+    });
+    return;
+  }
+
+  // 5. Validate Name & Phone
+  if (!orderForm.value.name || !orderForm.value.name.trim()) {
+    showAlertPopup({
+      title: 'Name Required (નામ જરૂરી છે)',
+      message: 'કૃપા કરીને તમારું પૂરું નામ દાખલ કરો.',
+      type: 'warning'
+    });
+    return;
+  }
+
+  const cleanPhone = (orderForm.value.phone || '').replace(/\D/g, '');
+  if (cleanPhone.length !== 10) {
+    showAlertPopup({
+      title: 'Valid Mobile Number Required',
+      message: 'કૃપા કરીને ૧૦ અંકનો સાચો મોબાઈલ નંબર દાખલ કરો.',
+      type: 'warning'
+    });
+    return;
+  }
+
   orderSubmitting.value = true;
 
   const itemsPayload = cart.value.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price, unit: c.unit, image: c.image }));

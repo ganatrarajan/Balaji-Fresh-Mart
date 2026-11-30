@@ -33,12 +33,6 @@ html, body {
     }
 }
 
-/* Hide fixed bottom navigation when keypad is active */
-body.keyboard-open .mobile-bottom-nav,
-body.keyboard-open .floating-cart-bar {
-    display: none !important;
-}
-
 /* Safe area insets for mobile screens (iPhone home bar, etc.) */
 .safe-bottom {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));

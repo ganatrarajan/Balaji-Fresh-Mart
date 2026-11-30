@@ -289,7 +289,7 @@ class OrderController extends Controller
         $slotsRaw = \App\Models\Setting::get('delivery_slots');
         $deliverySlots = $slotsRaw ? json_decode($slotsRaw, true) : SettingController::defaultSlots();
 
-        // Find cutoff time
+        // 1. Find cutoff time for this slot
         $slotCutoffTime = '18:30';
         foreach ($deliverySlots as $s) {
             if (!empty($s['name']) && stripos($slotText, $s['name']) !== false) {
@@ -306,19 +306,31 @@ class OrderController extends Controller
             }
         }
 
-        // Determine target delivery date from slot label in Asia/Kolkata timezone
+        $parts = explode(':', $slotCutoffTime);
+        $cutoffH = isset($parts[0]) ? (int)$parts[0] : 18;
+        $cutoffM = isset($parts[1]) ? (int)$parts[1] : 30;
+
         $now = now('Asia/Kolkata');
-        $orderDate = $order->created_at ? $order->created_at->copy()->timezone('Asia/Kolkata') : $now->copy();
-        if (stripos($slotText, 'Tomorrow') !== false && stripos($slotText, 'Day After') === false) {
-            $orderDate = $orderDate->addDay();
-        } elseif (stripos($slotText, 'Day After') !== false) {
-            $orderDate = $orderDate->addDays(2);
+        $created = $order->created_at ? $order->created_at->copy()->timezone('Asia/Kolkata') : $now->copy();
+        $targetDeliveryDate = $created->copy();
+
+        if (stripos($slotText, 'Day After') !== false) {
+            $targetDeliveryDate->addDays(2);
+        } elseif (stripos($slotText, 'Tomorrow') !== false) {
+            $targetDeliveryDate->addDay();
+        } elseif (stripos($slotText, 'Today') !== false) {
+            // Explicitly for Today, do not add day
+        } else {
+            // If slot label does not explicitly have Today/Tomorrow/Day After (e.g. plain "Morning Slot (7:30 AM - 10:00 AM)"),
+            // check if order was placed past this slot's cutoff time on creation day.
+            // e.g. Customer placed a Morning Slot order at 6:00 PM today -> target delivery is TOMORROW morning.
+            $createdSlotCutoff = $created->copy()->setTime($cutoffH, $cutoffM, 0);
+            if ($created->greaterThan($createdSlotCutoff)) {
+                $targetDeliveryDate->addDay();
+            }
         }
 
-        $parts = explode(':', $slotCutoffTime);
-        $h = isset($parts[0]) ? (int)$parts[0] : 18;
-        $m = isset($parts[1]) ? (int)$parts[1] : 30;
-        $cutoffDateTime = $orderDate->copy()->setTime($h, $m, 0);
+        $cutoffDateTime = $targetDeliveryDate->copy()->setTime($cutoffH, $cutoffM, 0);
 
         return $now->greaterThan($cutoffDateTime);
     }
