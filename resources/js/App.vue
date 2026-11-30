@@ -4769,6 +4769,7 @@ const mobileSearchInput = ref(null);
 const authStep = ref('phone');
 const authPhone = ref('');
 const authOtp = ref('');
+const authReqId = ref('');
 const authName = ref('');
 const authPassword = ref('');
 const authNewPassword = ref('');
@@ -6117,6 +6118,9 @@ async function triggerOtpSend() {
     });
     const data = await res.json();
     authLoading.value = false;
+    if (data.req_id) {
+      authReqId.value = data.req_id;
+    }
     if (data.otp) {
       devOtpHint.value = data.otp;
       authOtp.value = data.otp;
@@ -6137,7 +6141,8 @@ async function handleRegisterWithOtp() {
         phone: authPhone.value,
         name: authName.value,
         password: authPassword.value,
-        otp: authOtp.value
+        otp: authOtp.value,
+        req_id: authReqId.value
       })
     });
     const data = await res.json();
@@ -6194,7 +6199,8 @@ async function handleLoginWithOtp() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         phone: authPhone.value,
-        otp: authOtp.value
+        otp: authOtp.value,
+        req_id: authReqId.value
       })
     });
     const data = await res.json();
@@ -6226,7 +6232,8 @@ async function handleResetPassword() {
       body: JSON.stringify({
         phone: authPhone.value,
         otp: authOtp.value,
-        new_password: authNewPassword.value
+        new_password: authNewPassword.value,
+        req_id: authReqId.value
       })
     });
     const data = await res.json();

@@ -60,6 +60,11 @@ class AuthController extends Controller
             ], 500);
         }
 
+        // Cache the req_id for this phone so verifyOtp can verify via MSG91 Widget
+        if (!empty($result['req_id'])) {
+            cache()->put("otp_req_{$request->phone}", $result['req_id'], 600);
+        }
+
         $response = [
             'success' => true,
             'mode' => $result['mode'],
@@ -80,7 +85,7 @@ class AuthController extends Controller
     /**
      * Check if OTP code is valid (Local DB or MSG91 Gateway)
      */
-    private function verifyOtpCode(string $phone, string $otp): bool
+    private function verifyOtpCode(string $phone, string $otp, ?string $reqId = null): bool
     {
         // 1. Check local database OTP records
         $otpRecord = Otp::where('phone', $phone)
@@ -95,11 +100,16 @@ class AuthController extends Controller
         }
 
         // 2. Check MSG91 SMS gateway verification (if gateway generated custom OTP)
+        if (empty($reqId)) {
+            $reqId = cache()->get("otp_req_{$phone}");
+        }
+
         $msg91 = new \App\Services\Msg91Service();
-        $msg91Result = $msg91->verifyOtp($phone, $otp);
+        $msg91Result = $msg91->verifyOtp($phone, $otp, $reqId);
 
         if ($msg91Result['success']) {
             Otp::where('phone', $phone)->latest()->first()?->update(['verified' => true]);
+            cache()->forget("otp_req_{$phone}");
             return true;
         }
 
@@ -115,10 +125,11 @@ class AuthController extends Controller
             'phone' => 'required|digits:10|unique:users,phone',
             'name' => 'required|string|max:100',
             'password' => 'required|string|min:4',
-            'otp' => 'required|string|min:4|max:6'
+            'otp' => 'required|string|min:4|max:6',
+            'req_id' => 'nullable|string'
         ]);
 
-        if (!$this->verifyOtpCode($request->phone, $request->otp)) {
+        if (!$this->verifyOtpCode($request->phone, $request->otp, $request->input('req_id'))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired OTP. Please try again.'
@@ -192,10 +203,11 @@ class AuthController extends Controller
     {
         $request->validate([
             'phone' => 'required|digits:10',
-            'otp' => 'required|string|min:4|max:6'
+            'otp' => 'required|string|min:4|max:6',
+            'req_id' => 'nullable|string'
         ]);
 
-        if (!$this->verifyOtpCode($request->phone, $request->otp)) {
+        if (!$this->verifyOtpCode($request->phone, $request->otp, $request->input('req_id'))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired OTP. Please try again.'
@@ -236,10 +248,11 @@ class AuthController extends Controller
         $request->validate([
             'phone' => 'required|digits:10',
             'otp' => 'required|string|min:4|max:6',
-            'new_password' => 'required|string|min:4'
+            'new_password' => 'required|string|min:4',
+            'req_id' => 'nullable|string'
         ]);
 
-        if (!$this->verifyOtpCode($request->phone, $request->otp)) {
+        if (!$this->verifyOtpCode($request->phone, $request->otp, $request->input('req_id'))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired OTP.'
