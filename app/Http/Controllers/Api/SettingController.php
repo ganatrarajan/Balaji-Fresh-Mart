@@ -20,12 +20,27 @@ class SettingController extends Controller
     }
 
     /**
+     * Default Distance-Based Free Delivery Slabs
+     */
+    public static function defaultFreeDeliverySlabs(): array
+    {
+        return [
+            ['min_km' => 0, 'max_km' => 2, 'min_order' => 199],
+            ['min_km' => 2.1, 'max_km' => 5, 'min_order' => 299],
+            ['min_km' => 5.1, 'max_km' => 10, 'min_order' => 399],
+        ];
+    }
+
+    /**
      * Get Public Store, Delivery & Support Settings
      */
     public function getSettings()
     {
         $slotsRaw = Setting::get('delivery_slots');
         $deliverySlots = $slotsRaw ? json_decode($slotsRaw, true) : self::defaultSlots();
+
+        $slabsRaw = Setting::get('free_delivery_slabs');
+        $freeDeliverySlabs = $slabsRaw ? json_decode($slabsRaw, true) : self::defaultFreeDeliverySlabs();
 
         return response()->json([
             'whatsapp_number' => Setting::get('whatsapp_number', '9876543210'),
@@ -41,6 +56,7 @@ class SettingController extends Controller
             'delivery_per_km_fee' => (float)Setting::get('delivery_per_km_fee', 10.0),
             'enable_free_delivery' => Setting::get('enable_free_delivery', '1') === '1',
             'free_delivery_min_order' => (float)Setting::get('free_delivery_min_order', 499.0),
+            'free_delivery_slabs' => $freeDeliverySlabs,
             'delivery_slots' => $deliverySlots,
             'is_store_closed' => Setting::get('is_store_closed', '0') === '1',
             'store_closure_type' => Setting::get('store_closure_type', 'immediate'),
@@ -88,6 +104,10 @@ class SettingController extends Controller
             'delivery_per_km_fee' => 'nullable|numeric|min:0',
             'enable_free_delivery' => 'nullable|boolean',
             'free_delivery_min_order' => 'nullable|numeric|min:0',
+            'free_delivery_slabs' => 'nullable|array',
+            'free_delivery_slabs.*.min_km' => 'required_with:free_delivery_slabs|numeric|min:0',
+            'free_delivery_slabs.*.max_km' => 'required_with:free_delivery_slabs|numeric|min:0',
+            'free_delivery_slabs.*.min_order' => 'required_with:free_delivery_slabs|numeric|min:0',
             'is_store_closed' => 'nullable|boolean',
             'store_closure_type' => 'nullable|string|in:immediate,tomorrow_only,holiday_advance,custom_range',
             'store_closed_reason' => 'nullable|string',
@@ -124,6 +144,9 @@ class SettingController extends Controller
             Setting::set('enable_free_delivery', $validated['enable_free_delivery'] ? '1' : '0');
         }
         if (isset($validated['free_delivery_min_order'])) Setting::set('free_delivery_min_order', (string)$validated['free_delivery_min_order']);
+        if (array_key_exists('free_delivery_slabs', $validated)) {
+            Setting::set('free_delivery_slabs', json_encode($validated['free_delivery_slabs'] ?? []));
+        }
         if (array_key_exists('is_store_closed', $validated)) {
             Setting::set('is_store_closed', $validated['is_store_closed'] ? '1' : '0');
         }

@@ -134,7 +134,8 @@ class OrderController extends Controller
         // Generate unique order code e.g. BFM-2481
         $orderCode = 'BFM-' . rand(1000, 9999);
 
-        $userId = $request->user() ? $request->user()->id : null;
+        $authUser = auth('sanctum')->user() ?? $request->user();
+        $userId = $authUser ? $authUser->id : null;
 
         $order = Order::create([
             'order_code' => $orderCode,
@@ -152,6 +153,15 @@ class OrderController extends Controller
             'payment_method' => $validated['payment_method'],
             'status' => 'Pending'
         ]);
+
+        // Save customer's latest delivery location & address to their profile so it is not asked every time
+        if ($authUser) {
+            $authUser->update([
+                'address' => $validated['address'],
+                'latitude' => $validated['latitude'] ?? $authUser->latitude,
+                'longitude' => $validated['longitude'] ?? $authUser->longitude,
+            ]);
+        }
 
         return response()->json([
             'success' => true,

@@ -10,21 +10,7 @@
       <div v-if="!adminUser" class="min-h-screen flex items-center justify-center p-3 sm:p-6">
         <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-8">
           <div class="text-center mb-5">
-            <div class="w-14 h-14 bg-linear-to-tr from-emerald-600 to-green-500 rounded-2xl p-2 flex items-center justify-center text-white mx-auto shadow-md shadow-emerald-200 mb-3">
-              <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Basket Handle -->
-                <path d="M11 13V9.5C11 6.8 13.2 4.5 16 4.5C18.8 4.5 21 6.8 21 9.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                <!-- Basket Body -->
-                <path d="M6.5 13H25.5L23.8 24.8C23.6 26.3 22.3 27.5 20.8 27.5H11.2C9.7 27.5 8.4 26.3 8.2 24.8L6.5 13Z" fill="white" fill-opacity="0.25" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <!-- Fresh Red Farm Tomato (Chandreshbhai ટામેટા વાળા) -->
-                <circle cx="16" cy="20" r="5.2" fill="#ef4444"/>
-                <ellipse cx="14.2" cy="18" rx="1.5" ry="0.8" transform="rotate(-35 14.2 18)" fill="white" fill-opacity="0.65"/>
-                <!-- Green Calyx Sepals & Stem -->
-                <path d="M16 14.8C15.2 13.8 13.8 14 13.8 14C14.4 15 15.5 15.2 16 15.5C16.5 15.2 17.6 15 18.2 14C18.2 14 16.8 13.8 16 14.8Z" fill="#86efac"/>
-                <path d="M16 14.8V12.8" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"/>
-                <path d="M16 13.5C17.5 12 19.5 12.5 20 13C19.5 14.5 17.5 14.2 16 13.5Z" fill="#86efac"/>
-              </svg>
-            </div>
+            <img src="/favicon.svg" alt="Balaji Fresh Mart" class="w-14 h-14 rounded-2xl mx-auto shadow-md shadow-emerald-200 mb-3" />
             <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">Balaji Fresh Mart</h1>
             <span class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mt-1.5">
               Admin Portal • Gundavadi Hub
@@ -263,14 +249,7 @@
             
             <!-- Left: Brand Logo & Admin Tag -->
             <div class="flex items-center gap-2 min-w-0">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 bg-linear-to-tr from-emerald-600 to-green-500 rounded-lg p-1 flex items-center justify-center shrink-0">
-                <svg class="w-full h-full" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M11 13V9.5C11 6.8 13.2 4.5 16 4.5C18.8 4.5 21 6.8 21 9.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M6.5 13H25.5L23.8 24.8C23.6 26.3 22.3 27.5 20.8 27.5H11.2C9.7 27.5 8.4 26.3 8.2 24.8L6.5 13Z" fill="white" fill-opacity="0.25" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="16" cy="20" r="5.2" fill="#ef4444"/>
-                  <path d="M16 14.8C15.2 13.8 13.8 14 13.8 14C14.4 15 15.5 15.2 16 15.5C16.5 15.2 17.6 15 18.2 14C18.2 14 16.8 13.8 16 14.8Z" fill="#86efac"/>
-                </svg>
-              </div>
+              <img src="/favicon.svg" alt="Balaji Fresh Mart" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shrink-0" />
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="font-black text-sm sm:text-base text-white truncate">Balaji Fresh</span>
                 <span class="bg-emerald-500/20 text-emerald-400 text-[9px] font-bold px-1.5 py-0.5 rounded border border-emerald-500/30 shrink-0">
@@ -891,8 +870,12 @@
                   </div>
                 </div>
 
-                <!-- Order Header -->
-                <div class="p-3.5 bg-slate-50/70 border-b border-slate-100 flex items-start justify-between gap-2">
+                <!-- Order Header (Click to Open/Close Details - Closed by Default) -->
+                <div 
+                  @click="toggleAdminOrderDetails(order.id)"
+                  class="p-3.5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none hover:bg-slate-100/70 transition-colors"
+                  :class="isAdminOrderExpanded(order.id) ? 'border-b border-slate-100' : ''"
+                >
                   <div>
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="font-extrabold text-sm sm:text-base text-slate-800">#{{ order.order_code }}</span>
@@ -903,18 +886,34 @@
                         {{ order.status }}
                       </span>
                     </div>
-                    <span class="text-[10px] text-slate-400 block mt-0.5">{{ formatDate(order.created_at) }}</span>
+                    <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-600 font-semibold mt-1">
+                      <span>👤 {{ order.customer_name }}</span>
+                      <span>•</span>
+                      <span>📞 {{ order.phone }}</span>
+                      <span>•</span>
+                      <span>🧺 {{ getItemsArray(order.items).length }} items</span>
+                      <span class="text-slate-400 font-normal">• {{ formatDate(order.created_at) }}</span>
+                    </div>
                   </div>
 
-                  <div class="text-right shrink-0">
-                    <span class="font-black text-base sm:text-lg text-emerald-800 block leading-tight">₹{{ order.total_amount }}</span>
-                    <span class="inline-block mt-0.5 text-[9px] bg-emerald-100 text-emerald-800 font-extrabold px-1.5 py-0.2 rounded">
-                      {{ order.payment_method }}
-                    </span>
+                  <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0" @click.stop>
+                    <div class="text-left sm:text-right">
+                      <span class="font-black text-base sm:text-lg text-emerald-800 block leading-tight">₹{{ order.total_amount }}</span>
+                      <span class="inline-block mt-0.5 text-[9px] bg-emerald-100 text-emerald-800 font-extrabold px-1.5 py-0.2 rounded">
+                        {{ order.payment_method }}
+                      </span>
+                    </div>
+                    <button 
+                      type="button"
+                      @click="toggleAdminOrderDetails(order.id)"
+                      class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-2xs cursor-pointer transition-all"
+                    >
+                      {{ isAdminOrderExpanded(order.id) ? 'Hide Details ▲' : 'View Details ▾' }}
+                    </button>
                   </div>
                 </div>
 
-                <div class="p-3.5 space-y-3">
+                <div v-if="isAdminOrderExpanded(order.id)" class="p-3.5 space-y-3">
                   <!-- Customer Details & Distance from Gundavadi -->
                   <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs space-y-1">
                     <div class="flex items-center justify-between">
@@ -1836,15 +1835,52 @@
                       </button>
                     </div>
                     
-                    <div v-if="settingsForm.enable_free_delivery" class="mt-2">
-                      <label class="block text-[11px] font-bold text-emerald-950 mb-1">Min Order for Free Delivery (₹) *</label>
-                      <input 
-                        v-model.number="settingsForm.free_delivery_min_order" 
-                        type="number" 
-                        required 
-                        placeholder="499" 
-                        class="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:border-emerald-500 outline-hidden font-bold text-emerald-700"
-                      />
+                    <div v-if="settingsForm.enable_free_delivery" class="mt-2 space-y-2.5">
+                      <div>
+                        <label class="block text-[11px] font-bold text-emerald-950 mb-1">Default / Above Max KM Min Order (₹) *</label>
+                        <input 
+                          v-model.number="settingsForm.free_delivery_min_order" 
+                          type="number" 
+                          required 
+                          placeholder="499" 
+                          class="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:border-emerald-500 outline-hidden font-bold text-emerald-700"
+                        />
+                      </div>
+
+                      <!-- Distance-Wise Free Delivery Slabs -->
+                      <div class="pt-1.5 border-t border-slate-200 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[11px] font-extrabold text-slate-700">Distance-Wise Free Delivery (KM → ₹)</span>
+                          <button 
+                            type="button" 
+                            @click="addFreeDeliverySlab"
+                            class="text-[10px] font-black bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-lg cursor-pointer"
+                          >
+                            + Add Slab
+                          </button>
+                        </div>
+
+                        <div 
+                          v-for="(slab, sIdx) in (settingsForm.free_delivery_slabs || [])" 
+                          :key="sIdx"
+                          class="grid grid-cols-12 gap-1.5 items-center bg-white p-1.5 rounded-xl border border-slate-200"
+                        >
+                          <div class="col-span-3">
+                            <input v-model.number="slab.min_km" type="number" step="0.1" min="0" placeholder="From" class="w-full px-1.5 py-1 text-[11px] border border-slate-200 rounded-lg text-center font-bold" title="From KM" />
+                          </div>
+                          <div class="col-span-1 text-center text-[10px] font-bold text-slate-400">–</div>
+                          <div class="col-span-3">
+                            <input v-model.number="slab.max_km" type="number" step="0.1" min="0" placeholder="To" class="w-full px-1.5 py-1 text-[11px] border border-slate-200 rounded-lg text-center font-bold" title="To KM" />
+                          </div>
+                          <div class="col-span-4 flex items-center gap-1">
+                            <span class="text-[10px] font-bold text-emerald-700">₹</span>
+                            <input v-model.number="slab.min_order" type="number" min="0" placeholder="299" class="w-full px-1.5 py-1 text-[11px] border border-emerald-200 rounded-lg text-center font-black text-emerald-800" title="Min Order ₹ for Free Delivery" />
+                          </div>
+                          <div class="col-span-1 text-right">
+                            <button type="button" @click="removeFreeDeliverySlab(sIdx)" class="text-rose-500 hover:text-rose-700 text-xs font-black px-1 cursor-pointer" title="Remove">✕</button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                     <div v-else class="mt-1 text-[10px] text-rose-700 font-semibold">
                       ✕ Distance delivery fee applies on every order.
@@ -2129,7 +2165,7 @@
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] sm:text-xs">
           
           <!-- Hub Location & Delivery Slots -->
-          <div class="flex items-center gap-2 cursor-pointer flex-wrap justify-center sm:justify-start" @click="detectLocationFree">
+          <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
             <span class="bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full font-black flex items-center gap-1 text-[10px]">
               <span>📍</span> Gundavadi Hub, Rajkot
             </span>
@@ -2161,21 +2197,7 @@
             
             <!-- Brand Logo -->
             <div class="flex items-center gap-1.5 sm:gap-2 cursor-pointer select-none shrink-0" @click="resetFilters">
-              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-linear-to-tr from-emerald-600 to-green-500 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex items-center justify-center shadow-xs shadow-emerald-200 shrink-0">
-                <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Basket Handle -->
-                  <path d="M11 13V9.5C11 6.8 13.2 4.5 16 4.5C18.8 4.5 21 6.8 21 9.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                  <!-- Basket Body -->
-                  <path d="M6.5 13H25.5L23.8 24.8C23.6 26.3 22.3 27.5 20.8 27.5H11.2C9.7 27.5 8.4 26.3 8.2 24.8L6.5 13Z" fill="white" fill-opacity="0.25" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <!-- Fresh Red Farm Tomato (Chandreshbhai ટામેટા વાળા) -->
-                  <circle cx="16" cy="20" r="5.2" fill="#ef4444"/>
-                  <ellipse cx="14.2" cy="18" rx="1.5" ry="0.8" transform="rotate(-35 14.2 18)" fill="white" fill-opacity="0.65"/>
-                  <!-- Green Calyx Sepals & Stem -->
-                  <path d="M16 14.8C15.2 13.8 13.8 14 13.8 14C14.4 15 15.5 15.2 16 15.5C16.5 15.2 17.6 15 18.2 14C18.2 14 16.8 13.8 16 14.8Z" fill="#86efac"/>
-                  <path d="M16 14.8V12.8" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"/>
-                  <path d="M16 13.5C17.5 12 19.5 12.5 20 13C19.5 14.5 17.5 14.2 16 13.5Z" fill="#86efac"/>
-                </svg>
-              </div>
+              <img src="/favicon.svg" alt="Balaji Fresh Mart" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl shadow-xs shadow-emerald-200 shrink-0" />
               <div>
                 <div class="flex items-center gap-1">
                   <span class="font-black text-sm sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">Balaji Fresh</span>
@@ -2184,6 +2206,25 @@
                 <p class="text-[9px] sm:text-[10px] text-emerald-700 font-bold hidden md:block">Gundavadi, Rajkot • Chandreshbhai (ટામેટા વાળા)</p>
               </div>
             </div>
+
+            <!-- Blinkit-Style Header Delivery Address Selector (Desktop / Tablet) -->
+            <button
+              type="button"
+              @click="openLocationModal"
+              class="hidden md:flex items-center gap-2 bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200/80 px-3 py-1.5 rounded-2xl text-left cursor-pointer transition-all max-w-[230px] lg:max-w-[270px] shrink-0"
+              title="Change or add delivery address"
+            >
+              <span class="text-sm shrink-0">📍</span>
+              <div class="min-w-0 leading-tight">
+                <span class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-700 block">
+                  {{ hasSavedLocation ? `Delivering to (${customerDistanceKm} km)` : 'Delivery Location' }}
+                </span>
+                <span class="text-xs font-black text-slate-900 truncate block">
+                  {{ hasSavedLocation ? savedLocationLabel : 'Set Delivery Address' }}
+                </span>
+              </div>
+              <span class="text-[10px] text-emerald-700 font-black ml-0.5 shrink-0">▾</span>
+            </button>
 
             <!-- Auto-Search Bar in Top Header (Desktop & Tablet) -->
             <div class="hidden sm:block flex-1 max-w-sm lg:max-w-md mx-3 relative">
@@ -2264,6 +2305,25 @@
             </div>
           </div>
         </div>
+
+        <!-- Blinkit-Style Sticky Delivery Address Bar (Mobile) -->
+        <div 
+          @click="openLocationModal"
+          class="md:hidden border-t border-slate-100 bg-emerald-50/75 px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer active:bg-emerald-100/80 transition-colors"
+        >
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xs shrink-0">📍</span>
+            <span class="text-[11px] font-extrabold text-emerald-900 shrink-0">
+              {{ hasSavedLocation ? 'Deliver to:' : 'Location:' }}
+            </span>
+            <span class="text-[11px] font-bold text-slate-800 truncate">
+              {{ hasSavedLocation ? `${savedLocationLabel} (${customerDistanceKm} km)` : 'Tap to set delivery address' }}
+            </span>
+          </div>
+          <span class="text-[10px] font-black text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-lg shrink-0 shadow-2xs">
+            {{ hasSavedLocation ? 'Change ▾' : '+ Add' }}
+          </span>
+        </div>
       </header>
 
       <!-- ACTIVE ORDER EDITING STRIP (SEAMLESS INLINE NO MODAL) -->
@@ -2322,7 +2382,7 @@
                 </span>
                 <span class="bg-white/15 backdrop-blur-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5">
                   <template v-if="storeSettings.enable_free_delivery">
-                    🚚 Free Delivery on ₹{{ storeSettings.free_delivery_min_order }}+
+                    🚚 Free Delivery on ₹{{ activeFreeDeliveryMinOrder }}+ <span v-if="hasSavedLocation" class="text-amber-300 font-black">({{ customerDistanceKm }} km)</span>
                   </template>
                   <template v-else>
                     🛵 Per-KM Delivery from Hub
@@ -2832,59 +2892,90 @@
                 </button>
               </div>
 
-              <!-- Search Bar (Full Width & Clean) -->
-              <div class="relative w-full">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
-                  🔍
-                </span>
-                <input 
-                  v-model="customerOrdersSearch" 
-                  type="text" 
-                  placeholder="Search code, item, address..." 
-                  class="w-full pl-8 pr-8 py-2 text-xs border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 rounded-xl outline-hidden font-medium"
-                />
-                <button 
-                  v-if="customerOrdersSearch" 
-                  @click="customerOrdersSearch = ''" 
-                  class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
-                >
-                  ✕
-                </button>
+              <!-- Search Bar + Date Filter -->
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                    🔍
+                  </span>
+                  <input 
+                    v-model="customerOrdersSearch" 
+                    type="text" 
+                    placeholder="Search code, item, address..." 
+                    class="w-full pl-8 pr-8 py-2 text-xs border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 rounded-xl outline-hidden font-medium"
+                  />
+                  <button 
+                    v-if="customerOrdersSearch" 
+                    @click="customerOrdersSearch = ''" 
+                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <select 
+                    v-model="customerOrdersDateFilter"
+                    class="px-3 py-2 text-xs border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 rounded-xl outline-hidden font-bold text-slate-700 cursor-pointer"
+                  >
+                    <option value="all">📅 All Dates</option>
+                    <option value="today">📅 Today</option>
+                    <option value="week">📅 Last 7 Days</option>
+                    <option value="month">📅 This Month</option>
+                    <option value="custom">📅 Pick Date</option>
+                  </select>
+
+                  <input 
+                    v-if="customerOrdersDateFilter === 'custom'"
+                    v-model="customerOrdersCustomDate"
+                    type="date"
+                    class="px-2.5 py-1.5 text-xs border border-emerald-300 bg-white focus:border-emerald-500 rounded-xl outline-hidden font-bold text-slate-800"
+                  />
+                </div>
               </div>
             </div>
 
-            <!-- Orders Cards Grid / List -->
-            <div v-if="filteredCustomerOrders.length > 0" class="space-y-4">
+            <!-- Orders Cards Grid / List (Collapsed by Default, Click to Open Details) -->
+            <div v-if="filteredCustomerOrders.length > 0" class="space-y-3">
               <div 
                 v-for="order in filteredCustomerOrders" 
                 :key="order.id" 
                 class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
               >
-                <!-- Order Card Header -->
-                <div class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
+                <!-- Compact Order Summary Header (Click to Open/Close Details) -->
+                <div 
+                  @click="toggleCustomerOrderDetails(order.id)"
+                  class="p-4 sm:p-5 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none hover:bg-slate-100/70 transition-colors"
+                  :class="isCustomerOrderExpanded(order.id) ? 'border-b border-slate-100' : ''"
+                >
+                  <div class="space-y-1">
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="text-sm sm:text-base font-black text-slate-900">#{{ order.order_code }}</span>
                       <span class="text-xs text-slate-500">• {{ formatDate(order.created_at) }}</span>
-                      <span class="text-xs font-bold text-emerald-800 bg-emerald-100/70 border border-emerald-300 px-2 py-0.5 rounded-lg">
+                      <span :class="getOrderStatusClass(order.status)" class="text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-xl uppercase tracking-wider shadow-2xs">
+                        {{ order.status }}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                      <span class="font-bold text-emerald-800 bg-emerald-100/70 border border-emerald-300 px-2 py-0.5 rounded-lg">
                         ⏰ {{ order.slot }}
+                      </span>
+                      <span class="font-extrabold text-slate-700">
+                        🧺 {{ getOrderItems(order).length }} items • <span class="text-emerald-700 font-black">₹{{ order.total_amount }}</span>
                       </span>
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                    <span :class="getOrderStatusClass(order.status)" class="text-xs font-black px-3 py-1 rounded-xl uppercase tracking-wider shadow-2xs">
-                      {{ order.status }}
-                    </span>
+                  <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap" @click.stop>
                     <!-- Quick Edit Button (If Before Slot Cutoff) -->
                     <button 
                       v-if="order.status === 'Pending' && !isOrderCutoffPassed(order)"
                       @click="startEditingOrder(order)" 
-                      class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1"
+                      class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 active:scale-95 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-2xs transition-all cursor-pointer flex items-center gap-1"
                       title="Edit items, quantities or delivery address"
                     >
                       <span>✏️</span>
-                      <span>Edit Order</span>
+                      <span class="hidden sm:inline">Edit</span>
                     </button>
                     <!-- Quick Cancel Button (If Before Slot Cutoff) -->
                     <button 
@@ -2894,7 +2985,7 @@
                       title="Cancel this order"
                     >
                       <span>✕</span>
-                      <span>Cancel</span>
+                      <span class="hidden sm:inline">Cancel</span>
                     </button>
                     <button 
                       @click="reorderItems(order)" 
@@ -2902,13 +2993,19 @@
                       title="Reorder these vegetables again"
                     >
                       <span>🔄</span>
-                      <span>Reorder Basket</span>
+                      <span>Reorder</span>
+                    </button>
+                    <button 
+                      @click="toggleCustomerOrderDetails(order.id)"
+                      class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-2xs cursor-pointer flex items-center gap-1 transition-all"
+                    >
+                      <span>{{ isCustomerOrderExpanded(order.id) ? 'Hide Details ▲' : 'View Details ▾' }}</span>
                     </button>
                   </div>
                 </div>
 
-                <!-- Order Card Body: Address + Items Table + Financials -->
-                <div class="p-4 sm:p-6 space-y-4">
+                <!-- Order Card Body: Address + Items Table + Financials (Closed by Default) -->
+                <div v-if="isCustomerOrderExpanded(order.id)" class="p-4 sm:p-6 space-y-4">
                   
                   <!-- Delivery Destination & Gundavadi Route -->
                   <div class="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -3075,7 +3172,7 @@
               <h3 class="text-base font-black text-slate-800">No orders match your filter</h3>
               <p class="text-xs text-slate-500 max-w-sm mx-auto">Try clearing your search keyword or switching between All, Active, and Delivered tabs.</p>
               <button 
-                @click="customerOrdersSearch = ''; customerOrdersStatusFilter = 'all'" 
+                @click="customerOrdersSearch = ''; customerOrdersStatusFilter = 'all'; customerOrdersDateFilter = 'all'; customerOrdersCustomDate = ''" 
                 class="bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer"
               >
                 Reset Filters
@@ -3254,26 +3351,26 @@
 
             <!-- Right Column: Order Summary & Checkout Action -->
             <div class="lg:col-span-5 space-y-4">
-              <!-- Free Delivery Progress Card -->
+              <!-- Free Delivery Progress Card (Distance-Aware) -->
               <template v-if="storeSettings.enable_free_delivery">
-                <div v-if="cartTotalPrice < storeSettings.free_delivery_min_order" class="bg-white border border-emerald-200 p-4 rounded-3xl shadow-2xs space-y-2">
+                <div v-if="cartTotalPrice < activeFreeDeliveryMinOrder" class="bg-white border border-emerald-200 p-4 rounded-3xl shadow-2xs space-y-2">
                   <div class="flex items-center justify-between text-xs font-black text-emerald-900">
-                    <span class="flex items-center gap-1.5">🚚 Free Delivery Goal</span>
-                    <span>₹{{ cartTotalPrice }} / ₹{{ storeSettings.free_delivery_min_order }}</span>
+                    <span class="flex items-center gap-1.5">🚚 Free Delivery Goal ({{ customerDistanceKm }} km)</span>
+                    <span>₹{{ cartTotalPrice }} / ₹{{ activeFreeDeliveryMinOrder }}</span>
                   </div>
                   <div class="w-full bg-emerald-100 rounded-full h-2.5 overflow-hidden">
                     <div 
                       class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300"
-                      :style="{ width: Math.min(100, Math.round((cartTotalPrice / storeSettings.free_delivery_min_order) * 100)) + '%' }"
+                      :style="{ width: Math.min(100, Math.round((cartTotalPrice / activeFreeDeliveryMinOrder) * 100)) + '%' }"
                     ></div>
                   </div>
                   <p class="text-xs text-emerald-800 font-semibold leading-tight">
-                    Add items worth <strong>₹{{ Math.round(storeSettings.free_delivery_min_order - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> across Rajkot!
+                    Add items worth <strong>₹{{ Math.round(activeFreeDeliveryMinOrder - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> ({{ customerDistanceKm }} km from Gundavadi)!
                   </p>
                 </div>
                 <div v-else class="bg-emerald-50 border border-emerald-300 p-3.5 rounded-3xl text-xs font-black text-emerald-900 flex items-center gap-2 shadow-2xs">
                   <span class="text-lg">🎉</span>
-                  <span>Congratulations! You unlocked FREE Delivery across Rajkot!</span>
+                  <span>Congratulations! You unlocked FREE Delivery ({{ customerDistanceKm }} km)!</span>
                 </div>
               </template>
 
@@ -3290,7 +3387,7 @@
                   </div>
                   <div class="flex justify-between items-center">
                     <span>Delivery Charges (ડિલિવરી ચાર્જ)</span>
-                    <span v-if="storeSettings.enable_free_delivery && cartTotalPrice >= (storeSettings.free_delivery_min_order || 499)" class="text-emerald-600 font-bold">
+                    <span v-if="storeSettings.enable_free_delivery && cartTotalPrice >= activeFreeDeliveryMinOrder" class="text-emerald-600 font-bold">
                       FREE (મફત)
                     </span>
                     <span v-else class="text-slate-500 font-medium italic text-[11px]">
@@ -3411,15 +3508,25 @@
                       <p class="text-[11px] text-slate-500">Drag marker or tap map to pin exact doorstep location (Required / ફરજિયાત છે)</p>
                     </div>
                   </div>
-                  <button 
-                    type="button" 
-                    @click="detectLocationFree" 
-                    :disabled="locationLoading"
-                    class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
-                  >
-                    <span v-if="locationLoading" class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                    <span>{{ locationLoading ? 'Detecting...' : '🎯 Auto Detect GPS' }}</span>
-                  </button>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button 
+                      type="button" 
+                      @click="openLocationModal" 
+                      class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <span>🏠</span>
+                      <span>{{ savedAddresses.length > 0 ? 'Switch Address' : 'Saved Addresses' }}</span>
+                    </button>
+                    <button 
+                      type="button" 
+                      @click="detectLocationFree" 
+                      :disabled="locationLoading"
+                      class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                    >
+                      <span v-if="locationLoading" class="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                      <span>{{ locationLoading ? 'Detecting...' : '🎯 Auto Detect GPS' }}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Leaflet Map Container -->
@@ -3516,7 +3623,7 @@
                       @input="syncFullAddress"
                       type="text" 
                       placeholder="e.g. Near Swaminarayan Temple (Optional)" 
-                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden text-slate-600"
+                      class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 bg-white rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden font-medium"
                     />
                   </div>
                 </div>
@@ -3782,14 +3889,14 @@
                   <span class="text-base shrink-0">⏰</span>
                   <div>
                     <span class="font-bold text-slate-900 block">Delivery Time Slot:</span>
-                    <span class="text-emerald-800 font-extrabold">{{ lastConfirmedOrder.delivery_slot }}</span>
+                    <span class="text-emerald-800 font-extrabold">{{ lastConfirmedOrder.slot || lastConfirmedOrder.delivery_slot || 'Scheduled Slot' }}</span>
                   </div>
                 </div>
                 <div class="flex items-start gap-2">
                   <span class="text-base shrink-0">📍</span>
                   <div>
                     <span class="font-bold text-slate-900 block">Delivery Address:</span>
-                    <span class="text-slate-800">{{ lastConfirmedOrder.delivery_address }}</span>
+                    <span class="text-slate-800">{{ lastConfirmedOrder.address || lastConfirmedOrder.delivery_address || 'Rajkot' }}</span>
                   </div>
                 </div>
                 <div class="flex items-start gap-2">
@@ -3890,7 +3997,12 @@
           :class="customerView === 'shop' ? 'text-emerald-700 font-black' : 'text-slate-500 hover:text-emerald-700 font-semibold'"
           class="flex flex-col items-center justify-center flex-1 h-full cursor-pointer transition-colors pt-1.5 pb-1 relative"
         >
-          <span class="text-lg leading-none">🥦</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l1.5-5h15L21 9"/>
+            <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+            <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>
+            <path d="M9 21v-5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5"/>
+          </svg>
           <span class="mt-1 leading-none tracking-tight">Shop (શાક)</span>
           <span v-if="customerView === 'shop'" class="w-5 h-0.5 bg-emerald-600 rounded-full mt-1"></span>
           <span v-else class="w-5 h-0.5 bg-transparent mt-1"></span>
@@ -3955,6 +4067,275 @@
           <p>© 2026 Balaji Fresh Mart • Chandreshbhai (ટામેટા વાળા) • Rajkot, Gujarat</p>
         </div>
       </footer>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- BLINKIT-STYLE SAVED ADDRESSES & LOCATION PICKER MODAL          -->
+    <!-- ============================================================== -->
+    <div 
+      v-if="isLocationModalOpen" 
+      class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
+    >
+      <div 
+        :class="isLocationMapExpanded ? 'max-w-5xl w-full h-[92dvh]' : 'max-w-lg w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh]'"
+        class="bg-white rounded-3xl my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden"
+      >
+        <!-- Header -->
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <button 
+              v-if="locationModalMode === 'form' && savedAddresses.length > 0"
+              type="button"
+              @click="locationModalMode = 'list'"
+              class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center font-black cursor-pointer"
+              title="Back to Saved Addresses"
+            >←</button>
+            <span v-else class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-xs">📍</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-slate-900">
+                {{ locationModalMode === 'list' ? 'Select Delivery Address' : (editingAddressId ? 'Edit Delivery Address' : 'Add Delivery Address') }}
+              </h3>
+              <p class="text-[11px] text-slate-500 font-medium">
+                {{ locationModalMode === 'list' ? 'Home, Office કે અન્ય સરનામું પસંદ કરો' : 'મેપ પર લોકેશન પિન કરો અને સરનામું સેવ કરો' }}
+              </p>
+            </div>
+          </div>
+          <button @click="closeLocationModal" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold cursor-pointer">✕</button>
+        </div>
+
+        <!-- MODE A: SAVED ADDRESSES LIST (BLINKIT STYLE) -->
+        <div v-if="locationModalMode === 'list'" class="p-4 sm:p-5 overflow-y-auto space-y-3">
+          <!-- Quick Actions: Use Current Location / Add New Address -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button 
+              type="button"
+              @click="openAddNewAddressForm(true)"
+              class="flex items-center gap-2.5 p-3 rounded-2xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/70 text-left cursor-pointer transition-all"
+            >
+              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">🎯</span>
+              <div>
+                <span class="text-xs font-black text-emerald-900 block">Use Current Location</span>
+                <span class="text-[10px] text-emerald-700 font-semibold">Detect GPS &amp; add address</span>
+              </div>
+            </button>
+            <button 
+              type="button"
+              @click="openAddNewAddressForm(false)"
+              class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left cursor-pointer transition-all"
+            >
+              <span class="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center text-sm font-black shrink-0">+</span>
+              <div>
+                <span class="text-xs font-black text-slate-900 block">Add New Address</span>
+                <span class="text-[10px] text-slate-500 font-semibold">Home, Office, Family...</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Saved Addresses List -->
+          <div class="space-y-2.5 pt-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Your Saved Addresses ({{ savedAddresses.length }})</span>
+
+            <div 
+              v-for="addr in savedAddresses" 
+              :key="addr.id"
+              @click="selectSavedAddress(addr)"
+              :class="activeSavedAddress && activeSavedAddress.id === addr.id ? 'border-emerald-500 bg-emerald-50/50 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:border-emerald-300'"
+              class="p-3.5 rounded-2xl border cursor-pointer transition-all space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-black px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800">
+                    {{ addr.label === 'Home' ? '🏠' : (addr.label === 'Office' ? '🏢' : '📍') }} {{ addr.label }}
+                  </span>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-lg">
+                    {{ calculateHaversineDistance(storeSettings.hub_latitude, storeSettings.hub_longitude, parseFloat(addr.latitude), parseFloat(addr.longitude)) }} km
+                    <template v-if="storeSettings.enable_free_delivery">
+                      • Free ₹{{ getFreeDeliveryMinForKm(calculateHaversineDistance(storeSettings.hub_latitude, storeSettings.hub_longitude, parseFloat(addr.latitude), parseFloat(addr.longitude))) }}+
+                    </template>
+                  </span>
+                  <span v-if="activeSavedAddress && activeSavedAddress.id === addr.id" class="text-[10px] font-black text-white bg-emerald-600 px-2 py-0.5 rounded-lg">
+                    ✓ Active
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0" @click.stop>
+                  <button type="button" @click="openEditSavedAddress(addr)" class="p-1.5 text-xs text-slate-500 hover:text-emerald-700 cursor-pointer" title="Edit">✏️</button>
+                  <button type="button" @click="deleteSavedAddress(addr.id)" class="p-1.5 text-xs text-slate-400 hover:text-rose-600 cursor-pointer" title="Delete">🗑️</button>
+                </div>
+              </div>
+              <p class="text-xs font-bold text-slate-800 leading-snug">{{ addr.address }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE B: ADD / EDIT ADDRESS FORM -->
+        <template v-else>
+          <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5">
+            <!-- Address Label Pills -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Save Address As (સરનામાનો પ્રકાર)</label>
+              <div class="flex items-center gap-2">
+                <button 
+                  v-for="lbl in ['Home', 'Office', 'Other']" 
+                  :key="lbl"
+                  type="button"
+                  @click="addressDraft.label = lbl"
+                  :class="addressDraft.label === lbl ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition-all"
+                >
+                  {{ lbl === 'Home' ? '🏠 Home' : (lbl === 'Office' ? '🏢 Office' : '📍 Other') }}
+                </button>
+              </div>
+            </div>
+
+            <!-- One-tap GPS + Distance Banner -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+              <div class="text-xs">
+                <span class="font-extrabold text-slate-800 block">
+                  <template v-if="addressDraft.latitude && addressDraft.longitude">
+                    Distance: <span class="text-emerald-700">{{ draftDistanceKm }} km</span> from Gundavadi Hub
+                  </template>
+                  <template v-else>
+                    Pin location on map or detect GPS
+                  </template>
+                </span>
+                <span v-if="storeSettings.enable_free_delivery" class="text-[11px] font-bold text-emerald-700">
+                  🚚 Free Delivery on ₹{{ getFreeDeliveryMinForKm(draftDistanceKm) }}+ for this area
+                </span>
+              </div>
+              <button 
+                type="button"
+                @click="detectDraftGpsLocation"
+                :disabled="locationLoading"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 active:scale-95 transition-all"
+              >
+                <span v-if="locationLoading" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span v-else>🎯</span>
+                <span>{{ locationLoading ? 'Detecting...' : 'Use Current GPS' }}</span>
+              </button>
+            </div>
+
+            <!-- Search Area / Society on Map -->
+            <div class="relative">
+              <div class="flex items-center gap-1.5">
+                <div class="relative flex-1">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                    <span v-if="mapSearching" class="inline-block w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+                    <span v-else>🔍</span>
+                  </span>
+                  <input 
+                    v-model="mapSearchQuery"
+                    @input="debounceMapSearch"
+                    type="text"
+                    placeholder="Search area, society, circle (e.g. Indira Circle, Mavdi)..."
+                    class="w-full pl-8.5 pr-8 py-2 text-xs sm:text-sm bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl outline-hidden font-medium"
+                  />
+                  <button 
+                    v-if="mapSearchQuery"
+                    type="button"
+                    @click="mapSearchQuery = ''; mapSearchResults = []"
+                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer"
+                  >✕</button>
+                </div>
+              </div>
+
+              <!-- Search Results Dropdown -->
+              <div 
+                v-if="mapSearchResults.length > 0"
+                class="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100"
+              >
+                <button
+                  v-for="(place, pIdx) in mapSearchResults"
+                  :key="pIdx"
+                  type="button"
+                  @click="selectMapSearchResult(place)"
+                  class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 flex items-start gap-2 cursor-pointer transition-colors"
+                >
+                  <span class="text-sm shrink-0 mt-0.5">📍</span>
+                  <span class="text-xs font-semibold text-slate-800 leading-snug line-clamp-2">{{ place.display_name }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Map (with Full-Screen Expand Toggle) -->
+            <div class="rounded-2xl overflow-hidden border border-slate-200 relative shadow-inner bg-slate-100">
+              <div v-if="isLocationMapExpanded" class="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-emerald-950">
+                  📍 Tap map or drag pin ({{ addressDraft.latitude ? `${draftDistanceKm} km` : 'Select spot' }})
+                </span>
+                <button 
+                  type="button"
+                  @click="toggleLocationMapExpanded"
+                  class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl cursor-pointer shadow-xs"
+                >
+                  ✓ Done / Minimize
+                </button>
+              </div>
+
+              <div 
+                id="location-picker-map" 
+                :class="isLocationMapExpanded ? 'w-full h-[58dvh] sm:h-[64dvh] z-0 bg-slate-100' : 'w-full h-44 sm:h-52 z-0 bg-slate-100'"
+              ></div>
+
+              <!-- Expand Full Map Floating Button -->
+              <button 
+                v-if="!isLocationMapExpanded"
+                type="button"
+                @click="toggleLocationMapExpanded"
+                class="absolute top-2.5 right-2.5 z-10 bg-white/95 hover:bg-white text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow-md flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                title="Open Full Screen Map"
+              >
+                <span>⛶</span>
+                <span>Full Map</span>
+              </button>
+            </div>
+
+            <!-- Structured Address Inputs (Only Address, No Name/Mobile here) -->
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Flat / House No. / Building (મકાન / ફ્લેટ નં.) *</label>
+                <input 
+                  v-model="addressDraft.houseFlat"
+                  type="text"
+                  placeholder="e.g. Flat 302, Gokul Heights"
+                  class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Society / Street / Road (સોસાયટી / શેરી / રોડ) *</label>
+                <input 
+                  v-model="addressDraft.streetRoad"
+                  type="text"
+                  placeholder="Auto-filled from map or type street/society..."
+                  class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Landmark (ઓળખાણ - Optional)</label>
+                <input 
+                  v-model="addressDraft.landmark"
+                  type="text"
+                  placeholder="e.g. Near Swaminarayan Temple"
+                  class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5 shrink-0">
+            <button type="button" @click="savedAddresses.length > 0 ? (locationModalMode = 'list') : closeLocationModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+              Cancel
+            </button>
+            <button 
+              type="button" 
+              @click="saveLocationFromModal" 
+              class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md shadow-emerald-200 cursor-pointer transition-all"
+            >
+              ✓ Save &amp; Use Address
+            </button>
+          </div>
+        </template>
+      </div>
     </div>
 
     <!-- ============================================================== -->
@@ -5271,6 +5652,26 @@ try {
 } catch (e) {}
 const customerOrdersSearch = ref('');
 const customerOrdersStatusFilter = ref('all');
+const customerOrdersDateFilter = ref('all'); // 'all' | 'today' | 'week' | 'month' | 'custom'
+const customerOrdersCustomDate = ref('');
+const expandedCustomerOrderIds = ref({});
+const expandedAdminOrderIds = ref({});
+
+function isCustomerOrderExpanded(orderId) {
+  return Boolean(expandedCustomerOrderIds.value[orderId]);
+}
+
+function toggleCustomerOrderDetails(orderId) {
+  expandedCustomerOrderIds.value[orderId] = !expandedCustomerOrderIds.value[orderId];
+}
+
+function isAdminOrderExpanded(orderId) {
+  return Boolean(expandedAdminOrderIds.value[orderId]);
+}
+
+function toggleAdminOrderDetails(orderId) {
+  expandedAdminOrderIds.value[orderId] = !expandedAdminOrderIds.value[orderId];
+}
 
 // Sessions & Synchronous State Restorers (Prevents split-second flash of guest or stale states on reload)
 function getInitialCustomerUser() {
@@ -5306,6 +5707,11 @@ const defaultStoreSettings = {
   delivery_per_km_fee: 10.0,
   enable_free_delivery: true,
   free_delivery_min_order: 499.0,
+  free_delivery_slabs: [
+    { min_km: 0, max_km: 2, min_order: 199 },
+    { min_km: 2.1, max_km: 5, min_order: 299 },
+    { min_km: 5.1, max_km: 10, min_order: 399 }
+  ],
   same_day_cutoff_time: '18:30',
   delivery_slots: [
     { id: 'slot_morning', name: 'Morning Slot (7:30 AM - 10:00 AM)', cutoff: '07:00', active: true },
@@ -5413,8 +5819,39 @@ const appPopup = ref({
   onConfirm: null,
   onCancel: null
 });
+function getInitialSavedAddresses() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem('bfm_saved_addresses');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return [];
+}
+
 const toastMessage = ref('');
 const locationLoading = ref(false);
+const isLocationModalOpen = ref(false);
+const isLocationMapExpanded = ref(false);
+const mapSearchQuery = ref('');
+const mapSearchResults = ref([]);
+const mapSearching = ref(false);
+const locationModalMode = ref('list'); // 'list' | 'form'
+const savedAddresses = ref(getInitialSavedAddresses());
+const activeAddressId = ref(typeof window !== 'undefined' ? (localStorage.getItem('bfm_active_address_id') || '') : '');
+const editingAddressId = ref(null);
+const addressDraft = ref({
+  label: 'Home',
+  receiverName: '',
+  receiverPhone: '',
+  houseFlat: '',
+  streetRoad: '',
+  landmark: '',
+  latitude: '',
+  longitude: ''
+});
 const orderSubmitting = ref(false);
 const mobileSearchInput = ref(null);
 
@@ -5663,14 +6100,20 @@ const editOrderSubtotal = computed(() => {
 
 const editOrderDeliveryFee = computed(() => {
   if (!editingOrder.value) return 0;
-  if (storeSettings.value.enable_free_delivery !== '0' && editOrderSubtotal.value >= Number(storeSettings.value.free_delivery_min_order || 499)) {
+  let km = 2.0;
+  if (editingOrder.value.latitude && editingOrder.value.longitude) {
+    km = Number(getDistanceFromHub(editingOrder.value.latitude, editingOrder.value.longitude));
+  }
+  const minForKm = getFreeDeliveryMinForKm(km);
+  if (storeSettings.value.enable_free_delivery && editOrderSubtotal.value >= minForKm) {
     return 0;
   }
   if (editingOrder.value.latitude && editingOrder.value.longitude) {
-    const km = Number(getDistanceFromHub(editingOrder.value.latitude, editingOrder.value.longitude));
-    const base = Number(storeSettings.value.base_delivery_fee || 20);
-    const perKm = Number(storeSettings.value.per_km_delivery_fee || 5);
-    return Math.round(base + (km * perKm));
+    const base = Number(storeSettings.value.delivery_base_fee || storeSettings.value.base_delivery_fee || 20);
+    const perKm = Number(storeSettings.value.delivery_per_km_fee || storeSettings.value.per_km_delivery_fee || 10);
+    const baseKm = Number(storeSettings.value.delivery_base_km || 2.0);
+    if (km <= baseKm) return Math.round(base);
+    return Math.round(base + ((km - baseKm) * perKm));
   }
   return Number(editingOrder.value.delivery_fee) || 0;
 });
@@ -5700,6 +6143,31 @@ const filteredCustomerOrders = computed(() => {
     list = list.filter(o => o.status === 'Delivered');
   } else if (customerOrdersStatusFilter.value === 'cancelled') {
     list = list.filter(o => o.status === 'Cancelled');
+  }
+
+  // Date Filter
+  if (customerOrdersDateFilter.value !== 'all') {
+    const now = getKolkataDate();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    list = list.filter(o => {
+      if (!o.created_at) return false;
+      const d = getKolkataDate(new Date(o.created_at));
+      const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (customerOrdersDateFilter.value === 'today') {
+        return dStr === todayStr;
+      }
+      if (customerOrdersDateFilter.value === 'week') {
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        return d >= weekAgo;
+      }
+      if (customerOrdersDateFilter.value === 'month') {
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      }
+      if (customerOrdersDateFilter.value === 'custom' && customerOrdersCustomDate.value) {
+        return dStr === customerOrdersCustomDate.value;
+      }
+      return true;
+    });
   }
 
   const q = customerOrdersSearch.value.trim().toLowerCase();
@@ -6074,9 +6542,68 @@ const customerDistanceKm = computed(() => {
   return 2.0;
 });
 
+// Distance-based Free Delivery Threshold Helper
+function getFreeDeliveryMinForKm(km) {
+  const slabs = storeSettings.value.free_delivery_slabs;
+  if (Array.isArray(slabs) && slabs.length > 0) {
+    const sorted = [...slabs].sort((a, b) => Number(a.max_km) - Number(b.max_km));
+    for (const slab of sorted) {
+      if (km <= Number(slab.max_km)) {
+        return Number(slab.min_order);
+      }
+    }
+  }
+  return Number(storeSettings.value.free_delivery_min_order || 499);
+}
+
+const activeFreeDeliveryMinOrder = computed(() => {
+  return getFreeDeliveryMinForKm(customerDistanceKm.value);
+});
+
+const activeSavedAddress = computed(() => {
+  if (!Array.isArray(savedAddresses.value) || savedAddresses.value.length === 0) return null;
+  return savedAddresses.value.find(a => a.id === activeAddressId.value) || savedAddresses.value[0] || null;
+});
+
+const hasSavedLocation = computed(() => {
+  return Boolean(orderForm.value.latitude && orderForm.value.longitude);
+});
+
+const savedLocationLabel = computed(() => {
+  if (activeSavedAddress.value) {
+    const addrText = activeSavedAddress.value.houseFlat || activeSavedAddress.value.streetRoad || activeSavedAddress.value.address;
+    return `${activeSavedAddress.value.label}: ${addrText}`;
+  }
+  if (orderForm.value.houseFlat && orderForm.value.streetRoad) {
+    if (orderForm.value.houseFlat.trim().toLowerCase() === orderForm.value.streetRoad.trim().toLowerCase()) {
+      return orderForm.value.houseFlat.trim();
+    }
+    return `${orderForm.value.houseFlat}, ${orderForm.value.streetRoad}`;
+  }
+  if (orderForm.value.streetRoad) {
+    return orderForm.value.streetRoad;
+  }
+  if (orderForm.value.address) {
+    return orderForm.value.address;
+  }
+  return storeSettings.value.hub_name || 'Gundavadi Hub, Rajkot';
+});
+
+const draftDistanceKm = computed(() => {
+  if (addressDraft.value.latitude && addressDraft.value.longitude) {
+    return calculateHaversineDistance(
+      storeSettings.value.hub_latitude,
+      storeSettings.value.hub_longitude,
+      parseFloat(addressDraft.value.latitude),
+      parseFloat(addressDraft.value.longitude)
+    );
+  }
+  return customerDistanceKm.value;
+});
+
 const computedDeliveryFee = computed(() => {
   if (cartTotalPrice.value === 0) return 0;
-  if (storeSettings.value.enable_free_delivery && cartTotalPrice.value >= (storeSettings.value.free_delivery_min_order || 499)) {
+  if (storeSettings.value.enable_free_delivery && cartTotalPrice.value >= activeFreeDeliveryMinOrder.value) {
     return 0;
   }
   const baseKm = storeSettings.value.delivery_base_km || 2.0;
@@ -6310,13 +6837,57 @@ onMounted(async () => {
         if (editingCustomerOrder.value.payment_method) orderForm.value.paymentMethod = editingCustomerOrder.value.payment_method;
       }
     } catch (e) {}
-  } else if (currentUser.value) {
-    if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
-    if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
-    if (currentUser.value.address && !orderForm.value.address) {
-      populateAddressFields(currentUser.value.address);
-    } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
-      populateAddressFields(orderForm.value.address);
+  } else {
+    // Load saved address book / location (Blinkit-style: don't ask every time)
+    if (activeSavedAddress.value) {
+      applyAddressToOrderForm(activeSavedAddress.value);
+    } else {
+      loadCustomerLocation();
+    }
+
+    if (currentUser.value) {
+      if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
+      if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
+      if (currentUser.value.latitude && !orderForm.value.latitude) {
+        orderForm.value.latitude = String(currentUser.value.latitude);
+      }
+      if (currentUser.value.longitude && !orderForm.value.longitude) {
+        orderForm.value.longitude = String(currentUser.value.longitude);
+      }
+      if (currentUser.value.address && !orderForm.value.address) {
+        populateAddressFields(currentUser.value.address);
+      } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
+        populateAddressFields(orderForm.value.address);
+      }
+    }
+
+    // If customer already has a saved address/location (e.g. from previous order/profile) but savedAddresses list is empty, seed it so the modal shows it instead of an empty form
+    if (savedAddresses.value.length === 0 && orderForm.value.latitude && orderForm.value.longitude && (orderForm.value.address || orderForm.value.streetRoad)) {
+      const seeded = {
+        id: `addr_${Date.now()}`,
+        label: 'Home',
+        houseFlat: orderForm.value.houseFlat || orderForm.value.streetRoad || 'Home',
+        streetRoad: orderForm.value.streetRoad || orderForm.value.address || '',
+        landmark: orderForm.value.landmark || '',
+        address: orderForm.value.address || orderForm.value.streetRoad,
+        latitude: String(orderForm.value.latitude),
+        longitude: String(orderForm.value.longitude)
+      };
+      savedAddresses.value.push(seeded);
+      activeAddressId.value = seeded.id;
+      persistSavedAddresses();
+    }
+
+    // On first visit to Shop when NO location/address is saved yet, ask via Blinkit-style Location Modal once
+    if (currentRoute.value !== 'admin' && customerView.value === 'shop' && !hasSavedLocation.value && savedAddresses.value.length === 0) {
+      try {
+        if (!sessionStorage.getItem('bfm_location_prompted')) {
+          sessionStorage.setItem('bfm_location_prompted', '1');
+          setTimeout(() => {
+            openLocationModal();
+          }, 400);
+        }
+      } catch (e) {}
     }
   }
 
@@ -7306,6 +7877,552 @@ let checkoutMapInstance = null;
 let customerPinMarker = null;
 let hubMarker = null;
 let routePolyline = null;
+let locationModalMapInstance = null;
+let locationModalPinMarker = null;
+let locationModalRoutePolyline = null;
+
+function saveCustomerLocation() {
+  if (typeof window === 'undefined') return;
+  try {
+    const payload = {
+      latitude: orderForm.value.latitude || '',
+      longitude: orderForm.value.longitude || '',
+      houseFlat: orderForm.value.houseFlat || '',
+      streetRoad: orderForm.value.streetRoad || '',
+      landmark: orderForm.value.landmark || '',
+      address: orderForm.value.address || '',
+      areaZone: orderForm.value.areaZone || ''
+    };
+    localStorage.setItem('bfm_saved_location', JSON.stringify(payload));
+    if (currentUser.value) {
+      currentUser.value.address = payload.address || currentUser.value.address;
+      currentUser.value.latitude = payload.latitude || currentUser.value.latitude;
+      currentUser.value.longitude = payload.longitude || currentUser.value.longitude;
+      localStorage.setItem('bfm_customer_user', JSON.stringify(currentUser.value));
+    }
+  } catch (e) {}
+}
+
+function persistSavedAddresses() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem('bfm_saved_addresses', JSON.stringify(savedAddresses.value));
+    localStorage.setItem('bfm_active_address_id', activeAddressId.value || '');
+  } catch (e) {}
+}
+
+function applyAddressToOrderForm(addr) {
+  if (!addr) return;
+  if (!orderForm.value.name && currentUser.value?.name) orderForm.value.name = currentUser.value.name;
+  if (!orderForm.value.phone && currentUser.value?.phone) orderForm.value.phone = currentUser.value.phone;
+  orderForm.value.houseFlat = addr.houseFlat || '';
+  orderForm.value.streetRoad = addr.streetRoad || '';
+  orderForm.value.landmark = addr.landmark || '';
+  orderForm.value.latitude = addr.latitude ? String(addr.latitude) : '';
+  orderForm.value.longitude = addr.longitude ? String(addr.longitude) : '';
+  orderForm.value.address = addr.address || '';
+  if (!orderForm.value.address && (orderForm.value.houseFlat || orderForm.value.streetRoad)) {
+    syncFullAddress();
+  } else {
+    saveCustomerLocation();
+  }
+  if (customerPinMarker && addr.latitude && addr.longitude) {
+    customerPinMarker.setLatLng([parseFloat(addr.latitude), parseFloat(addr.longitude)]);
+  }
+  if (checkoutMapInstance && addr.latitude && addr.longitude) {
+    checkoutMapInstance.setView([parseFloat(addr.latitude), parseFloat(addr.longitude)], 15);
+  }
+}
+
+function selectSavedAddress(addr) {
+  if (!addr) return;
+  activeAddressId.value = addr.id;
+  persistSavedAddresses();
+  applyAddressToOrderForm(addr);
+  closeLocationModal();
+  showToast(`📍 Delivering to ${addr.label} (${customerDistanceKm.value} km) • Free delivery on ₹${activeFreeDeliveryMinOrder.value}+`);
+}
+
+function openAddNewAddressForm(useCurrentGps = false) {
+  editingAddressId.value = null;
+  mapSearchQuery.value = '';
+  mapSearchResults.value = [];
+  isLocationMapExpanded.value = false;
+  addressDraft.value = {
+    label: savedAddresses.value.some(a => a.label === 'Home') ? 'Office' : 'Home',
+    receiverName: '',
+    receiverPhone: '',
+    houseFlat: '',
+    streetRoad: '',
+    landmark: '',
+    latitude: '',
+    longitude: ''
+  };
+  locationModalMode.value = 'form';
+  setTimeout(() => {
+    initLocationModalMap();
+    if (useCurrentGps) {
+      detectDraftGpsLocation();
+    }
+  }, 180);
+}
+
+function openEditSavedAddress(addr) {
+  if (!addr) return;
+  editingAddressId.value = addr.id;
+  addressDraft.value = {
+    label: addr.label || 'Home',
+    receiverName: addr.receiverName || '',
+    receiverPhone: addr.receiverPhone || '',
+    houseFlat: addr.houseFlat || '',
+    streetRoad: addr.streetRoad || '',
+    landmark: addr.landmark || '',
+    latitude: addr.latitude ? String(addr.latitude) : '',
+    longitude: addr.longitude ? String(addr.longitude) : ''
+  };
+  locationModalMode.value = 'form';
+  setTimeout(() => {
+    initLocationModalMap();
+  }, 180);
+}
+
+function deleteSavedAddress(addrId) {
+  savedAddresses.value = savedAddresses.value.filter(a => a.id !== addrId);
+  if (activeAddressId.value === addrId) {
+    activeAddressId.value = savedAddresses.value[0]?.id || '';
+    if (activeSavedAddress.value) {
+      applyAddressToOrderForm(activeSavedAddress.value);
+    }
+  }
+  persistSavedAddresses();
+  showToast('Address removed.');
+}
+
+async function updateDraftMapLocation(lat, lng) {
+  addressDraft.value.latitude = String(lat);
+  addressDraft.value.longitude = String(lng);
+
+  const hubLat = parseFloat(storeSettings.value.hub_latitude) || 22.2925;
+  const hubLng = parseFloat(storeSettings.value.hub_longitude) || 70.8035;
+
+  if (locationModalRoutePolyline) {
+    locationModalRoutePolyline.setLatLngs([[hubLat, hubLng], [lat, lng]]);
+  }
+
+  locationLoading.value = true;
+  try {
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
+      headers: { 'Accept-Language': 'en,gu' }
+    });
+    const data = await response.json();
+    locationLoading.value = false;
+
+    if (data && data.address) {
+      const road = data.address.road || data.address.suburb || data.address.neighbourhood || '';
+      const suburb = data.address.suburb || data.address.residential || '';
+      const parts = [road, suburb].filter(Boolean);
+      addressDraft.value.streetRoad = parts.length > 0 ? parts.join(', ') : (data.display_name.split(',')[0] || '');
+    }
+  } catch (err) {
+    locationLoading.value = false;
+  }
+}
+
+function setDraftPinOnMap(lat, lng) {
+  if (!locationModalMapInstance || typeof window === 'undefined' || !window.L) return;
+  const hubLat = parseFloat(storeSettings.value.hub_latitude) || 22.2925;
+  const hubLng = parseFloat(storeSettings.value.hub_longitude) || 70.8035;
+  const hubCoords = [hubLat, hubLng];
+
+  if (!locationModalPinMarker) {
+    const pinIcon = window.L.divIcon({
+      className: 'customer-pin',
+      html: '<div style="background-color:#dc2626;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(220,38,38,0.5);border:2px solid white;font-size:16px;">📍</div>',
+      iconSize: [32, 32],
+      iconAnchor: [16, 32]
+    });
+    locationModalPinMarker = window.L.marker([lat, lng], {
+      icon: pinIcon,
+      draggable: true
+    }).addTo(locationModalMapInstance);
+    locationModalPinMarker.on('dragend', (e) => {
+      const pos = e.target.getLatLng();
+      updateDraftMapLocation(pos.lat, pos.lng);
+    });
+  } else {
+    locationModalPinMarker.setLatLng([lat, lng]);
+  }
+
+  if (!locationModalRoutePolyline) {
+    locationModalRoutePolyline = window.L.polyline([hubCoords, [lat, lng]], {
+      color: '#059669',
+      weight: 3,
+      dashArray: '6, 8',
+      opacity: 0.85
+    }).addTo(locationModalMapInstance);
+  } else {
+    locationModalRoutePolyline.setLatLngs([hubCoords, [lat, lng]]);
+  }
+}
+
+function detectDraftGpsLocation() {
+  if (!navigator.geolocation) {
+    showToast('તમારું બ્રાઉઝર જીપીએસ સપોર્ટ કરતું નથી.');
+    return;
+  }
+
+  locationLoading.value = true;
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      setDraftPinOnMap(lat, lon);
+      if (locationModalMapInstance) {
+        locationModalMapInstance.setView([lat, lon], 16);
+      }
+      await updateDraftMapLocation(lat, lon);
+      showToast(`📍 GPS detected (${draftDistanceKm.value} km from Gundavadi Hub)`);
+    },
+    () => {
+      locationLoading.value = false;
+      showToast('Could not access GPS. Please tap your location on the map.');
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+function loadCustomerLocation() {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem('bfm_saved_location');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.latitude) orderForm.value.latitude = String(saved.latitude);
+    if (saved.longitude) orderForm.value.longitude = String(saved.longitude);
+    if (saved.houseFlat) orderForm.value.houseFlat = saved.houseFlat;
+    if (saved.streetRoad) orderForm.value.streetRoad = saved.streetRoad;
+    if (saved.landmark) orderForm.value.landmark = saved.landmark;
+    if (saved.address) orderForm.value.address = saved.address;
+    if (saved.areaZone) orderForm.value.areaZone = saved.areaZone;
+  } catch (e) {}
+}
+
+function openLocationModal() {
+  isLocationModalOpen.value = true;
+  if (savedAddresses.value.length > 0) {
+    locationModalMode.value = 'list';
+  } else {
+    openAddNewAddressForm(false);
+  }
+}
+
+function closeLocationModal() {
+  isLocationModalOpen.value = false;
+  isLocationMapExpanded.value = false;
+  mapSearchQuery.value = '';
+  mapSearchResults.value = [];
+  if (locationModalMapInstance) {
+    locationModalMapInstance.remove();
+    locationModalMapInstance = null;
+    locationModalPinMarker = null;
+    locationModalRoutePolyline = null;
+  }
+}
+
+const RAJKOT_POPULAR_PLACES = [
+  { name: 'Indira Circle, 150 Feet Ring Road', lat: 22.2889, lon: 70.7731, road: 'Indira Circle, 150 Feet Ring Road' },
+  { name: 'KKV Hall, Kalawad Road', lat: 22.2856, lon: 70.7745, road: 'KKV Hall, Kalawad Road' },
+  { name: 'Crystal Mall, Kalawad Road', lat: 22.2804, lon: 70.7662, road: 'Crystal Mall, Kalawad Road' },
+  { name: '150 Feet Ring Road', lat: 22.2775, lon: 70.7748, road: '150 Feet Ring Road' },
+  { name: 'Kalawad Road', lat: 22.2832, lon: 70.7705, road: 'Kalawad Road' },
+  { name: 'University Road', lat: 22.2905, lon: 70.7642, road: 'University Road' },
+  { name: 'Mavdi Chowkdi / Mavdi Main Road', lat: 22.2615, lon: 70.7852, road: 'Mavdi' },
+  { name: 'Nana Mava Circle / 150 Feet Ring Road', lat: 22.2708, lon: 70.7755, road: 'Nana Mava' },
+  { name: 'Amin Marg', lat: 22.2854, lon: 70.7856, road: 'Amin Marg' },
+  { name: 'Yagnik Road', lat: 22.2932, lon: 70.7938, road: 'Dr. Yagnik Road' },
+  { name: 'Race Course / Ring Road', lat: 22.3016, lon: 70.7885, road: 'Race Course' },
+  { name: 'Raiya Circle / 150 Feet Ring Road', lat: 22.3019, lon: 70.7728, road: 'Raiya Circle' },
+  { name: 'Raiya Road', lat: 22.2988, lon: 70.7794, road: 'Raiya Road' },
+  { name: 'Sadhu Vaswani Road', lat: 22.2945, lon: 70.7618, road: 'Sadhu Vaswani Road' },
+  { name: 'Bhaktinagar Circle / Station Plot', lat: 22.2825, lon: 70.7998, road: 'Bhaktinagar' },
+  { name: 'Gondal Road / Gondal Chowkdi', lat: 22.2682, lon: 70.7994, road: 'Gondal Road' },
+  { name: 'Dhebar Road / Bus Stand', lat: 22.2896, lon: 70.8024, road: 'Dhebar Road' },
+  { name: 'Gundavadi Main Market', lat: 22.2925, lon: 70.8035, road: 'Gundavadi' },
+  { name: 'Trikon Baug', lat: 22.2974, lon: 70.8012, road: 'Trikon Baug' },
+  { name: 'Astron Chowk / Tagore Road', lat: 22.2882, lon: 70.7924, road: 'Astron Chowk, Tagore Road' },
+  { name: 'Kotecha Chowk, Kalawad Road', lat: 22.2885, lon: 70.7824, road: 'Kotecha Chowk' },
+  { name: 'Balaji Hall, 150 Feet Ring Road', lat: 22.2662, lon: 70.7745, road: 'Balaji Hall, 150 Feet Ring Road' },
+  { name: 'Panchayat Nagar Chowk', lat: 22.2912, lon: 70.7778, road: 'Panchayat Nagar' },
+  { name: 'Jagnath Plot', lat: 22.2915, lon: 70.7918, road: 'Jagnath Plot' },
+  { name: 'Sorathiyawadi Circle', lat: 22.2808, lon: 70.8115, road: 'Sorathiyawadi' },
+  { name: 'Kothariya Road', lat: 22.2712, lon: 70.8152, road: 'Kothariya Road' },
+  { name: 'Pedak Road', lat: 22.3095, lon: 70.8224, road: 'Pedak Road' },
+  { name: 'Sant Kabir Road', lat: 22.3038, lon: 70.8165, road: 'Sant Kabir Road' },
+  { name: 'Morbi Road / Green Land Chowkdi', lat: 22.3182, lon: 70.8265, road: 'Morbi Road' },
+  { name: 'Madhapar Chowkdi', lat: 22.3235, lon: 70.7685, road: 'Madhapar Chowkdi' },
+  { name: 'Punit Nagar, 150 Feet Ring Road', lat: 22.2548, lon: 70.7795, road: 'Punit Nagar' },
+  { name: 'Mota Mava, Kalawad Road', lat: 22.2695, lon: 70.7455, road: 'Mota Mava' }
+];
+
+let mapSearchTimer = null;
+function debounceMapSearch() {
+  clearTimeout(mapSearchTimer);
+  const q = (mapSearchQuery.value || '').trim();
+  if (q.length < 2) {
+    mapSearchResults.value = [];
+    return;
+  }
+
+  // 1. Instant local Rajkot popular areas match (0ms)
+  const qLower = q.toLowerCase();
+  const localMatches = RAJKOT_POPULAR_PLACES
+    .filter(p => p.name.toLowerCase().includes(qLower) || p.road.toLowerCase().includes(qLower))
+    .slice(0, 4)
+    .map(p => ({
+      lat: p.lat,
+      lon: p.lon,
+      display_name: `${p.name}, Rajkot, Gujarat`,
+      roadName: p.road,
+      isLocal: true
+    }));
+
+  mapSearchResults.value = localMatches;
+
+  // 2. Query ArcGIS World Geocoder (finds apartments, societies, street numbers, landmarks in Rajkot)
+  mapSearchTimer = setTimeout(async () => {
+    mapSearching.value = true;
+    try {
+      const searchQ = qLower.includes('rajkot') ? q : `${q}, Rajkot`;
+      const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?text=${encodeURIComponent(searchQ)}&location=70.8035,22.2925&searchExtent=70.65,22.18,70.95,22.42&countryCode=IND&maxSuggestions=6&f=json`;
+      const res = await fetch(arcUrl);
+      const data = await res.json();
+      const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];
+
+      const arcMatches = suggestions.map(s => {
+        const cleanParts = String(s.text || '').split(',').map(p => p.trim()).filter(p => p && p !== 'IND' && p !== 'Gujarat');
+        return {
+          display_name: s.text,
+          magicKey: s.magicKey,
+          roadName: cleanParts.slice(0, 2).join(', '),
+          isArcGis: true
+        };
+      });
+
+      if (arcMatches.length > 0) {
+        mapSearchResults.value = [...arcMatches, ...localMatches].slice(0, 7);
+      } else {
+        // Fallback to OpenStreetMap Photon API
+        const photonRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(searchQ)}&lat=22.2925&lon=70.8035&limit=5`);
+        const photonData = await photonRes.json();
+        const features = Array.isArray(photonData?.features) ? photonData.features : [];
+        const remoteMatches = features
+          .filter(f => f.geometry && Array.isArray(f.geometry.coordinates))
+          .map(f => {
+            const [lon, lat] = f.geometry.coordinates;
+            const props = f.properties || {};
+            const parts = [...new Set([props.name, props.street, props.district || props.locality, props.city || 'Rajkot'].filter(Boolean))];
+            return {
+              lat,
+              lon,
+              display_name: parts.join(', '),
+              roadName: [props.name, props.street, props.district || props.locality].filter(Boolean).slice(0, 2).join(', ')
+            };
+          });
+        mapSearchResults.value = [...localMatches, ...remoteMatches].slice(0, 6);
+      }
+    } catch (e) {
+      mapSearchResults.value = localMatches;
+    } finally {
+      mapSearching.value = false;
+    }
+  }, 220);
+}
+
+async function selectMapSearchResult(place) {
+  let lat = parseFloat(place.lat);
+  let lon = parseFloat(place.lon);
+
+  if ((isNaN(lat) || isNaN(lon)) && place.magicKey) {
+    mapSearching.value = true;
+    try {
+      const resolveUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(place.display_name)}&magicKey=${encodeURIComponent(place.magicKey)}&maxLocations=1&f=json`;
+      const res = await fetch(resolveUrl);
+      const data = await res.json();
+      const cand = data?.candidates?.[0];
+      if (cand?.location) {
+        lat = parseFloat(cand.location.y);
+        lon = parseFloat(cand.location.x);
+      }
+    } catch (e) {
+    } finally {
+      mapSearching.value = false;
+    }
+  }
+
+  if (isNaN(lat) || isNaN(lon)) {
+    showToast('Could not locate this spot. Please tap directly on the map.');
+    return;
+  }
+
+  mapSearchResults.value = [];
+  mapSearchQuery.value = place.display_name.split(',').slice(0, 2).join(', ');
+
+  addressDraft.value.latitude = String(lat);
+  addressDraft.value.longitude = String(lon);
+  addressDraft.value.streetRoad = place.roadName || place.display_name.split(',').slice(0, 2).join(', ');
+
+  setDraftPinOnMap(lat, lon);
+  if (locationModalMapInstance) {
+    locationModalMapInstance.setView([lat, lon], 17);
+  }
+  showToast(`📍 Pinned (${draftDistanceKm.value} km from Gundavadi Hub)`);
+}
+
+function toggleLocationMapExpanded() {
+  const currentZoom = locationModalMapInstance ? locationModalMapInstance.getZoom() : 14;
+  const currentCenter = locationModalMapInstance ? locationModalMapInstance.getCenter() : null;
+  isLocationMapExpanded.value = !isLocationMapExpanded.value;
+  setTimeout(() => {
+    initLocationModalMap();
+    if (locationModalMapInstance && currentCenter) {
+      locationModalMapInstance.setView(currentCenter, currentZoom, { animate: false });
+    }
+  }, 60);
+}
+
+function initLocationModalMap() {
+  if (typeof window === 'undefined' || !window.L) return;
+  const container = document.getElementById('location-picker-map');
+  if (!container) return;
+
+  const hubLat = parseFloat(storeSettings.value.hub_latitude) || 22.2925;
+  const hubLng = parseFloat(storeSettings.value.hub_longitude) || 70.8035;
+  const hubCoords = [hubLat, hubLng];
+
+  const hasDraftCoords = Boolean(addressDraft.value.latitude && addressDraft.value.longitude);
+  const currentLat = hasDraftCoords ? parseFloat(addressDraft.value.latitude) : hubLat;
+  const currentLng = hasDraftCoords ? parseFloat(addressDraft.value.longitude) : hubLng;
+
+  if (locationModalMapInstance) {
+    locationModalMapInstance.remove();
+    locationModalMapInstance = null;
+    locationModalPinMarker = null;
+    locationModalRoutePolyline = null;
+  }
+
+  locationModalMapInstance = window.L.map('location-picker-map', {
+    zoomControl: true,
+    scrollWheelZoom: false
+  }).setView([currentLat, currentLng], 14);
+
+  window.L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '© Google Maps'
+  }).addTo(locationModalMapInstance);
+
+  const hubIcon = window.L.divIcon({
+    className: 'hub-pin',
+    html: '<div style="background-color:#059669;color:white;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.3);border:2px solid white;font-size:15px;">🏪</div>',
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
+  });
+
+  window.L.marker(hubCoords, { icon: hubIcon })
+    .addTo(locationModalMapInstance)
+    .bindPopup('<b>Balaji Fresh Mart</b><br>Gundavadi Hub, Rajkot');
+
+  if (hasDraftCoords) {
+    setDraftPinOnMap(currentLat, currentLng);
+  }
+
+  locationModalMapInstance.on('click', (e) => {
+    setDraftPinOnMap(e.latlng.lat, e.latlng.lng);
+    updateDraftMapLocation(e.latlng.lat, e.latlng.lng);
+  });
+
+  setTimeout(() => {
+    if (locationModalMapInstance) locationModalMapInstance.invalidateSize();
+  }, 220);
+}
+
+function saveLocationFromModal() {
+  if (!addressDraft.value.latitude || !addressDraft.value.longitude) {
+    showAlertPopup({
+      title: 'Pin Location Required (મેપ પર લોકેશન પસંદ કરો)',
+      message: 'Please tap "Use Current GPS" or tap your area on the map to pin your delivery location.',
+      type: 'warning'
+    });
+    return;
+  }
+  if (!addressDraft.value.houseFlat || !addressDraft.value.houseFlat.trim()) {
+    showAlertPopup({
+      title: 'Flat / House No. Required (મકાન / ફ્લેટ નં.)',
+      message: 'Please enter Flat / House No. / Building name.',
+      type: 'warning'
+    });
+    return;
+  }
+  if (!addressDraft.value.streetRoad || !addressDraft.value.streetRoad.trim()) {
+    showAlertPopup({
+      title: 'Society / Street Required (સોસાયટી / શેરી)',
+      message: 'Please enter Society / Street / Road name.',
+      type: 'warning'
+    });
+    return;
+  }
+
+  const parts = [addressDraft.value.houseFlat.trim(), addressDraft.value.streetRoad.trim()];
+  if (addressDraft.value.landmark && addressDraft.value.landmark.trim()) {
+    parts.push(`Landmark: ${addressDraft.value.landmark.trim()}`);
+  }
+  parts.push('Rajkot');
+
+  const newEntry = {
+    id: editingAddressId.value || `addr_${Date.now()}`,
+    label: addressDraft.value.label || 'Home',
+    houseFlat: addressDraft.value.houseFlat.trim(),
+    streetRoad: addressDraft.value.streetRoad.trim(),
+    landmark: (addressDraft.value.landmark || '').trim(),
+    address: parts.join(', '),
+    latitude: String(addressDraft.value.latitude),
+    longitude: String(addressDraft.value.longitude)
+  };
+
+  if (editingAddressId.value) {
+    const idx = savedAddresses.value.findIndex(a => a.id === editingAddressId.value);
+    if (idx !== -1) savedAddresses.value[idx] = newEntry;
+  } else {
+    savedAddresses.value.push(newEntry);
+  }
+
+  activeAddressId.value = newEntry.id;
+  persistSavedAddresses();
+  applyAddressToOrderForm(newEntry);
+  closeLocationModal();
+  showToast(`📍 ${newEntry.label} saved (${customerDistanceKm.value} km) • Free delivery on ₹${activeFreeDeliveryMinOrder.value}+`);
+}
+
+function addFreeDeliverySlab() {
+  if (!Array.isArray(settingsForm.value.free_delivery_slabs)) {
+    settingsForm.value.free_delivery_slabs = [];
+  }
+  const last = settingsForm.value.free_delivery_slabs[settingsForm.value.free_delivery_slabs.length - 1];
+  const nextMin = last ? Number((Number(last.max_km) + 0.1).toFixed(1)) : 0;
+  const nextMax = last ? Number(last.max_km) + 5 : 5;
+  settingsForm.value.free_delivery_slabs.push({
+    min_km: nextMin,
+    max_km: nextMax,
+    min_order: last ? Number(last.min_order) + 100 : 299
+  });
+}
+
+function removeFreeDeliverySlab(idx) {
+  if (Array.isArray(settingsForm.value.free_delivery_slabs)) {
+    settingsForm.value.free_delivery_slabs.splice(idx, 1);
+  }
+}
 
 function syncFullAddress() {
   const parts = [];
@@ -7320,6 +8437,7 @@ function syncFullAddress() {
   }
   parts.push('Rajkot');
   orderForm.value.address = parts.join(', ');
+  saveCustomerLocation();
 }
 
 function populateAddressFields(rawAddress) {
@@ -7379,9 +8497,10 @@ function initCheckoutMap() {
     scrollWheelZoom: false
   }).setView([currentLat, currentLng], 14);
 
-  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© OpenStreetMap'
+  window.L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '© Google Maps'
   }).addTo(checkoutMapInstance);
 
   // Gundavadi Hub Icon
@@ -7445,6 +8564,9 @@ async function updateMapLocation(lat, lng) {
   if (routePolyline) {
     routePolyline.setLatLngs([[hubLat, hubLng], [lat, lng]]);
   }
+  if (locationModalRoutePolyline) {
+    locationModalRoutePolyline.setLatLngs([[hubLat, hubLng], [lat, lng]]);
+  }
 
   locationLoading.value = true;
   try {
@@ -7461,13 +8583,16 @@ async function updateMapLocation(lat, lng) {
       orderForm.value.streetRoad = parts.length > 0 ? parts.join(', ') : (data.display_name.split(',')[0] || '');
 
       syncFullAddress();
+      saveCustomerLocation();
       showToast(`📍 Location pinned (${customerDistanceKm.value} km from Gundavadi Hub)`);
     } else {
       syncFullAddress();
+      saveCustomerLocation();
     }
   } catch (err) {
     locationLoading.value = false;
     syncFullAddress();
+    saveCustomerLocation();
   }
 }
 
@@ -7489,6 +8614,12 @@ function detectLocationFree() {
       }
       if (checkoutMapInstance) {
         checkoutMapInstance.setView([lat, lon], 16);
+      }
+      if (locationModalPinMarker) {
+        locationModalPinMarker.setLatLng([lat, lon]);
+      }
+      if (locationModalMapInstance) {
+        locationModalMapInstance.setView([lat, lon], 16);
       }
       await updateMapLocation(lat, lon);
     },
@@ -7538,6 +8669,30 @@ async function submitOrder() {
 
   // 4. Ensure Full Address is synced & validated
   syncFullAddress();
+  saveCustomerLocation();
+  if (!editingCustomerOrder.value && orderForm.value.address && orderForm.value.latitude && orderForm.value.longitude) {
+    const cleanPhone = (orderForm.value.phone || '').replace(/\D/g, '');
+    const alreadySaved = savedAddresses.value.find(
+      a => a.address === orderForm.value.address && a.receiverPhone === cleanPhone
+    );
+    if (!alreadySaved && cleanPhone.length === 10 && orderForm.value.name) {
+      const autoSaved = {
+        id: `addr_${Date.now()}`,
+        label: savedAddresses.value.length === 0 ? 'Home' : 'Other',
+        receiverName: orderForm.value.name.trim(),
+        receiverPhone: cleanPhone,
+        houseFlat: (orderForm.value.houseFlat || '').trim(),
+        streetRoad: (orderForm.value.streetRoad || '').trim(),
+        landmark: (orderForm.value.landmark || '').trim(),
+        address: orderForm.value.address,
+        latitude: String(orderForm.value.latitude),
+        longitude: String(orderForm.value.longitude)
+      };
+      savedAddresses.value.push(autoSaved);
+      activeAddressId.value = autoSaved.id;
+      persistSavedAddresses();
+    }
+  }
   if (!orderForm.value.address || !orderForm.value.address.trim()) {
     showAlertPopup({
       title: 'Address Required (સરનામું જરૂરી છે)',
@@ -7648,10 +8803,16 @@ async function submitOrder() {
     orderSubmitting.value = false;
 
     if (data.success) {
-      lastConfirmedOrder.value = data.order;
-      try {
-        localStorage.setItem('bfm_last_confirmed_order', JSON.stringify(data.order));
-      } catch (e) {}
+      if (data.order) {
+        lastConfirmedOrder.value = data.order;
+        if (!customerOrders.value.some(o => o.id === data.order.id)) {
+          customerOrders.value.unshift(data.order);
+        }
+        try {
+          localStorage.setItem('bfm_last_confirmed_order', JSON.stringify(data.order));
+          localStorage.setItem('bfm_cached_customer_orders', JSON.stringify(customerOrders.value));
+        } catch (e) {}
+      }
       cart.value = [];
       saveCart();
       isCheckoutModalOpen.value = false;
