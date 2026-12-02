@@ -2236,7 +2236,7 @@
                 v-model="searchQuery" 
                 @input="if(customerView !== 'shop') goToShop(); debounceSearchProducts()"
                 type="text" 
-                placeholder="Search fresh vegetables (ટામેટા, બટાકા, ડુંગળી)..." 
+                placeholder="Search fresh vegetables & fruits..." 
                 class="w-full pl-8.5 pr-7 py-1.5 text-xs bg-slate-100/90 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-xl outline-hidden focus:ring-2 focus:ring-emerald-100 transition-all placeholder-slate-400 font-medium"
               />
               <button 
@@ -2306,22 +2306,47 @@
           </div>
         </div>
 
-        <!-- Blinkit-Style Sticky Delivery Address Bar (Mobile) -->
+        <!-- Blinkit-Style Highlighted Sticky Delivery Address Bar (Mobile) -->
         <div 
           @click="openLocationModal"
-          class="md:hidden border-t border-slate-100 bg-emerald-50/75 px-3 py-1.5 flex items-center justify-between gap-2 cursor-pointer active:bg-emerald-100/80 transition-colors"
+          :class="hasSavedLocation ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'"
+          class="md:hidden border-t px-3 py-2 flex items-center justify-between gap-2.5 cursor-pointer active:opacity-90 transition-colors"
         >
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-xs shrink-0">📍</span>
-            <span class="text-[11px] font-extrabold text-emerald-900 shrink-0">
-              {{ hasSavedLocation ? 'Deliver to:' : 'Location:' }}
-            </span>
-            <span class="text-[11px] font-bold text-slate-800 truncate">
-              {{ hasSavedLocation ? `${savedLocationLabel} (${customerDistanceKm} km)` : 'Tap to set delivery address' }}
-            </span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span 
+              :class="hasSavedLocation ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white animate-pulse'"
+              class="w-7 h-7 rounded-xl flex items-center justify-center text-xs shrink-0 shadow-xs"
+            >📍</span>
+            <div class="min-w-0 leading-tight">
+              <div class="flex items-center gap-1.5">
+                <span 
+                  :class="hasSavedLocation ? 'text-emerald-800' : 'text-amber-900'"
+                  class="text-[9px] font-black uppercase tracking-wider"
+                >
+                  {{ hasSavedLocation ? 'Delivering To' : 'Set Delivery Location' }}
+                </span>
+                <span 
+                  v-if="hasSavedLocation" 
+                  class="text-[9px] font-black bg-emerald-600 text-white px-1.5 py-0.2 rounded-md"
+                >
+                  {{ customerDistanceKm }} km
+                </span>
+              </div>
+              <p class="text-xs font-black text-slate-900 truncate">
+                <template v-if="hasSavedLocation">
+                  {{ savedLocationLabel }}
+                </template>
+                <template v-else>
+                  {{ currentUser ? 'Tap to pin address & check free delivery' : 'Sign in & set your delivery address' }}
+                </template>
+              </p>
+            </div>
           </div>
-          <span class="text-[10px] font-black text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-lg shrink-0 shadow-2xs">
-            {{ hasSavedLocation ? 'Change ▾' : '+ Add' }}
+          <span 
+            :class="hasSavedLocation ? 'bg-white text-emerald-800 border-emerald-300' : 'bg-emerald-600 text-white border-emerald-600'"
+            class="text-[11px] font-black border px-2.5 py-1 rounded-xl shrink-0 shadow-2xs"
+          >
+            {{ hasSavedLocation ? 'Change ▾' : 'Set Now →' }}
           </span>
         </div>
       </header>
@@ -2569,7 +2594,7 @@
                 v-model="searchQuery" 
                 @input="debounceSearchProducts"
                 type="text" 
-                placeholder="Search vegetables & fruits (ટામેટા, બટાકા, સફરજન)..." 
+                placeholder="Search vegetables & fruits..." 
                 class="w-full pl-10 pr-9 py-2 sm:py-2.5 text-xs sm:text-sm bg-slate-50 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-emerald-200 transition-all placeholder-slate-400 font-medium"
               />
               <button 
@@ -3945,6 +3970,250 @@
             </div>
           </div>
         </div>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 6: DEDICATED FULL-PAGE SAVED ADDRESSES & LOCATION PICKER  -->
+        <!-- ============================================================== -->
+        <div v-else-if="customerView === 'location'" class="space-y-5 animate-in fade-in duration-150">
+          <!-- Top Navigation / Back Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 sm:p-5 rounded-3xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center gap-2.5">
+              <button 
+                type="button"
+                @click="(locationModalMode === 'form' && savedAddresses.length > 0) ? (locationModalMode = 'list') : closeLocationModal()" 
+                class="flex items-center gap-2 text-emerald-800 hover:text-emerald-950 font-extrabold text-xs sm:text-sm bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-2xl cursor-pointer transition-all shrink-0"
+              >
+                <span>←</span>
+                <span>{{ (locationModalMode === 'form' && savedAddresses.length > 0) ? 'Saved Addresses' : 'Back' }}</span>
+              </button>
+              <div>
+                <h1 class="text-sm sm:text-lg font-black text-slate-900">
+                  {{ locationModalMode === 'list' ? 'Select Delivery Address' : (editingAddressId ? 'Edit Delivery Address' : 'Add Delivery Address') }}
+                </h1>
+                <p class="text-[11px] text-slate-500 font-medium">
+                  {{ locationModalMode === 'list' ? 'Home, Office કે અન્ય સરનામું પસંદ કરો' : 'મેપ પર લોકેશન પિન કરો અને સરનામું સેવ કરો' }}
+                </p>
+              </div>
+            </div>
+
+            <div v-if="locationModalMode === 'list'" class="flex items-center gap-2 flex-wrap">
+              <button 
+                type="button"
+                @click="openAddNewAddressForm(true)"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-2xl shadow-xs flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+              >
+                <span>🎯</span>
+                <span>Use Current GPS</span>
+              </button>
+              <button 
+                type="button"
+                @click="openAddNewAddressForm(false)"
+                class="bg-slate-900 hover:bg-black text-white text-xs font-extrabold px-3.5 py-2 rounded-2xl shadow-xs flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+              >
+                <span>+</span>
+                <span>Add New Address</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE A: SAVED ADDRESSES LIST (FULL-PAGE RESPONSIVE GRID) -->
+          <div v-if="locationModalMode === 'list'" class="space-y-4">
+            <div v-if="savedAddresses.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div 
+                v-for="addr in savedAddresses" 
+                :key="addr.id"
+                @click="selectSavedAddress(addr)"
+                :class="activeSavedAddress && activeSavedAddress.id === addr.id ? 'border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500/40 shadow-md' : 'border-slate-200 bg-white hover:border-emerald-300 shadow-2xs'"
+                class="p-4 sm:p-5 rounded-3xl border cursor-pointer transition-all space-y-2"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-black px-2.5 py-1 rounded-xl bg-slate-100 text-slate-800">
+                      {{ addr.label === 'Home' ? '🏠' : (addr.label === 'Office' ? '🏢' : '📍') }} {{ addr.label }}
+                    </span>
+                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-xl">
+                      {{ calculateHaversineDistance(storeSettings.hub_latitude, storeSettings.hub_longitude, parseFloat(addr.latitude), parseFloat(addr.longitude)) }} km
+                      <template v-if="storeSettings.enable_free_delivery">
+                        • Free ₹{{ getFreeDeliveryMinForKm(calculateHaversineDistance(storeSettings.hub_latitude, storeSettings.hub_longitude, parseFloat(addr.latitude), parseFloat(addr.longitude))) }}+
+                      </template>
+                    </span>
+                    <span v-if="activeSavedAddress && activeSavedAddress.id === addr.id" class="text-[10px] font-black text-white bg-emerald-600 px-2.5 py-0.5 rounded-xl">
+                      ✓ Active
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0" @click.stop>
+                    <button type="button" @click="openEditSavedAddress(addr)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 rounded-xl cursor-pointer transition-colors" title="Edit">✏️ Edit</button>
+                    <button type="button" @click="deleteSavedAddress(addr.id)" class="px-2 py-1.5 text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl cursor-pointer transition-colors" title="Delete">🗑️</button>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">{{ addr.address }}</p>
+              </div>
+            </div>
+
+            <div v-else class="bg-white rounded-3xl p-8 sm:p-12 text-center border border-slate-200 shadow-2xs space-y-3 max-w-lg mx-auto">
+              <div class="text-4xl">📍</div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">No Saved Addresses Yet</h3>
+              <p class="text-xs text-slate-500">Add your Home or Office address once so you don't have to enter it every time.</p>
+              <button type="button" @click="openAddNewAddressForm(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-5 py-2.5 rounded-2xl cursor-pointer shadow-sm">
+                + Add Delivery Address
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE B: ADD / EDIT ADDRESS FULL-PAGE FORM (RESPONSIVE 2-COLUMN ON DESKTOP) -->
+          <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- Left Column: Search + Google Maps Picker -->
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3.5">
+              <!-- Search Area / Society + Current GPS -->
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
+                    <span v-if="mapSearching" class="inline-block w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+                    <span v-else>🔍</span>
+                  </span>
+                  <input 
+                    v-model="mapSearchQuery"
+                    @input="debounceMapSearch"
+                    type="text"
+                    placeholder="Search apartment, street, circle (e.g. Indira Circle, Mavdi)..."
+                    class="w-full pl-8.5 pr-8 py-2.5 text-xs sm:text-sm bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-2xl outline-hidden font-medium"
+                  />
+                  <button 
+                    v-if="mapSearchQuery"
+                    type="button"
+                    @click="mapSearchQuery = ''; mapSearchResults = []"
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer"
+                  >✕</button>
+
+                  <!-- Search Results Dropdown -->
+                  <div 
+                    v-if="mapSearchResults.length > 0"
+                    class="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 max-h-60 overflow-y-auto divide-y divide-slate-100"
+                  >
+                    <button
+                      v-for="(place, pIdx) in mapSearchResults"
+                      :key="pIdx"
+                      type="button"
+                      @click="selectMapSearchResult(place)"
+                      class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 flex items-start gap-2 cursor-pointer transition-colors"
+                    >
+                      <span class="text-sm shrink-0 mt-0.5">📍</span>
+                      <span class="text-xs font-semibold text-slate-800 leading-snug line-clamp-2">{{ place.display_name }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button 
+                  type="button"
+                  @click="detectDraftGpsLocation"
+                  :disabled="locationLoading"
+                  class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-2xl flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 active:scale-95 transition-all"
+                >
+                  <span v-if="locationLoading" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <span v-else>🎯</span>
+                  <span>{{ locationLoading ? 'Detecting...' : 'Use Current GPS' }}</span>
+                </button>
+              </div>
+
+              <!-- Spacious Responsive Google Maps View -->
+              <div class="rounded-2xl overflow-hidden border border-slate-200 relative shadow-inner bg-slate-100">
+                <div id="location-picker-map" class="w-full h-72 sm:h-96 lg:h-[430px] z-0 bg-slate-100"></div>
+                <div class="absolute bottom-2 left-2 right-2 z-10 bg-white/90 backdrop-blur-xs px-3 py-1.5 rounded-xl text-[11px] text-slate-700 flex items-center justify-between shadow-xs border border-slate-200/60 pointer-events-none">
+                  <span class="font-bold text-emerald-800">🏪 Gundavadi Hub ➔ 📍 Your Pin</span>
+                  <span class="text-slate-500">Tap map or drag pin</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Address Label, Distance & Address Fields -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-2xs space-y-4">
+              <!-- Live Distance & Free Delivery Banner -->
+              <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl space-y-1">
+                <div class="flex items-center justify-between text-xs font-black text-emerald-950">
+                  <span>
+                    <template v-if="addressDraft.latitude && addressDraft.longitude">
+                      🛵 Distance: <span class="text-emerald-700">{{ draftDistanceKm }} km</span> from Hub
+                    </template>
+                    <template v-else>
+                      📍 Tap map or search to pin location
+                    </template>
+                  </span>
+                  <span v-if="addressDraft.latitude && addressDraft.longitude" class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-lg">Pinned ✓</span>
+                </div>
+                <p v-if="storeSettings.enable_free_delivery" class="text-[11px] font-bold text-emerald-700">
+                  🚚 Free Delivery on orders ₹{{ getFreeDeliveryMinForKm(draftDistanceKm) }}+ for this area
+                </p>
+              </div>
+
+              <!-- Address Label Pills -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Save Address As (સરનામાનો પ્રકાર)</label>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button 
+                    v-for="lbl in ['Home', 'Office', 'Other']" 
+                    :key="lbl"
+                    type="button"
+                    @click="addressDraft.label = lbl"
+                    :class="addressDraft.label === lbl ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'"
+                    class="px-4 py-2 rounded-xl text-xs font-extrabold border cursor-pointer transition-all"
+                  >
+                    {{ lbl === 'Home' ? '🏠 Home' : (lbl === 'Office' ? '🏢 Office' : '📍 Other') }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Structured Address Inputs -->
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Flat / House No. / Building (મકાન / ફ્લેટ નં.) <span class="text-rose-500">*</span></label>
+                  <input 
+                    v-model="addressDraft.houseFlat"
+                    type="text"
+                    placeholder="e.g. Flat 302, Gokul Heights"
+                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Society / Street / Road (સોસાયટી / શેરી / રોડ) <span class="text-rose-500">*</span></label>
+                  <input 
+                    v-model="addressDraft.streetRoad"
+                    type="text"
+                    placeholder="Auto-filled from map or type street/society..."
+                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Landmark (ઓળખાણ - Optional)</label>
+                  <input 
+                    v-model="addressDraft.landmark"
+                    type="text"
+                    placeholder="e.g. Near Swaminarayan Temple"
+                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
+                  />
+                </div>
+              </div>
+
+              <!-- Save / Cancel Actions -->
+              <div class="pt-2 flex items-center gap-2.5">
+                <button 
+                  type="button" 
+                  @click="savedAddresses.length > 0 ? (locationModalMode = 'list') : closeLocationModal()" 
+                  class="px-4 py-3 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-2xl cursor-pointer transition-all"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="button" 
+                  @click="saveLocationFromModal" 
+                  class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-md shadow-emerald-200 cursor-pointer transition-all"
+                >
+                  ✓ Save &amp; Use Address
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
 
       <!-- BLINKIT / ZOMATO STYLE FLOATING BOTTOM CART BAR (ALL SCREENS: MOBILE, TABLET & DESKTOP) -->
@@ -4067,275 +4336,6 @@
           <p>© 2026 Balaji Fresh Mart • Chandreshbhai (ટામેટા વાળા) • Rajkot, Gujarat</p>
         </div>
       </footer>
-    </div>
-
-    <!-- ============================================================== -->
-    <!-- BLINKIT-STYLE SAVED ADDRESSES & LOCATION PICKER MODAL          -->
-    <!-- ============================================================== -->
-    <div 
-      v-if="isLocationModalOpen" 
-      class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto"
-    >
-      <div 
-        :class="isLocationMapExpanded ? 'max-w-5xl w-full h-[92dvh]' : 'max-w-lg w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[92vh]'"
-        class="bg-white rounded-3xl my-auto flex flex-col shadow-2xl border border-slate-200 relative overflow-hidden"
-      >
-        <!-- Header -->
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60 shrink-0">
-          <div class="flex items-center gap-2.5">
-            <button 
-              v-if="locationModalMode === 'form' && savedAddresses.length > 0"
-              type="button"
-              @click="locationModalMode = 'list'"
-              class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center font-black cursor-pointer"
-              title="Back to Saved Addresses"
-            >←</button>
-            <span v-else class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-xs">📍</span>
-            <div>
-              <h3 class="text-sm sm:text-base font-black text-slate-900">
-                {{ locationModalMode === 'list' ? 'Select Delivery Address' : (editingAddressId ? 'Edit Delivery Address' : 'Add Delivery Address') }}
-              </h3>
-              <p class="text-[11px] text-slate-500 font-medium">
-                {{ locationModalMode === 'list' ? 'Home, Office કે અન્ય સરનામું પસંદ કરો' : 'મેપ પર લોકેશન પિન કરો અને સરનામું સેવ કરો' }}
-              </p>
-            </div>
-          </div>
-          <button @click="closeLocationModal" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold cursor-pointer">✕</button>
-        </div>
-
-        <!-- MODE A: SAVED ADDRESSES LIST (BLINKIT STYLE) -->
-        <div v-if="locationModalMode === 'list'" class="p-4 sm:p-5 overflow-y-auto space-y-3">
-          <!-- Quick Actions: Use Current Location / Add New Address -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button 
-              type="button"
-              @click="openAddNewAddressForm(true)"
-              class="flex items-center gap-2.5 p-3 rounded-2xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100/70 text-left cursor-pointer transition-all"
-            >
-              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">🎯</span>
-              <div>
-                <span class="text-xs font-black text-emerald-900 block">Use Current Location</span>
-                <span class="text-[10px] text-emerald-700 font-semibold">Detect GPS &amp; add address</span>
-              </div>
-            </button>
-            <button 
-              type="button"
-              @click="openAddNewAddressForm(false)"
-              class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left cursor-pointer transition-all"
-            >
-              <span class="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center text-sm font-black shrink-0">+</span>
-              <div>
-                <span class="text-xs font-black text-slate-900 block">Add New Address</span>
-                <span class="text-[10px] text-slate-500 font-semibold">Home, Office, Family...</span>
-              </div>
-            </button>
-          </div>
-
-          <!-- Saved Addresses List -->
-          <div class="space-y-2.5 pt-1">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Your Saved Addresses ({{ savedAddresses.length }})</span>
-
-            <div 
-              v-for="addr in savedAddresses" 
-              :key="addr.id"
-              @click="selectSavedAddress(addr)"
-              :class="activeSavedAddress && activeSavedAddress.id === addr.id ? 'border-emerald-500 bg-emerald-50/50 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:border-emerald-300'"
-              class="p-3.5 rounded-2xl border cursor-pointer transition-all space-y-1.5"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-black px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800">
-                    {{ addr.label === 'Home' ? '🏠' : (addr.label === 'Office' ? '🏢' : '📍') }} {{ addr.label }}
-                  </span>
-                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-lg">
-                    {{ calculateHaversineDistance(storeSettings.hub_latitude, storeSettings.hub_longitude, parseFloat(addr.latitude), parseFloat(addr.longitude)) }} km
-                    <template v-if="storeSettings.enable_free_delivery">
-                      • Free ₹{{ getFreeDeliveryMinForKm(calculateHaversineDistance(storeSettings.hub_latitude, storeSettings.hub_longitude, parseFloat(addr.latitude), parseFloat(addr.longitude))) }}+
-                    </template>
-                  </span>
-                  <span v-if="activeSavedAddress && activeSavedAddress.id === addr.id" class="text-[10px] font-black text-white bg-emerald-600 px-2 py-0.5 rounded-lg">
-                    ✓ Active
-                  </span>
-                </div>
-                <div class="flex items-center gap-1 shrink-0" @click.stop>
-                  <button type="button" @click="openEditSavedAddress(addr)" class="p-1.5 text-xs text-slate-500 hover:text-emerald-700 cursor-pointer" title="Edit">✏️</button>
-                  <button type="button" @click="deleteSavedAddress(addr.id)" class="p-1.5 text-xs text-slate-400 hover:text-rose-600 cursor-pointer" title="Delete">🗑️</button>
-                </div>
-              </div>
-              <p class="text-xs font-bold text-slate-800 leading-snug">{{ addr.address }}</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- MODE B: ADD / EDIT ADDRESS FORM -->
-        <template v-else>
-          <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5">
-            <!-- Address Label Pills -->
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Save Address As (સરનામાનો પ્રકાર)</label>
-              <div class="flex items-center gap-2">
-                <button 
-                  v-for="lbl in ['Home', 'Office', 'Other']" 
-                  :key="lbl"
-                  type="button"
-                  @click="addressDraft.label = lbl"
-                  :class="addressDraft.label === lbl ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'"
-                  class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer transition-all"
-                >
-                  {{ lbl === 'Home' ? '🏠 Home' : (lbl === 'Office' ? '🏢 Office' : '📍 Other') }}
-                </button>
-              </div>
-            </div>
-
-            <!-- One-tap GPS + Distance Banner -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
-              <div class="text-xs">
-                <span class="font-extrabold text-slate-800 block">
-                  <template v-if="addressDraft.latitude && addressDraft.longitude">
-                    Distance: <span class="text-emerald-700">{{ draftDistanceKm }} km</span> from Gundavadi Hub
-                  </template>
-                  <template v-else>
-                    Pin location on map or detect GPS
-                  </template>
-                </span>
-                <span v-if="storeSettings.enable_free_delivery" class="text-[11px] font-bold text-emerald-700">
-                  🚚 Free Delivery on ₹{{ getFreeDeliveryMinForKm(draftDistanceKm) }}+ for this area
-                </span>
-              </div>
-              <button 
-                type="button"
-                @click="detectDraftGpsLocation"
-                :disabled="locationLoading"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 active:scale-95 transition-all"
-              >
-                <span v-if="locationLoading" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                <span v-else>🎯</span>
-                <span>{{ locationLoading ? 'Detecting...' : 'Use Current GPS' }}</span>
-              </button>
-            </div>
-
-            <!-- Search Area / Society on Map -->
-            <div class="relative">
-              <div class="flex items-center gap-1.5">
-                <div class="relative flex-1">
-                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs">
-                    <span v-if="mapSearching" class="inline-block w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
-                    <span v-else>🔍</span>
-                  </span>
-                  <input 
-                    v-model="mapSearchQuery"
-                    @input="debounceMapSearch"
-                    type="text"
-                    placeholder="Search area, society, circle (e.g. Indira Circle, Mavdi)..."
-                    class="w-full pl-8.5 pr-8 py-2 text-xs sm:text-sm bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 rounded-xl outline-hidden font-medium"
-                  />
-                  <button 
-                    v-if="mapSearchQuery"
-                    type="button"
-                    @click="mapSearchQuery = ''; mapSearchResults = []"
-                    class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-xs text-slate-400 hover:text-slate-700 font-bold cursor-pointer"
-                  >✕</button>
-                </div>
-              </div>
-
-              <!-- Search Results Dropdown -->
-              <div 
-                v-if="mapSearchResults.length > 0"
-                class="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100"
-              >
-                <button
-                  v-for="(place, pIdx) in mapSearchResults"
-                  :key="pIdx"
-                  type="button"
-                  @click="selectMapSearchResult(place)"
-                  class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 flex items-start gap-2 cursor-pointer transition-colors"
-                >
-                  <span class="text-sm shrink-0 mt-0.5">📍</span>
-                  <span class="text-xs font-semibold text-slate-800 leading-snug line-clamp-2">{{ place.display_name }}</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Interactive Map (with Full-Screen Expand Toggle) -->
-            <div class="rounded-2xl overflow-hidden border border-slate-200 relative shadow-inner bg-slate-100">
-              <div v-if="isLocationMapExpanded" class="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2">
-                <span class="text-xs font-black text-emerald-950">
-                  📍 Tap map or drag pin ({{ addressDraft.latitude ? `${draftDistanceKm} km` : 'Select spot' }})
-                </span>
-                <button 
-                  type="button"
-                  @click="toggleLocationMapExpanded"
-                  class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl cursor-pointer shadow-xs"
-                >
-                  ✓ Done / Minimize
-                </button>
-              </div>
-
-              <div 
-                id="location-picker-map" 
-                :class="isLocationMapExpanded ? 'w-full h-[58dvh] sm:h-[64dvh] z-0 bg-slate-100' : 'w-full h-44 sm:h-52 z-0 bg-slate-100'"
-              ></div>
-
-              <!-- Expand Full Map Floating Button -->
-              <button 
-                v-if="!isLocationMapExpanded"
-                type="button"
-                @click="toggleLocationMapExpanded"
-                class="absolute top-2.5 right-2.5 z-10 bg-white/95 hover:bg-white text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow-md flex items-center gap-1 cursor-pointer transition-all active:scale-95"
-                title="Open Full Screen Map"
-              >
-                <span>⛶</span>
-                <span>Full Map</span>
-              </button>
-            </div>
-
-            <!-- Structured Address Inputs (Only Address, No Name/Mobile here) -->
-            <div class="space-y-2.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Flat / House No. / Building (મકાન / ફ્લેટ નં.) *</label>
-                <input 
-                  v-model="addressDraft.houseFlat"
-                  type="text"
-                  placeholder="e.g. Flat 302, Gokul Heights"
-                  class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Society / Street / Road (સોસાયટી / શેરી / રોડ) *</label>
-                <input 
-                  v-model="addressDraft.streetRoad"
-                  type="text"
-                  placeholder="Auto-filled from map or type street/society..."
-                  class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-500 mb-1">Landmark (ઓળખાણ - Optional)</label>
-                <input 
-                  v-model="addressDraft.landmark"
-                  type="text"
-                  placeholder="e.g. Near Swaminarayan Temple"
-                  class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:border-emerald-500 outline-hidden font-medium"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Footer -->
-          <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5 shrink-0">
-            <button type="button" @click="savedAddresses.length > 0 ? (locationModalMode = 'list') : closeLocationModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
-              Cancel
-            </button>
-            <button 
-              type="button" 
-              @click="saveLocationFromModal" 
-              class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md shadow-emerald-200 cursor-pointer transition-all"
-            >
-              ✓ Save &amp; Use Address
-            </button>
-          </div>
-        </template>
-      </div>
     </div>
 
     <!-- ============================================================== -->
@@ -5631,11 +5631,12 @@ function detectInitialCustomerView() {
   if (serverView === 'checkout' || path === '/checkout') return 'checkout';
   if (serverView === 'order_confirmed' || path === '/order-confirmed') return 'order_confirmed';
   if (serverView === 'my_orders' || path === '/my-orders') return 'my_orders';
+  if (serverView === 'location' || path === '/location') return 'location';
   if (serverView === 'shop' || path === '/shop') return 'shop';
 
   try {
     const saved = localStorage.getItem('bfm_customer_view');
-    if (saved && ['shop', 'cart', 'checkout', 'order_confirmed', 'my_orders'].includes(saved)) {
+    if (saved && ['shop', 'cart', 'checkout', 'order_confirmed', 'my_orders', 'location'].includes(saved)) {
       if (path === '/' || path === '') return saved;
     }
   } catch (e) {}
@@ -5643,6 +5644,7 @@ function detectInitialCustomerView() {
 }
 
 const customerView = ref(detectInitialCustomerView());
+const previousCustomerView = ref('shop');
 const lastConfirmedOrder = ref(null);
 try {
   const savedOrder = localStorage.getItem('bfm_last_confirmed_order');
@@ -5673,13 +5675,58 @@ function toggleAdminOrderDetails(orderId) {
   expandedAdminOrderIds.value[orderId] = !expandedAdminOrderIds.value[orderId];
 }
 
+const SESSION_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 Hours inactivity timeout
+let lastActivityTouchTs = 0;
+
+function isSessionExpiredByInactivity() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem('bfm_last_activity_at');
+    if (!raw) return false;
+    const lastTs = Number(raw);
+    if (!isNaN(lastTs) && lastTs > 0 && (Date.now() - lastTs) > SESSION_IDLE_TIMEOUT_MS) {
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function touchSessionActivity(force = false) {
+  if (typeof window === 'undefined') return;
+  const now = Date.now();
+  if (!force && (now - lastActivityTouchTs) < 15000) return;
+  lastActivityTouchTs = now;
+  try {
+    localStorage.setItem('bfm_last_activity_at', String(now));
+  } catch (e) {}
+}
+
+function clearExpiredAuthStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem('bfm_customer_user');
+    localStorage.removeItem('bfm_customer_token');
+    localStorage.removeItem('bfm_cached_customer_orders');
+    localStorage.removeItem('bfm_admin_user');
+    localStorage.removeItem('bfm_admin_token');
+    localStorage.removeItem('bfm_last_activity_at');
+  } catch (e) {}
+}
+
 // Sessions & Synchronous State Restorers (Prevents split-second flash of guest or stale states on reload)
 function getInitialCustomerUser() {
   if (typeof window === 'undefined') return null;
   try {
+    if (isSessionExpiredByInactivity()) {
+      clearExpiredAuthStorage();
+      return null;
+    }
     const token = localStorage.getItem('bfm_customer_token');
     const saved = localStorage.getItem('bfm_customer_user');
-    if (token && saved) return JSON.parse(saved);
+    if (token && saved) {
+      touchSessionActivity(true);
+      return JSON.parse(saved);
+    }
   } catch (e) {}
   return null;
 }
@@ -5687,9 +5734,16 @@ function getInitialCustomerUser() {
 function getInitialAdminUser() {
   if (typeof window === 'undefined') return null;
   try {
+    if (isSessionExpiredByInactivity()) {
+      clearExpiredAuthStorage();
+      return null;
+    }
     const token = localStorage.getItem('bfm_admin_token');
     const saved = localStorage.getItem('bfm_admin_user');
-    if (token && saved) return JSON.parse(saved);
+    if (token && saved) {
+      touchSessionActivity(true);
+      return JSON.parse(saved);
+    }
   } catch (e) {}
   return null;
 }
@@ -5819,16 +5873,35 @@ const appPopup = ref({
   onConfirm: null,
   onCancel: null
 });
-function getInitialSavedAddresses() {
+function getUserStorageKey(suffix, userId = currentUser.value?.id) {
+  if (!userId) return null;
+  return `bfm_${suffix}_u_${userId}`;
+}
+
+function getInitialSavedAddresses(userId = null) {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem('bfm_saved_addresses');
+    const uid = userId || getInitialCustomerUser()?.id;
+    const key = getUserStorageKey('saved_addresses', uid);
+    if (!key) return [];
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {}
   return [];
+}
+
+function getInitialActiveAddressId(userId = null) {
+  if (typeof window === 'undefined') return '';
+  try {
+    const uid = userId || getInitialCustomerUser()?.id;
+    const key = getUserStorageKey('active_address_id', uid);
+    if (!key) return '';
+    return localStorage.getItem(key) || '';
+  } catch (e) {}
+  return '';
 }
 
 const toastMessage = ref('');
@@ -5840,7 +5913,7 @@ const mapSearchResults = ref([]);
 const mapSearching = ref(false);
 const locationModalMode = ref('list'); // 'list' | 'form'
 const savedAddresses = ref(getInitialSavedAddresses());
-const activeAddressId = ref(typeof window !== 'undefined' ? (localStorage.getItem('bfm_active_address_id') || '') : '');
+const activeAddressId = ref(getInitialActiveAddressId());
 const editingAddressId = ref(null);
 const addressDraft = ref({
   label: 'Home',
@@ -5867,6 +5940,7 @@ const authLoading = ref(false);
 const authError = ref('');
 const devOtpHint = ref('');
 const pendingItemToAdd = ref(null);
+const pendingLocationAfterAuth = ref(false);
 
 // Admin Auth
 const adminAuthView = ref('login');
@@ -6820,9 +6894,77 @@ function setupKeyboardListeners() {
   }
 }
 
+function setupInactivitySessionMonitor() {
+  if (typeof window === 'undefined') return;
+  const checkInactivityLogout = () => {
+    if ((currentUser.value || adminUser.value) && isSessionExpiredByInactivity()) {
+      const hadCustomer = Boolean(currentUser.value);
+      const hadAdmin = Boolean(adminUser.value);
+      clearExpiredAuthStorage();
+      if (hadCustomer) {
+        currentUser.value = null;
+        customerToken.value = '';
+        customerOrders.value = [];
+        savedAddresses.value = [];
+        activeAddressId.value = '';
+        clearOrderFormLocation();
+      }
+      if (hadAdmin) {
+        adminUser.value = null;
+        adminToken.value = '';
+      }
+      showToast('Session expired after 2 hours of inactivity. Please sign in again.');
+    }
+  };
+
+  ['click', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+    window.addEventListener(evt, () => {
+      if (currentUser.value || adminUser.value) {
+        touchSessionActivity(false);
+      }
+    }, { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkInactivityLogout();
+  });
+
+  setInterval(checkInactivityLogout, 60000);
+}
+
+function clearOrderFormLocation() {
+  orderForm.value.houseFlat = '';
+  orderForm.value.streetRoad = '';
+  orderForm.value.landmark = '';
+  orderForm.value.address = '';
+  orderForm.value.latitude = '';
+  orderForm.value.longitude = '';
+  orderForm.value.areaZone = '';
+}
+
+function seedUserSavedAddressIfEmpty(user) {
+  if (!user) return;
+  if (savedAddresses.value.length === 0 && orderForm.value.latitude && orderForm.value.longitude && (orderForm.value.address || orderForm.value.streetRoad)) {
+    const seeded = {
+      id: `addr_${Date.now()}`,
+      label: 'Home',
+      houseFlat: orderForm.value.houseFlat || orderForm.value.streetRoad || 'Home',
+      streetRoad: orderForm.value.streetRoad || orderForm.value.address || '',
+      landmark: orderForm.value.landmark || '',
+      address: orderForm.value.address || orderForm.value.streetRoad,
+      latitude: String(orderForm.value.latitude),
+      longitude: String(orderForm.value.longitude)
+    };
+    savedAddresses.value.push(seeded);
+    activeAddressId.value = seeded.id;
+    persistSavedAddresses();
+  }
+}
+
 // Lifecycle
 onMounted(async () => {
   setupKeyboardListeners();
+  setupInactivitySessionMonitor();
   const savedEditingOrder = localStorage.getItem('bfm_editing_order');
   if (savedEditingOrder) {
     try {
@@ -6837,48 +6979,34 @@ onMounted(async () => {
         if (editingCustomerOrder.value.payment_method) orderForm.value.paymentMethod = editingCustomerOrder.value.payment_method;
       }
     } catch (e) {}
-  } else {
-    // Load saved address book / location (Blinkit-style: don't ask every time)
+  } else if (currentUser.value) {
+    // Load saved address book / location for this logged-in user
+    savedAddresses.value = getInitialSavedAddresses(currentUser.value.id);
+    activeAddressId.value = getInitialActiveAddressId(currentUser.value.id);
+
     if (activeSavedAddress.value) {
       applyAddressToOrderForm(activeSavedAddress.value);
     } else {
       loadCustomerLocation();
     }
 
-    if (currentUser.value) {
-      if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
-      if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
-      if (currentUser.value.latitude && !orderForm.value.latitude) {
-        orderForm.value.latitude = String(currentUser.value.latitude);
-      }
-      if (currentUser.value.longitude && !orderForm.value.longitude) {
-        orderForm.value.longitude = String(currentUser.value.longitude);
-      }
-      if (currentUser.value.address && !orderForm.value.address) {
-        populateAddressFields(currentUser.value.address);
-      } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
-        populateAddressFields(orderForm.value.address);
-      }
+    if (!orderForm.value.name) orderForm.value.name = currentUser.value.name || '';
+    if (!orderForm.value.phone) orderForm.value.phone = currentUser.value.phone || '';
+    if (currentUser.value.latitude && !orderForm.value.latitude) {
+      orderForm.value.latitude = String(currentUser.value.latitude);
+    }
+    if (currentUser.value.longitude && !orderForm.value.longitude) {
+      orderForm.value.longitude = String(currentUser.value.longitude);
+    }
+    if (currentUser.value.address && !orderForm.value.address) {
+      populateAddressFields(currentUser.value.address);
+    } else if (orderForm.value.address && (!orderForm.value.houseFlat || !orderForm.value.streetRoad)) {
+      populateAddressFields(orderForm.value.address);
     }
 
-    // If customer already has a saved address/location (e.g. from previous order/profile) but savedAddresses list is empty, seed it so the modal shows it instead of an empty form
-    if (savedAddresses.value.length === 0 && orderForm.value.latitude && orderForm.value.longitude && (orderForm.value.address || orderForm.value.streetRoad)) {
-      const seeded = {
-        id: `addr_${Date.now()}`,
-        label: 'Home',
-        houseFlat: orderForm.value.houseFlat || orderForm.value.streetRoad || 'Home',
-        streetRoad: orderForm.value.streetRoad || orderForm.value.address || '',
-        landmark: orderForm.value.landmark || '',
-        address: orderForm.value.address || orderForm.value.streetRoad,
-        latitude: String(orderForm.value.latitude),
-        longitude: String(orderForm.value.longitude)
-      };
-      savedAddresses.value.push(seeded);
-      activeAddressId.value = seeded.id;
-      persistSavedAddresses();
-    }
+    seedUserSavedAddressIfEmpty(currentUser.value);
 
-    // On first visit to Shop when NO location/address is saved yet, ask via Blinkit-style Location Modal once
+    // On first visit to Shop when logged in and NO location/address is saved yet, prompt Location Modal once
     if (currentRoute.value !== 'admin' && customerView.value === 'shop' && !hasSavedLocation.value && savedAddresses.value.length === 0) {
       try {
         if (!sessionStorage.getItem('bfm_location_prompted')) {
@@ -6889,11 +7017,17 @@ onMounted(async () => {
         }
       } catch (e) {}
     }
+  } else {
+    // Guest user: do not load or prompt location until logged in
+    savedAddresses.value = [];
+    activeAddressId.value = '';
+    clearOrderFormLocation();
   }
 
   // Pre-load customer & admin data immediately in background without awaiting settings/products
   if (currentUser.value && customerToken.value) {
     fetchCustomerOrders();
+    fetchCustomerProfileSync();
   }
 
   if (currentRoute.value === 'admin' && adminUser.value && adminToken.value) {
@@ -6930,6 +7064,13 @@ onMounted(async () => {
         setTimeout(() => initCheckoutMap(), 200);
       } else if (path === '/order-confirmed') {
         customerView.value = 'order_confirmed';
+      } else if (path === '/location') {
+        customerView.value = 'location';
+        if (savedAddresses.value.length > 0) {
+          locationModalMode.value = 'list';
+        } else {
+          openAddNewAddressForm(false);
+        }
       } else if (path.startsWith('/admin')) {
         currentRoute.value = 'admin';
       } else {
@@ -6939,6 +7080,16 @@ onMounted(async () => {
 
     if (customerView.value === 'checkout') {
       setTimeout(() => initCheckoutMap(), 350);
+    } else if (customerView.value === 'location') {
+      if (currentUser.value) {
+        if (savedAddresses.value.length > 0) {
+          locationModalMode.value = 'list';
+        } else {
+          openAddNewAddressForm(false);
+        }
+      } else {
+        navigateCustomerView('shop', true);
+      }
     }
   }
 
@@ -7016,6 +7167,13 @@ function handleAddToCart(product) {
     pendingItemToAdd.value = product;
     openAuthModal();
     showToast('Please login to add vegetables to your basket 📲');
+    return;
+  }
+
+  if (!hasSavedLocation.value) {
+    pendingItemToAdd.value = product;
+    openLocationModal();
+    showToast('Please set your delivery location first to check free delivery 📍');
     return;
   }
 
@@ -7160,6 +7318,7 @@ function navigateCustomerView(view, replace = false) {
     else if (view === 'checkout') targetPath = '/checkout';
     else if (view === 'order_confirmed') targetPath = '/order-confirmed';
     else if (view === 'my_orders') targetPath = '/my-orders';
+    else if (view === 'location') targetPath = '/location';
 
     if (window.location.pathname !== targetPath) {
       if (replace) {
@@ -7822,12 +7981,47 @@ function completeCustomerLogin(user, token) {
   customerToken.value = token;
   localStorage.setItem('bfm_customer_user', JSON.stringify(user));
   localStorage.setItem('bfm_customer_token', token);
+  touchSessionActivity(true);
   isAuthModalOpen.value = false;
   showToast(`સ્વાગત છે, ${user.name}!`);
 
-  if (pendingItemToAdd.value) {
-    handleAddToCart(pendingItemToAdd.value);
-    pendingItemToAdd.value = null;
+  // Load this specific user's saved addresses & location (Database first, then local fallback)
+  clearOrderFormLocation();
+  orderForm.value.name = user.name || '';
+  orderForm.value.phone = user.phone || '';
+
+  if (Array.isArray(user.saved_addresses) && user.saved_addresses.length > 0) {
+    savedAddresses.value = user.saved_addresses;
+    activeAddressId.value = user.active_address_id || user.saved_addresses[0].id || '';
+    persistSavedAddresses(false);
+  } else {
+    savedAddresses.value = getInitialSavedAddresses(user.id);
+    activeAddressId.value = getInitialActiveAddressId(user.id);
+  }
+
+  if (activeSavedAddress.value) {
+    applyAddressToOrderForm(activeSavedAddress.value);
+  } else {
+    loadCustomerLocation();
+    if (user.latitude && !orderForm.value.latitude) orderForm.value.latitude = String(user.latitude);
+    if (user.longitude && !orderForm.value.longitude) orderForm.value.longitude = String(user.longitude);
+    if (user.address && !orderForm.value.address) populateAddressFields(user.address);
+    seedUserSavedAddressIfEmpty(user);
+  }
+
+  if (pendingLocationAfterAuth.value) {
+    pendingLocationAfterAuth.value = false;
+    setTimeout(() => openLocationModal(), 250);
+  } else if (pendingItemToAdd.value) {
+    if (!hasSavedLocation.value) {
+      setTimeout(() => {
+        openLocationModal();
+        showToast('Please set your delivery location first to add items 📍');
+      }, 250);
+    } else {
+      handleAddToCart(pendingItemToAdd.value);
+      pendingItemToAdd.value = null;
+    }
   }
 
   fetchCustomerOrders();
@@ -7842,6 +8036,11 @@ function handleCustomerLogout() {
     localStorage.removeItem('bfm_cached_customer_orders');
   } catch (e) {}
   customerOrders.value = [];
+  savedAddresses.value = [];
+  activeAddressId.value = '';
+  clearOrderFormLocation();
+  orderForm.value.name = '';
+  orderForm.value.phone = '';
   isProfileModalOpen.value = false;
   showToast('સફળતાપૂર્વક લૉગ આઉટ થયા.');
 }
@@ -7882,7 +8081,7 @@ let locationModalPinMarker = null;
 let locationModalRoutePolyline = null;
 
 function saveCustomerLocation() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !currentUser.value?.id) return;
   try {
     const payload = {
       latitude: orderForm.value.latitude || '',
@@ -7893,21 +8092,80 @@ function saveCustomerLocation() {
       address: orderForm.value.address || '',
       areaZone: orderForm.value.areaZone || ''
     };
-    localStorage.setItem('bfm_saved_location', JSON.stringify(payload));
-    if (currentUser.value) {
-      currentUser.value.address = payload.address || currentUser.value.address;
-      currentUser.value.latitude = payload.latitude || currentUser.value.latitude;
-      currentUser.value.longitude = payload.longitude || currentUser.value.longitude;
-      localStorage.setItem('bfm_customer_user', JSON.stringify(currentUser.value));
+    const locKey = getUserStorageKey('saved_location', currentUser.value.id);
+    if (locKey) localStorage.setItem(locKey, JSON.stringify(payload));
+    currentUser.value.address = payload.address || currentUser.value.address;
+    currentUser.value.latitude = payload.latitude || currentUser.value.latitude;
+    currentUser.value.longitude = payload.longitude || currentUser.value.longitude;
+    localStorage.setItem('bfm_customer_user', JSON.stringify(currentUser.value));
+  } catch (e) {}
+}
+
+function persistSavedAddresses(syncToServer = true) {
+  if (typeof window === 'undefined' || !currentUser.value?.id) return;
+  try {
+    const listKey = getUserStorageKey('saved_addresses', currentUser.value.id);
+    const activeKey = getUserStorageKey('active_address_id', currentUser.value.id);
+    if (listKey) localStorage.setItem(listKey, JSON.stringify(savedAddresses.value));
+    if (activeKey) localStorage.setItem(activeKey, activeAddressId.value || '');
+    currentUser.value.saved_addresses = savedAddresses.value;
+    currentUser.value.active_address_id = activeAddressId.value || '';
+    localStorage.setItem('bfm_customer_user', JSON.stringify(currentUser.value));
+  } catch (e) {}
+
+  if (syncToServer && customerToken.value) {
+    syncSavedAddressesToServer();
+  }
+}
+
+async function syncSavedAddressesToServer() {
+  if (!customerToken.value || !currentUser.value) return;
+  try {
+    const res = await fetch('/api/auth/addresses', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${customerToken.value}`
+      },
+      body: JSON.stringify({
+        saved_addresses: savedAddresses.value,
+        active_address_id: activeAddressId.value || null
+      })
+    });
+    const data = await res.json();
+    if (data?.success && data.user) {
+      currentUser.value = data.user;
+      localStorage.setItem('bfm_customer_user', JSON.stringify(data.user));
     }
   } catch (e) {}
 }
 
-function persistSavedAddresses() {
-  if (typeof window === 'undefined') return;
+async function fetchCustomerProfileSync() {
+  if (!customerToken.value || !currentUser.value) return;
   try {
-    localStorage.setItem('bfm_saved_addresses', JSON.stringify(savedAddresses.value));
-    localStorage.setItem('bfm_active_address_id', activeAddressId.value || '');
+    const res = await fetch('/api/auth/profile', {
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${customerToken.value}`
+      }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.user) {
+      currentUser.value = data.user;
+      localStorage.setItem('bfm_customer_user', JSON.stringify(data.user));
+      if (Array.isArray(data.user.saved_addresses)) {
+        savedAddresses.value = data.user.saved_addresses;
+        activeAddressId.value = data.user.active_address_id || data.user.saved_addresses[0]?.id || '';
+        persistSavedAddresses(false);
+        if (activeSavedAddress.value && !editingCustomerOrder.value) {
+          applyAddressToOrderForm(activeSavedAddress.value);
+        } else if (savedAddresses.value.length === 0 && !editingCustomerOrder.value) {
+          clearOrderFormLocation();
+        }
+      }
+    }
   } catch (e) {}
 }
 
@@ -7941,6 +8199,11 @@ function selectSavedAddress(addr) {
   applyAddressToOrderForm(addr);
   closeLocationModal();
   showToast(`📍 Delivering to ${addr.label} (${customerDistanceKm.value} km) • Free delivery on ₹${activeFreeDeliveryMinOrder.value}+`);
+  if (pendingItemToAdd.value) {
+    const item = pendingItemToAdd.value;
+    pendingItemToAdd.value = null;
+    handleAddToCart(item);
+  }
 }
 
 function openAddNewAddressForm(useCurrentGps = false) {
@@ -7988,7 +8251,20 @@ function openEditSavedAddress(addr) {
 
 function deleteSavedAddress(addrId) {
   savedAddresses.value = savedAddresses.value.filter(a => a.id !== addrId);
-  if (activeAddressId.value === addrId) {
+  if (savedAddresses.value.length === 0) {
+    activeAddressId.value = '';
+    clearOrderFormLocation();
+    try {
+      const locKey = getUserStorageKey('saved_location', currentUser.value?.id);
+      if (locKey) localStorage.removeItem(locKey);
+      if (currentUser.value) {
+        currentUser.value.address = '';
+        currentUser.value.latitude = '';
+        currentUser.value.longitude = '';
+        localStorage.setItem('bfm_customer_user', JSON.stringify(currentUser.value));
+      }
+    } catch (e) {}
+  } else if (activeAddressId.value === addrId) {
     activeAddressId.value = savedAddresses.value[0]?.id || '';
     if (activeSavedAddress.value) {
       applyAddressToOrderForm(activeSavedAddress.value);
@@ -8093,9 +8369,10 @@ function detectDraftGpsLocation() {
 }
 
 function loadCustomerLocation() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !currentUser.value?.id) return;
   try {
-    const raw = localStorage.getItem('bfm_saved_location');
+    const locKey = getUserStorageKey('saved_location', currentUser.value.id);
+    const raw = locKey ? localStorage.getItem(locKey) : null;
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (saved.latitude) orderForm.value.latitude = String(saved.latitude);
@@ -8109,7 +8386,16 @@ function loadCustomerLocation() {
 }
 
 function openLocationModal() {
-  isLocationModalOpen.value = true;
+  if (!currentUser.value) {
+    pendingLocationAfterAuth.value = true;
+    openAuthModal();
+    showToast('Please sign in first to set your delivery location 📍');
+    return;
+  }
+  if (customerView.value !== 'location') {
+    previousCustomerView.value = customerView.value || 'shop';
+  }
+  navigateCustomerView('location');
   if (savedAddresses.value.length > 0) {
     locationModalMode.value = 'list';
   } else {
@@ -8128,6 +8414,8 @@ function closeLocationModal() {
     locationModalPinMarker = null;
     locationModalRoutePolyline = null;
   }
+  const backView = (previousCustomerView.value && previousCustomerView.value !== 'location') ? previousCustomerView.value : 'shop';
+  navigateCustomerView(backView);
 }
 
 const RAJKOT_POPULAR_PLACES = [
@@ -8402,6 +8690,11 @@ function saveLocationFromModal() {
   applyAddressToOrderForm(newEntry);
   closeLocationModal();
   showToast(`📍 ${newEntry.label} saved (${customerDistanceKm.value} km) • Free delivery on ₹${activeFreeDeliveryMinOrder.value}+`);
+  if (pendingItemToAdd.value) {
+    const item = pendingItemToAdd.value;
+    pendingItemToAdd.value = null;
+    handleAddToCart(item);
+  }
 }
 
 function addFreeDeliverySlab() {
@@ -8671,16 +8964,20 @@ async function submitOrder() {
   syncFullAddress();
   saveCustomerLocation();
   if (!editingCustomerOrder.value && orderForm.value.address && orderForm.value.latitude && orderForm.value.longitude) {
-    const cleanPhone = (orderForm.value.phone || '').replace(/\D/g, '');
+    const normStr = (s) => String(s || '').trim().toLowerCase();
     const alreadySaved = savedAddresses.value.find(
-      a => a.address === orderForm.value.address && a.receiverPhone === cleanPhone
+      a => normStr(a.address) === normStr(orderForm.value.address)
+        || (normStr(a.houseFlat) === normStr(orderForm.value.houseFlat) && normStr(a.streetRoad) === normStr(orderForm.value.streetRoad))
     );
-    if (!alreadySaved && cleanPhone.length === 10 && orderForm.value.name) {
+    if (alreadySaved) {
+      if (activeAddressId.value !== alreadySaved.id) {
+        activeAddressId.value = alreadySaved.id;
+        persistSavedAddresses();
+      }
+    } else {
       const autoSaved = {
         id: `addr_${Date.now()}`,
         label: savedAddresses.value.length === 0 ? 'Home' : 'Other',
-        receiverName: orderForm.value.name.trim(),
-        receiverPhone: cleanPhone,
         houseFlat: (orderForm.value.houseFlat || '').trim(),
         streetRoad: (orderForm.value.streetRoad || '').trim(),
         landmark: (orderForm.value.landmark || '').trim(),
@@ -8846,6 +9143,7 @@ async function handleAdminLogin() {
       adminToken.value = data.token;
       localStorage.setItem('bfm_admin_user', JSON.stringify(data.admin));
       localStorage.setItem('bfm_admin_token', data.token);
+      touchSessionActivity(true);
       showToast('Admin login successful!');
       fetchAdminOrders();
       fetchAdminStats();

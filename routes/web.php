@@ -31,6 +31,11 @@ Route::get('/my-orders', function () {
     return view('welcome', ['initialView' => 'my_orders']);
 });
 
+// Dedicated full-screen delivery location & saved addresses page
+Route::get('/location', function () {
+    return view('welcome', ['initialView' => 'location']);
+});
+
 // Dedicated secure admin panel route changed to /admin_login
 Route::get('/admin_login', function () {
     return view('welcome', ['initialView' => 'admin']);

@@ -356,6 +356,37 @@ class AuthController extends Controller
     }
 
     /**
+     * Save Customer's Saved Addresses Book (Home, Office, Other) & Active Address
+     */
+    public function saveAddresses(Request $request)
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'saved_addresses' => 'present|array',
+            'active_address_id' => 'nullable|string',
+        ]);
+
+        $addresses = $validated['saved_addresses'];
+        $activeId = $validated['active_address_id'] ?? null;
+
+        $activeAddr = collect($addresses)->firstWhere('id', $activeId) ?? ($addresses[0] ?? null);
+
+        $user->update([
+            'saved_addresses' => $addresses,
+            'active_address_id' => $activeId,
+            'address' => $activeAddr['address'] ?? '',
+            'latitude' => isset($activeAddr['latitude']) ? (string)$activeAddr['latitude'] : null,
+            'longitude' => isset($activeAddr['longitude']) ? (string)$activeAddr['longitude'] : null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'user' => $user->fresh()
+        ]);
+    }
+
+    /**
      * Logout
      */
     public function logout(Request $request)

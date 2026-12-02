@@ -22,6 +22,8 @@ class User extends Authenticatable
         'address',
         'latitude',
         'longitude',
+        'saved_addresses',
+        'active_address_id',
     ];
 
     protected $hidden = [
@@ -34,6 +36,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'saved_addresses' => 'array',
         ];
     }
 

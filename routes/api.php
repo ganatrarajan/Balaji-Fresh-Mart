@@ -33,6 +33,7 @@ Route::post('/orders', [OrderController::class, 'store']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/profile', [AuthController::class, 'profile']);
     Route::post('/auth/update-profile', [AuthController::class, 'updateProfile']);
+    Route::post('/auth/addresses', [AuthController::class, 'saveAddresses']);
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/orders/my-orders', [OrderController::class, 'myOrders']);
