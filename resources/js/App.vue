@@ -34,7 +34,7 @@
                 v-model="adminLoginForm.login" 
                 type="text" 
                 required 
-                placeholder="e.g. 9999999999" 
+                placeholder="Enter admin mobile number" 
                 class="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-200 focus:border-emerald-500 outline-hidden font-medium"
               />
             </div>
@@ -913,7 +913,7 @@
                   </div>
                 </div>
 
-                <div v-if="isAdminOrderExpanded(order.id)" class="p-3.5 space-y-3">
+                <div v-if="isAdminOrderExpanded(order.id)" class="p-3.5 space-y-3 bfm-accordion-enter-active">
                   <!-- Customer Details & Distance from Gundavadi -->
                   <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs space-y-1">
                     <div class="flex items-center justify-between">
@@ -2291,7 +2291,9 @@
 
               <!-- Cart Button -->
               <button 
+                id="header-cart-btn"
                 @click="goToCart" 
+                :class="cartBump ? 'bfm-cart-pop' : ''"
                 class="relative bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 sm:px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm shadow-emerald-200 transition-all cursor-pointer"
               >
                 <span>🛍️</span>
@@ -2386,8 +2388,9 @@
                 <span class="bg-amber-400 text-amber-950 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                   📍 GUNDAVADI HUB, RAJKOT
                 </span>
-                <span class="bg-emerald-700/80 text-emerald-100 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full border border-emerald-500/40">
-                  🍅 Chandreshbhai (ટામેટા વાળા)
+                <span class="bg-emerald-700/80 text-emerald-100 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/40 inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping inline-block"></span>
+                  <span>🍅 Chandreshbhai (ટામેટા વાળા) • Fresh Daily</span>
                 </span>
                 <span class="text-amber-300 text-xs font-bold">ગુંદાવડીનો જાણીતો વિશ્વાસ</span>
               </div>
@@ -2416,21 +2419,21 @@
               </div>
             </div>
 
-            <div class="hidden md:flex items-center gap-3 bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15 shrink-0">
+            <div class="hidden md:flex items-center gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20 shadow-lg shrink-0">
               <img 
                 src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=150&q=80" 
                 alt="ટામેટા" 
-                class="w-16 h-16 rounded-xl object-cover shadow-sm"
+                class="w-16 h-16 rounded-xl object-cover shadow-md border border-white/30 bfm-float"
               />
               <img 
                 src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=150&q=80" 
                 alt="સફરજન" 
-                class="w-16 h-16 rounded-xl object-cover shadow-sm"
+                class="w-16 h-16 rounded-xl object-cover shadow-md border border-white/30 bfm-float-delayed"
               />
               <img 
                 src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=150&q=80" 
                 alt="બટાકા" 
-                class="w-16 h-16 rounded-xl object-cover shadow-sm"
+                class="w-16 h-16 rounded-xl object-cover shadow-md border border-white/30 bfm-float"
               />
             </div>
           </div>
@@ -2608,11 +2611,43 @@
               </button>
             </div>
           </div>
+
+          <!-- Quick Filter Pills (Fresh Today / Best Deals / Under ₹50) -->
+          <div class="flex items-center gap-1.5 flex-wrap pt-2.5 mt-2.5 border-t border-slate-100">
+            <button 
+              v-for="qf in [
+                { id: 'all', label: '✨ All Items' },
+                { id: 'fresh', label: '🌱 Fresh Today' },
+                { id: 'deals', label: '🏷️ Best Deals' },
+                { id: 'under50', label: '💰 Under ₹50' }
+              ]"
+              :key="qf.id"
+              type="button"
+              @click="quickFilter = qf.id"
+              :class="quickFilter === qf.id ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200'"
+              class="text-[11px] font-extrabold px-3 py-1.5 rounded-xl border cursor-pointer transition-all active:scale-95"
+            >
+              {{ qf.label }}
+            </button>
+          </div>
         </div>
 
         <!-- PRODUCT CARDS WITH REAL MULTI-WEIGHT OPTIONS (500g, 1kg) -->
         <section class="mb-10">
-          <div v-if="filteredProducts.length === 0" class="bg-white rounded-3xl p-8 sm:p-10 text-center border border-slate-200 shadow-2xs">
+          <!-- Shimmer Skeleton Loader when initially loading with no cached products -->
+          <div v-if="isProductSearching && products.length === 0" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4">
+            <div v-for="n in 10" :key="'skel-' + n" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden p-2.5 sm:p-4 space-y-3">
+              <div class="w-full aspect-square rounded-2xl bfm-skeleton"></div>
+              <div class="h-3.5 w-3/4 rounded-lg bfm-skeleton"></div>
+              <div class="h-3 w-1/2 rounded-lg bfm-skeleton"></div>
+              <div class="flex items-center justify-between pt-2">
+                <div class="h-5 w-12 rounded-lg bfm-skeleton"></div>
+                <div class="h-7 w-16 rounded-xl bfm-skeleton"></div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="filteredProducts.length === 0" class="bg-white rounded-3xl p-8 sm:p-10 text-center border border-slate-200 shadow-2xs">
             <div class="text-5xl mb-2">🥗</div>
             <h3 class="text-base font-bold text-slate-700">
               {{ searchQuery ? `No items found matching "${searchQuery}"` : 'No items available in this category' }}
@@ -2627,9 +2662,10 @@
 
           <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4">
             <div 
-              v-for="item in filteredProducts" 
-              :key="item.id" 
-              class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between relative group"
+              v-for="(item, pIdx) in filteredProducts" 
+              :key="item.id + '-' + selectedCategory + '-' + quickFilter" 
+              :style="{ animationDelay: Math.min(pIdx, 8) * 35 + 'ms' }"
+              class="bfm-card-enter bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden hover:shadow-xl hover:-translate-y-0.5 hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between relative group"
             >
               <!-- Card Image & Badges -->
               <div class="relative bg-slate-100 overflow-hidden aspect-square flex items-center justify-center">
@@ -2727,7 +2763,7 @@
                         title="Type exact quantity (e.g. 5) and press Enter"
                       />
                       <button 
-                        @click="handleAddToCart(item)" 
+                        @click="handleAddToCart(item, $event)" 
                         class="px-2 py-1 text-sm font-black hover:bg-emerald-700 active:scale-90 transition-all cursor-pointer"
                         title="Increase"
                       >
@@ -2737,7 +2773,7 @@
 
                     <button 
                       v-else 
-                      @click="handleAddToCart(item)" 
+                      @click="handleAddToCart(item, $event)" 
                       class="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-400 font-black text-xs px-3 py-1.5 rounded-xl transition-all duration-200 active:scale-95 shadow-2xs hover:shadow-md hover:shadow-emerald-200 cursor-pointer flex items-center gap-1"
                     >
                       <span>ADD</span>
@@ -2751,10 +2787,35 @@
         </section>
 
         <!-- TRUST SECTION -->
-        <section class="bg-linear-to-b from-white to-emerald-50/50 rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-2xs mb-8">
-          <div class="text-center max-w-md mx-auto mb-6">
+        <section class="bg-linear-to-b from-white to-emerald-50/50 rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-2xs mb-8 space-y-6">
+          <div class="text-center max-w-md mx-auto">
             <span class="text-emerald-700 font-extrabold text-xs uppercase tracking-widest">Our Promise</span>
             <h3 class="font-black text-lg sm:text-2xl text-slate-800 mt-1">Why Balaji Fresh Mart? (અમારો સંકલ્પ)</h3>
+          </div>
+
+          <!-- 3-Step Farm-to-Home Journey -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center gap-3 bg-slate-50/90 p-3 rounded-xl border border-slate-100">
+              <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-black text-sm flex items-center justify-center shrink-0">1</span>
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs text-slate-900">5:00 PM Mandi Pick</p>
+                <p class="text-[10px] text-slate-500">Handpicked at Gundavadi Market</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-50/90 p-3 rounded-xl border border-slate-100">
+              <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm flex items-center justify-center shrink-0">2</span>
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs text-slate-900">Cleaned &amp; Graded</p>
+                <p class="text-[10px] text-slate-500">Exact weight &amp; quality check</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-50/90 p-3 rounded-xl border border-slate-100">
+              <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-black text-sm flex items-center justify-center shrink-0">3</span>
+              <div class="min-w-0">
+                <p class="font-extrabold text-xs text-slate-900">Doorstep Slot Delivery</p>
+                <p class="text-[10px] text-slate-500">Morning or Evening fresh drop</p>
+              </div>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -3030,7 +3091,30 @@
                 </div>
 
                 <!-- Order Card Body: Address + Items Table + Financials (Closed by Default) -->
-                <div v-if="isCustomerOrderExpanded(order.id)" class="p-4 sm:p-6 space-y-4">
+                <div v-if="isCustomerOrderExpanded(order.id)" class="p-4 sm:p-6 space-y-4 bfm-accordion-enter-active">
+                  
+                  <!-- Visual 4-Step Delivery Progress Timeline -->
+                  <div v-if="order.status !== 'Cancelled'" class="bg-emerald-50/60 border border-emerald-200/80 p-3.5 rounded-2xl">
+                    <div class="grid grid-cols-4 gap-1 text-center text-[10px] sm:text-xs font-bold relative">
+                      <div 
+                        v-for="(stepLabel, sIdx) in ['Pending', 'Packed', 'Out for Delivery', 'Delivered']" 
+                        :key="stepLabel"
+                        class="flex flex-col items-center gap-1"
+                      >
+                        <div 
+                          :class="(['Pending', 'Packed', 'Out for Delivery', 'Delivered'].indexOf(order.status) >= sIdx) 
+                            ? (order.status === stepLabel && order.status !== 'Delivered' ? 'bg-emerald-600 text-white ring-4 ring-emerald-200 animate-pulse' : 'bg-emerald-600 text-white') 
+                            : 'bg-slate-200 text-slate-500'"
+                          class="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] font-black transition-all"
+                        >
+                          {{ ['Pending', 'Packed', 'Out for Delivery', 'Delivered'].indexOf(order.status) > sIdx || order.status === 'Delivered' ? '✓' : (sIdx + 1) }}
+                        </div>
+                        <span :class="['Pending', 'Packed', 'Out for Delivery', 'Delivered'].indexOf(order.status) >= sIdx ? 'text-emerald-900 font-extrabold' : 'text-slate-400'" class="leading-tight">
+                          {{ stepLabel === 'Out for Delivery' ? 'On Way' : stepLabel }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                   
                   <!-- Delivery Destination & Gundavadi Route -->
                   <div class="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -3376,7 +3460,7 @@
 
             <!-- Right Column: Order Summary & Checkout Action -->
             <div class="lg:col-span-5 space-y-4">
-              <!-- Free Delivery Progress Card (Distance-Aware) -->
+              <!-- Free Delivery Progress Card (Distance-Aware with Animated Shimmer) -->
               <template v-if="storeSettings.enable_free_delivery">
                 <div v-if="cartTotalPrice < activeFreeDeliveryMinOrder" class="bg-white border border-emerald-200 p-4 rounded-3xl shadow-2xs space-y-2">
                   <div class="flex items-center justify-between text-xs font-black text-emerald-900">
@@ -3385,7 +3469,7 @@
                   </div>
                   <div class="w-full bg-emerald-100 rounded-full h-2.5 overflow-hidden">
                     <div 
-                      class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300"
+                      class="bg-emerald-600 h-2.5 rounded-full transition-all duration-500 bfm-progress-shimmer"
                       :style="{ width: Math.min(100, Math.round((cartTotalPrice / activeFreeDeliveryMinOrder) * 100)) + '%' }"
                     ></div>
                   </div>
@@ -3393,7 +3477,7 @@
                     Add items worth <strong>₹{{ Math.round(activeFreeDeliveryMinOrder - cartTotalPrice) }}</strong> more for <strong>FREE Delivery</strong> ({{ customerDistanceKm }} km from Gundavadi)!
                   </p>
                 </div>
-                <div v-else class="bg-emerald-50 border border-emerald-300 p-3.5 rounded-3xl text-xs font-black text-emerald-900 flex items-center gap-2 shadow-2xs">
+                <div v-else class="bg-linear-to-r from-emerald-50 via-green-50 to-emerald-50 border border-emerald-300 p-3.5 rounded-3xl text-xs font-black text-emerald-900 flex items-center gap-2 shadow-xs bfm-cart-pop">
                   <span class="text-lg">🎉</span>
                   <span>Congratulations! You unlocked FREE Delivery ({{ customerDistanceKm }} km)!</span>
                 </div>
@@ -3876,8 +3960,10 @@
             <div class="bg-white rounded-3xl p-6 sm:p-8 text-center border border-emerald-200 shadow-lg space-y-4 relative overflow-hidden">
               <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600"></div>
 
-              <div class="w-20 h-20 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner animate-bounce">
-                🎉
+              <div class="w-20 h-20 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-inner ring-4 ring-emerald-50">
+                <svg class="w-10 h-10 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="bfm-check-path" d="M5 13l4 4L19 7" />
+                </svg>
               </div>
 
               <div class="space-y-1">
@@ -4222,7 +4308,9 @@
         class="floating-cart-bar fixed bottom-[72px] md:bottom-6 inset-x-3 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 w-auto md:w-full md:max-w-xl animate-in slide-in-from-bottom-5 duration-200"
       >
         <div 
+          id="floating-cart-btn"
           @click="goToCart"
+          :class="cartBump ? 'bfm-cart-pop' : ''"
           class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-green-700 text-white p-3 sm:p-3.5 rounded-2xl sm:rounded-3xl shadow-2xl border-2 border-emerald-400/50 flex items-center justify-between gap-3 cursor-pointer select-none hover:shadow-emerald-900/30 active:scale-99 transition-all"
         >
           <!-- Left: Cart Icon, Count & Total Price -->
@@ -5944,7 +6032,7 @@ const pendingLocationAfterAuth = ref(false);
 
 // Admin Auth
 const adminAuthView = ref('login');
-const adminLoginForm = ref({ login: '9999999999', password: '' });
+const adminLoginForm = ref({ login: '', password: '' });
 const adminLoginLoading = ref(false);
 const adminLoginError = ref('');
 const adminTab = ref('orders');
@@ -6263,6 +6351,8 @@ const filteredCustomerOrders = computed(() => {
 // Catalog Data
 const searchQuery = ref('');
 const selectedCategory = ref('all');
+const quickFilter = ref('all'); // 'all' | 'fresh' | 'deals' | 'under50'
+const cartBump = ref(false);
 const adminSelectedCategoryFilter = ref('all');
 const products = ref(getInitialProducts());
 const categories = ref(getInitialCategories());
@@ -6572,7 +6662,15 @@ const filteredProducts = computed(() => {
     const matchCategory = selectedCategory.value === 'all' || item.category_id === selectedCategory.value;
     const query = searchQuery.value.trim().toLowerCase();
     const matchSearch = !query || item.name.toLowerCase().includes(query) || (item.category_name && item.category_name.toLowerCase().includes(query));
-    return matchCategory && matchSearch;
+    let matchQuick = true;
+    if (quickFilter.value === 'fresh') {
+      matchQuick = Boolean(item.is_fresh_today);
+    } else if (quickFilter.value === 'deals') {
+      matchQuick = Number(item.discount || 0) > 0 || (item.original_price && Number(item.original_price) > Number(item.price));
+    } else if (quickFilter.value === 'under50') {
+      matchQuick = Number(getSelectedUnitPrice(item)) <= 50;
+    }
+    return matchCategory && matchSearch && matchQuick;
   });
 });
 
@@ -7162,7 +7260,88 @@ function getCartItemQty(productId, unit) {
   return found ? (Number(found.qty) || 0) : 0;
 }
 
-function handleAddToCart(product) {
+let cartBumpTimer = null;
+function triggerCartBump() {
+  cartBump.value = false;
+  setTimeout(() => {
+    cartBump.value = true;
+    clearTimeout(cartBumpTimer);
+    cartBumpTimer = setTimeout(() => {
+      cartBump.value = false;
+    }, 450);
+  }, 10);
+}
+
+function spawnFlyToCart(product, event) {
+  if (typeof window === 'undefined' || !event || !event.currentTarget) return;
+  try {
+    const srcRect = event.currentTarget.getBoundingClientRect();
+    const targetEl = document.getElementById('floating-cart-btn') || document.getElementById('header-cart-btn');
+    if (!targetEl) return;
+    const dstRect = targetEl.getBoundingClientRect();
+    if (dstRect.width === 0 && dstRect.height === 0) return;
+
+    const flyer = document.createElement('div');
+    const imgUrl = product.image || getFallbackImage(product.name);
+    flyer.style.cssText = `
+      position: fixed;
+      left: ${srcRect.left + srcRect.width / 2 - 18}px;
+      top: ${srcRect.top + srcRect.height / 2 - 18}px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #059669 url('${imgUrl}') center/cover no-repeat;
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.45);
+      z-index: 9999;
+      pointer-events: none;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease;
+    `;
+    document.body.appendChild(flyer);
+
+    requestAnimationFrame(() => {
+      const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
+      const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
+      flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.35)`;
+      flyer.style.opacity = '0.25';
+    });
+
+    setTimeout(() => {
+      flyer.remove();
+    }, 550);
+  } catch (e) {}
+}
+
+function triggerOrderConfetti() {
+  if (typeof window === 'undefined') return;
+  try {
+    const colors = ['#059669', '#10b981', '#f59e0b', '#fbbf24', '#34d399', '#ef4444'];
+    for (let i = 0; i < 38; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'bfm-confetti-piece';
+      const size = 6 + Math.floor(Math.random() * 6);
+      const left = Math.random() * 100;
+      const tx = (Math.random() - 0.5) * 180;
+      const rot = 360 + Math.random() * 540;
+      const dur = (1.3 + Math.random() * 1.1).toFixed(2);
+      const color = colors[i % colors.length];
+      piece.style.cssText = `
+        left: ${left}vw;
+        width: ${size}px;
+        height: ${Math.round(size * 1.4)}px;
+        background-color: ${color};
+        border-radius: ${i % 3 === 0 ? '50%' : '2px'};
+        --tx: ${tx}px;
+        --rot: ${rot}deg;
+        --dur: ${dur}s;
+      `;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 2600);
+    }
+  } catch (e) {}
+}
+
+function handleAddToCart(product, event = null) {
   if (!currentUser.value) {
     pendingItemToAdd.value = product;
     openAuthModal();
@@ -7197,6 +7376,8 @@ function handleAddToCart(product) {
     });
   }
   saveCart();
+  spawnFlyToCart(product, event);
+  triggerCartBump();
   showToast(`${product.name.split('(')[0].trim()} (${unitOpt.unit}) added! 🧺`);
 }
 
@@ -7396,6 +7577,7 @@ function goToOrderConfirmed(order) {
     } catch (e) {}
   }
   navigateCustomerView('order_confirmed');
+  setTimeout(() => triggerOrderConfetti(), 120);
 }
 
 function openMyOrders() {
@@ -9207,7 +9389,7 @@ async function handleAdminChangePassword() {
       adminLoginForm.value.password = adminChangePasswordForm.value.new;
       setTimeout(() => {
         adminAuthView.value = 'login';
-        adminChangePasswordForm.value = { login: '9999999999', current: '', new: '', confirm: '' };
+        adminChangePasswordForm.value = { login: '', current: '', new: '', confirm: '' };
         adminChangePasswordSuccess.value = '';
       }, 1500);
     } else {
@@ -9290,7 +9472,7 @@ async function handleAdminResetPasswordWithOtp() {
       adminLoginForm.value.password = adminForgotForm.value.new_password;
       setTimeout(() => {
         adminAuthView.value = 'login';
-        adminForgotForm.value = { phone: '9999999999', otp: '', new_password: '', otpSent: false, devOtp: '' };
+        adminForgotForm.value = { phone: '', otp: '', new_password: '', otpSent: false, devOtp: '' };
         adminForgotSuccess.value = '';
       }, 1500);
     } else {
@@ -9828,6 +10010,7 @@ function clearProductSearch() {
 
 function resetFilters() {
   selectedCategory.value = 'all';
+  quickFilter.value = 'all';
   clearProductSearch();
   goToShop();
 }
